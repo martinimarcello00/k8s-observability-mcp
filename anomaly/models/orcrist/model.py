@@ -44,7 +44,7 @@ BETA = 1.0  # weight of the KL in the loss once the warm-up is over (1: the ELBO
 BATCH, LR, WEIGHT_DECAY = 512, 1e-3, 0.0  # Adam
 MAX_EPOCHS, PATIENCE, KL_WARMUP = 300, 20, 20  # epochs; the KL weight grows linearly to BETA over KL_WARMUP epochs
 MIN_FINITE, MIN_SD = 0.95, 1e-6  # a cell enters as in the PCA: finite in this share of training, not flat
-SEED, THREADS = 0, 8
+SEED, THREADS = 0, int(os.environ.get("OMP_NUM_THREADS", 8))  # cv.launch sets it (fewer during a collection)
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"  # where the network trains and scores
 # The defaults of every parameter; Orcrist(version, **hp) overrides them (the training notebook tunes them)
 HP = {"D": D, "H": H, "K": K, "LAYERS": LAYERS, "SIGMA_MIN": SIGMA_MIN, "INSTANCE_DROPOUT": INSTANCE_DROPOUT,

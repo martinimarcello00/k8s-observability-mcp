@@ -45,8 +45,10 @@ VARIANT = ev.VARIANTS[-1]  # the reference system
 OBJECTIVES = ("F1", "top@3 %")  # both maximized
 TOLERANCE = 4  # points of top@3 the choice may give up for F1: about one dev fault
 OUT = ev.REPO / "results" / "tuning"
-COLLECTION = "collect_clean.sh"  # the nightly collection: no trial starts while it runs (the CPU would bias its data)
-PAUSE_UTC = ("17:45", "18:05")  # nor just before it starts. Its lock is never taken: the cron's flock -n would skip the night
+COLLECTION = "collect_clean.sh"  # the collection of clean sessions; its lock is never taken (flock -n would skip it)
+# While it runs, the workers are fewer and lighter, so that the collected data stay those of a quiet machine. V6
+# (anomaly/hostcheck.py) checks every session after it is collected and has a slowed one collected again.
+COLLECTING_WORKERS, COLLECTING_THREADS = 2, 2
 MAX_WORKERS = 4  # background workers on the machine, all studies together: 4 x 8 torch threads = the 32 cores; Orcrist
 # trains on the GPU when there is one (8 GB, shared by the workers), the threads then serve the CPU side
 
@@ -175,15 +177,6 @@ def collecting():
     return subprocess.run(["pgrep", "-f", COLLECTION], capture_output=True).returncode == 0
 
 
-def wait_for_collection(poll=60):
-    said = False
-    while collecting() or PAUSE_UTC[0] <= datetime.now(timezone.utc).strftime("%H:%M") < PAUSE_UTC[1]:
-        if not said:
-            print(f"{datetime.now(timezone.utc):%H:%M} UTC: the nightly collection runs or is about to, waiting", flush=True)
-            said = True
-        time.sleep(poll)
-
-
 def optimize(s, name, runs, space, n_trials=None, timeout_h=None, k=K_FOLDS):
     """Run trials of study s: each is a CV, its objectives F1 and top@3 of the reference system; every pooled metric
     and the full parameters are kept in the trial. One line per trial. Stops when the study has n_trials complete
@@ -200,7 +193,6 @@ def optimize(s, name, runs, space, n_trials=None, timeout_h=None, k=K_FOLDS):
     default = ev.MODELS[name]().params
 
     def objective(trial):
-        wait_for_collection()
         hp = suggest(trial, space)
         row = cross_validate(name, runs, hp, k).pooled.loc[VARIANT]
         trial.set_user_attr("hp", hp)
@@ -229,13 +221,15 @@ def launch(s, name, app, space, sampler, n_trials=None, timeout_h=None, k=K_FOLD
     each with its own sampler seed. Logs: out/<name>-B0/<app>/<study>.worker<i>.log. At most MAX_WORKERS run on the
     machine, all studies together. Follow them with workers(), stop them with stop()."""
     running = int(subprocess.run(["pgrep", "-fc", "anomaly.models.cv worker"], capture_output=True, text=True).stdout or 0)
-    assert running + workers <= MAX_WORKERS, f"{running} workers already run: at most {MAX_WORKERS} on the machine"
+    cap, threads = (COLLECTING_WORKERS, COLLECTING_THREADS) if collecting() else (MAX_WORKERS, 8)
+    assert running + workers <= cap, f"{running} workers already run: at most {cap} on the machine" + (
+        " while the collection runs" if cap < MAX_WORKERS else "")
     d = Path(out, f"{name}-B0", app)
     spec = d / f"{s.study_name}.json"
     spec.write_text(json.dumps({"name": name, "app": app, "data": str(data), "space": repr(space), "study": s.study_name,
                                 "sampler": sampler, "k": k, "n_trials": n_trials, "timeout_h": timeout_h,
                                 "out": str(out)}, indent=1))
-    env = os.environ | {"PYTHONPATH": str(ev.REPO), "OMP_NUM_THREADS": "8"}
+    env = os.environ | {"PYTHONPATH": str(ev.REPO), "OMP_NUM_THREADS": str(threads)}
     pids = []
     for w in range(workers):
         with open(d / f"{s.study_name}.worker{w}.log", "a") as log:
