@@ -63,4 +63,13 @@ try:
     raise AssertionError("an unknown parameter was accepted")
 except ValueError:
     pass
+# --- device: the default is the GPU when there is one; the same seed on the same device gives the same model; CPU and
+#     GPU train the same network (same outputs and parameters, numbers close but not equal)
+assert om.Orcrist("AA").params["DEVICE"] == ("cuda" if om.torch.cuda.is_available() else "cpu")
+for dev in ["cpu"] + (["cuda"] if om.torch.cuda.is_available() else []):
+    a, b = (om.Orcrist("AB", MAX_EPOCHS=15, DEVICE=dev).fit([X], [V], names) for _ in range(2))
+    assert a.params["val_curve"] == b.params["val_curve"] and np.array_equal(a.score(V)[0], b.score(V)[0]), dev
+    assert next(a.net.parameters()).device.type == dev and a.score(V)[0].dtype == np.float32
+    print(dev, a.params["val_loss"], a.params["seconds"])
+
 print("ok")

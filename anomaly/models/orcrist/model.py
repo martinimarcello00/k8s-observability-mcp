@@ -14,14 +14,21 @@ Score of a feature: its squared residual in decoder deviations, ((x - mu) / sigm
 the score is deterministic and is a sum over features like the PCA's SPE. spread() also gives the deviation (for the
 normal range) and the KL of the step's posterior from the prior: the "state" signal, high when the service is where
 training never saw it, even with features that agree with each other.
+
+It trains on the GPU when there is one (DEVICE), with deterministic algorithms: the same seed on the same device gives
+the same model. CPU and GPU do not give the same numbers, so every result to compare comes from one device, written in
+the parameters (DEVICE).
 """
 import copy
 import math
+import os
 import time
 import warnings
 
 import numpy as np
-import torch
+
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # deterministic cuBLAS: set before CUDA starts
+import torch  # noqa: E402
 from torch import nn
 from torch.nn import functional as F
 
@@ -38,10 +45,12 @@ BATCH, LR, WEIGHT_DECAY = 512, 1e-3, 0.0  # Adam
 MAX_EPOCHS, PATIENCE, KL_WARMUP = 300, 20, 20  # epochs; the KL weight grows linearly to BETA over KL_WARMUP epochs
 MIN_FINITE, MIN_SD = 0.95, 1e-6  # a cell enters as in the PCA: finite in this share of training, not flat
 SEED, THREADS = 0, 8
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"  # where the network trains and scores
 # The defaults of every parameter; Orcrist(version, **hp) overrides them (the training notebook tunes them)
 HP = {"D": D, "H": H, "K": K, "LAYERS": LAYERS, "SIGMA_MIN": SIGMA_MIN, "INSTANCE_DROPOUT": INSTANCE_DROPOUT,
       "BETA": BETA, "BATCH": BATCH, "LR": LR, "WEIGHT_DECAY": WEIGHT_DECAY, "MAX_EPOCHS": MAX_EPOCHS,
-      "PATIENCE": PATIENCE, "KL_WARMUP": KL_WARMUP, "MIN_FINITE": MIN_FINITE, "MIN_SD": MIN_SD, "SEED": SEED}
+      "PATIENCE": PATIENCE, "KL_WARMUP": KL_WARMUP, "MIN_FINITE": MIN_FINITE, "MIN_SD": MIN_SD, "SEED": SEED,
+      "DEVICE": DEVICE}
 
 
 def service_type(name):
@@ -78,7 +87,7 @@ class Net(nn.Module):
         e = self.instance(s)
         if self.kind == "type+instance":
             if self.training:
-                e = e * (torch.rand(len(s), 1) >= self.dropout)
+                e = e * (torch.rand(len(s), 1, device=s.device) >= self.dropout)
             e = e + self.tech(self.types[s])
         return e
 
@@ -129,8 +138,10 @@ class Orcrist:
         self.history: one row per epoch (the KL weight, the training loss with its NLL and KL as trained, the val
         loss with its NLL and KL, the active latent dimensions on val, the seconds so far)."""
         p = self.params
-        torch.manual_seed(p["SEED"])
+        torch.manual_seed(p["SEED"])  # CPU and CUDA generators
         torch.set_num_threads(THREADS)
+        torch.use_deterministic_algorithms(True)
+        dev = torch.device(p["DEVICE"])
         rng = np.random.default_rng(p["SEED"])
         A = np.concatenate(X)
         with warnings.catch_warnings():
@@ -139,21 +150,23 @@ class Orcrist:
             self.cols = (np.isfinite(A).mean(0) >= p["MIN_FINITE"]) & (np.nan_to_num(np.nanstd(A, 0)) > p["MIN_SD"])
         self.sd = np.where(sd > p["MIN_SD"], sd, 1.0)
         self.net = Net([TYPES.index(service_type(s)) for s in services], len(self.features), p["condition"], p["prior"],
-                       p["SIGMA_MIN"] / self.sd, p)
-        tx, tm, ts = self._samples(A, drop_empty=True)
-        vx, vm, vs = self._samples(np.concatenate(val), drop_empty=True)
+                       p["SIGMA_MIN"] / self.sd, p).to(dev)
+        tx, tm, ts = (a.to(dev) for a in self._samples(A, drop_empty=True))
+        vx, vm, vs = (a.to(dev) for a in self._samples(np.concatenate(val), drop_empty=True))
         opt = torch.optim.Adam(self.net.parameters(), lr=p["LR"], weight_decay=p["WEIGHT_DECAY"])
         best, self.history, start = (math.inf, 0, None), [], time.time()
         for epoch in range(p["MAX_EPOCHS"]):
             self.net.train()
             beta = min(1.0, (epoch + 1) / max(p["KL_WARMUP"], 1)) * p["BETA"]
-            run = np.zeros(3)
+            run = torch.zeros(3, dtype=torch.float64, device=dev)  # summed on the device: no sync per batch
             for i in np.array_split(rng.permutation(len(tx)), math.ceil(len(tx) / p["BATCH"])):
+                i = torch.as_tensor(i, device=dev)
                 opt.zero_grad()
                 total, nll, kl = loss(self.net, tx[i], tm[i], ts[i], beta)
                 total.backward()
                 opt.step()
-                run += len(i) * np.array([float(total.detach()), float(nll), float(kl.sum())])
+                run += len(i) * torch.stack([total.detach(), nll, kl.sum()]).double()
+            run = run.cpu().numpy()
             self.net.eval()
             with torch.no_grad():
                 total, nll, kl = loss(self.net, vx, vm, vs, p["BETA"])
@@ -176,6 +189,7 @@ class Orcrist:
         with torch.no_grad():
             _, sx, kl, _ = self.net(tx, ts)
             train_loss = float(loss(self.net, tx, tm, ts, p["BETA"])[0])
+        sx, kl, ts = sx.cpu(), kl.cpu(), ts.cpu()
         S = len(services)
         self.sigma = np.array([(sx[ts == i] * torch.as_tensor(self.sd, dtype=torch.float32)).mean(0).numpy() for i in range(S)])
         self.kl_dims = np.array([kl[ts == i].mean(0).numpy() for i in range(S)])
@@ -188,8 +202,9 @@ class Orcrist:
     def _forward(self, X):
         """(x, m, mean, deviation) [T, S, F] and (KL per dimension, posterior mean) [T, S, K] of one run."""
         x, m, s = self._samples(X)
+        dev = next(self.net.parameters()).device
         with torch.no_grad():
-            mx, sx, kl, mq = self.net(x, s)
+            mx, sx, kl, mq = (a.cpu() for a in self.net(x.to(dev), s.to(dev)))
         T, S, Fn = X.shape
         K = self.params["K"]
         return (x.numpy().reshape(T, S, Fn), m.numpy().reshape(T, S, Fn).astype(bool), mx.numpy().reshape(T, S, Fn),
@@ -218,7 +233,8 @@ class Orcrist:
     def card(self, services):
         """What the model learned, per service: its type, columns left out, condition vector, mean deviation per
         feature (prepare units) and mean KL per latent dimension on training."""
-        e = None if self.net.kind == "onehot" else self.net.condition(torch.arange(len(services))).detach().numpy()
+        dev = next(self.net.parameters()).device
+        e = None if self.net.kind == "onehot" else self.net.condition(torch.arange(len(services), device=dev)).detach().cpu().numpy()
         return {s: {"type": service_type(s), "columns": int(self.cols[i].sum()),
                     "left_out": [f for f, c in zip(self.features, self.cols[i]) if not c],
                     "condition": None if e is None else [round(float(v), 3) for v in e[i]],

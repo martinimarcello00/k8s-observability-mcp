@@ -47,7 +47,8 @@ TOLERANCE = 4  # points of top@3 the choice may give up for F1: about one dev fa
 OUT = ev.REPO / "results" / "tuning"
 COLLECTION = "collect_clean.sh"  # the nightly collection: no trial starts while it runs (the CPU would bias its data)
 PAUSE_UTC = ("17:45", "18:05")  # nor just before it starts. Its lock is never taken: the cron's flock -n would skip the night
-MAX_WORKERS = 4  # background workers on the machine, all studies together: 4 x 8 torch threads = the 32 cores
+MAX_WORKERS = 4  # background workers on the machine, all studies together: 4 x 8 torch threads = the 32 cores; Orcrist
+# trains on the GPU when there is one (8 GB, shared by the workers), the threads then serve the CPU side
 
 
 def folds(runs, k=K_FOLDS):
@@ -204,6 +205,7 @@ def optimize(s, name, runs, space, n_trials=None, timeout_h=None, k=K_FOLDS):
         row = cross_validate(name, runs, hp, k).pooled.loc[VARIANT]
         trial.set_user_attr("hp", hp)
         trial.set_user_attr("reference", all(default[p] == v for p, v in hp.items() if p in default))
+        trial.set_user_attr("device", hp.get("DEVICE", default.get("DEVICE", "cpu")))  # CPU and GPU numbers differ
         for c, v in row.items():
             trial.set_user_attr(c, float(v))
         return tuple(float(np.nan_to_num(row[o])) for o in OBJECTIVES)
