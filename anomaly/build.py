@@ -263,8 +263,9 @@ def checks(meta, segments, x, mask, grid, features, services, step=30):
     return {"window": [t0, t1], "V1_load": v1, "V2_health": v2, "V3_coverage": v3}
 
 
-def host_iowait(series, grid, step):
-    """Share of the host's CPU time spent waiting for the disk, per grid step, from node_cpu_seconds_total.
+def host_iowait(series, grid, step, mode="iowait"):
+    """Share of the host's CPU time spent waiting for the disk, per grid step, from node_cpu_seconds_total. Another
+    `mode` gives its share instead (steal: time the hypervisor gave to other machines).
 
     The kind nodes share the host's kernel, so one node exporter is enough. On a slow disk the databases stall on
     their writes: the services then slow down for a reason that is neither the load nor the fault.
@@ -276,7 +277,7 @@ def host_iowait(series, grid, step):
             by_mode[s["metric"]["mode"]] += np.nan_to_num(on_grid(series_points(s["values"], "rate"), grid, step))
     total = sum(by_mode.values(), np.zeros(len(grid)))
     with np.errstate(invalid="ignore", divide="ignore"):
-        return np.where(total > 0, by_mode["iowait"] / total, np.nan)
+        return np.where(total > 0, by_mode[mode] / total, np.nan)
 
 
 def host_io_check(attempt_dir, grid, step):
