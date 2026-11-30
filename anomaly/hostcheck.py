@@ -34,10 +34,11 @@ GRAPH = Path(__file__).resolve().parents[1] / "service-graph"
 W = 20  # 10 minutes of 30 s steps
 SLOW = 1.3  # suspect: the 10-minute cost above SLOW x the normal cost of the configuration
 RETRY_MIN = 15  # more suspect minutes than this: the run is collected again
-# The VM configurations, from the time they started: their normal cost. 30/11 09:02 UTC the VM moved from a generic QEMU
-# CPU to the host's Xeon Gold 6418H: a 45-minute Hotel pilot cost 0.71 (the qemu train sessions 0.86-1.08).
-# ponytail: one baseline for both apps, from the Hotel pilot; set from the first xeon sessions of each app.
-CONFIGS = [("qemu", 0.0, 1.0), ("xeon-6418h", datetime.fromisoformat("2026-11-30T09:02:00+00:00").timestamp(), 0.75)]
+# The VM configurations, from the time they started, and the cost a run is compared with. 30/11 09:02 UTC the VM moved
+# from a generic QEMU CPU to the host's Xeon Gold 6418H: it costs 0.71-0.75 when the host is quiet and about 1.0 when it
+# is busy (Hotel r19, 30/11). Both are compared with the train (1.0), not with the quiet Xeon: a run at 1.0 is like the
+# train sessions it joins; the slowdowns that differ from them are those of 27-30/11 (1.5-1.8).
+CONFIGS = [("qemu", 0.0, 1.0), ("xeon-6418h", datetime.fromisoformat("2026-11-30T09:02:00+00:00").timestamp(), 1.0)]
 # The fit: the clean train sessions of the first configuration with a normal host (V6 measure of 30/11)
 FIT = {"hotel": [1, 2, 3, 4, 5, 6, 13, 14, 15, 16, 17, 18], "social": [1, 2, 3, 4, 5, 13, 14, 15, 16, 17, 18, 19]}
 STEM = {"hotel": "noop_hotel_res", "social": "noop_social_network"}
