@@ -1,7 +1,7 @@
 # Run from the repo root: PYTHONPATH=. python tests/test_inputs.py  (no cluster, no data needed)
 import numpy as np
 
-from anomaly import build
+from anomaly import build, inputs
 from anomaly.inputs import fill_misses
 
 F = [f[0] for f in build.FEATURES]
@@ -88,5 +88,27 @@ y, p = fill_misses(x, F, exists)
 for t in range(len(x)):
     yt, pt = fill_misses(x[:t + 1], F, exists)
     assert np.array_equal(yt[t], y[t], equal_nan=True) and np.array_equal(pt[t], p[t])
+
+# --- lags: the threads of a store read as a change only where store_delta says, the other services keep the level
+S = ["user-service", "post-storage-mongodb", "home-timeline-redis"]
+th, ws = inputs.B0.index("threads"), inputs.B0.index("mem_working_set")
+L = inputs.lags(S, store_delta={"threads": 2})
+assert L[:, ws].tolist() == [1, 1, 1] and L[:, th].tolist() == [0, 2, 2]
+assert (inputs.lags(S) == inputs.lags(S, store_delta={})).all() and inputs.lags(S)[:, th].tolist() == [0, 0, 0]
+assert inputs.lags(["x-memcached"], store_delta=inputs.STORE_DELTA["social"])[0, th] == 1
+assert not inputs.lags(S, store_delta=inputs.STORE_DELTA["hotel"])[:, th].any()
+# threads step from 10 to 16 at step 4 in every service
+x = run(T=10, S=3)
+x[:, :, F.index("threads")] = np.where(np.arange(10) < 4, 10, 16)[:, None]
+base, o = inputs.prepare(x, F), inputs.prepare(x, F, lag=L)
+assert np.array_equal(base, inputs.prepare(x, F, lag=inputs.lags(S)), equal_nan=True)  # default = DELTA everywhere
+assert np.allclose(o[:, 0, th], np.log1p(x[:, 0, F.index("threads")]))  # app service: the level
+for i in (1, 2):
+    assert np.isnan(o[:2, i, th]).all()
+    assert np.allclose(inputs.to_units(o[2:, i, th], "threads", 2), [6 if 4 <= t < 6 else 0 for t in range(2, 10)])
+rest = [j for j in range(len(inputs.B0)) if j != th]
+assert np.array_equal(o[:, :, rest], base[:, :, rest], equal_nan=True)  # nothing else changes
+assert inputs.unit("threads", 1) == "threads/step" and inputs.unit("threads") == "threads"
+assert inputs.unit("mem_rss") == "MiB/step" and inputs.to_units(np.log1p(5.0), "threads") == 5.0
 
 print("ok")

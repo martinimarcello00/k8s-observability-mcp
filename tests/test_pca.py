@@ -34,7 +34,7 @@ r2, expected = m.score(y)
 assert r2[0, 0].sum() < 0.01 and np.allclose(expected[0, 0, :F - 1], y[0, 0, :F - 1], atol=0.05)
 assert np.isnan(expected[0, 0, F - 1])
 assert np.argmax(r2[3, 0]) == 4 and r2[3, 0].sum() > 50
-assert ev.explain(m.features, y, r2, expected, 3, 0)[0][0] == m.features[4]
+assert ev.explain(m.features, y, r2, expected, 3, 0, np.zeros((1, F), int))[0][0] == m.features[4]
 
 # --- persistence: the first step off the subspace alone does not pass the healthy maximum, the second one does
 thr = ev.persist(m.score(X)[0].sum(2)).max(0)[0]

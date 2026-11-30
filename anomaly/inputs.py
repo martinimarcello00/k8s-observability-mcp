@@ -63,32 +63,67 @@ def fill_misses(x, features, exists=None):
 B0 = ("cpu_user", "cpu_system", "mem_working_set", "mem_rss", "mem_cache", "threads",
       "rx_bytes", "tx_bytes", "rx_packets", "tx_packets", "restarts")
 # Each feature is read in this unit before log1p, so that log1p is about linear up to 1 unit and logarithmic above it.
-# Memory is a change per 30 s step (see prepare). Restarts: the rate per second times 300, restarts per 5 minutes.
+# Memory is a change per 30 s step (see DELTA). Restarts: the rate per second times 300, restarts per 5 minutes.
 UNITS = {"cpu": (1e3, "mC"), "cpu_user": (1e3, "mC"), "cpu_system": (1e3, "mC"), "cpu_throttled": (1e3, "mC"),
          "mem_working_set": (2**-20, "MiB/step"), "mem_rss": (2**-20, "MiB/step"), "mem_cache": (2**-20, "MiB/step"),
          "threads": (1, "threads"), "rx_bytes": (1, "B/s"), "tx_bytes": (1, "B/s"), "rx_packets": (1, "pkt/s"),
          "tx_packets": (1, "pkt/s"), "restarts": (300, "per 5 min")}
 
+# Features read as their change over a lag of W steps (W: the value), x_t - x_{t-W}, instead of their level, in every
+# service. Memory, W 1: the level of a store's memory is the integral of its past load, its change is not.
+DELTA = {"mem_working_set": 1, "mem_rss": 1, "mem_cache": 1}
+# The same, only in the stores (a service named after one of STORES), per app. Social's store threads jump in healthy
+# sessions (user-timeline-mongodb 37 -> 67) and stay there: as a level, the jump alarms to the end of the session; as a
+# change it is visible for W steps, then the new level is normal. Chosen by the cross-validation of
+# results/exp-preprocessing-states (2026-11-26): Social lag 1 (false alarms 10.9% -> 6.8%, no dev fault lost); Hotel
+# level (its store threads move only in faults). Not in the app services: there threads rise in most dev faults.
+STORES = ("mongodb", "redis", "memcached")
+STORE_DELTA = {"hotel": {}, "social": {"threads": 1}}
 
-def prepare(x, features, keep=B0, exists=None):
+
+def lags(services, keep=B0, store_delta=None):
+    """[S, len(keep)] int: the lag over which prepare reads each cell as a change, 0 where it reads the level."""
+    out = np.array([[DELTA.get(f, 0) for f in keep]] * len(services), int).reshape(len(services), len(keep))
+    for i, s in enumerate(services):
+        if any(n in s for n in STORES):
+            for f, w in (store_delta or {}).items():
+                out[i, keep.index(f)] = w
+    return out
+
+
+def prepare(x, features, keep=B0, exists=None, lag=None):
     """Model input of one run, [T, S, len(keep)] from the raw x [T, S, F] of the builder; causal like fill_misses.
 
     Values are filled (fill_misses, with `exists` as there: online, the training's), clipped at 0, read in UNITS and
-    passed through log1p. Memory is the signed log1p of its change since the previous step instead: the level of a
-    store's memory is the integral of its past load, its change is not. The first step has no change, so its memory is NaN.
+    passed through log1p. A cell with a lag W > 0 (lag [S, len(keep)], from lags; by default DELTA in every service)
+    is the signed log1p of its change over W steps instead; its first W steps have no change, so they are NaN.
     """
     v = np.clip(fill_misses(x, features, exists)[0], 0, None)
+    lag = np.array([[DELTA.get(f, 0) for f in keep]] * x.shape[1]) if lag is None else np.asarray(lag)
     out = []
-    for f in keep:
+    for j, f in enumerate(keep):
         a = v[:, :, features.index(f)] * UNITS[f][0]
-        if f.startswith("mem"):
-            a = np.diff(a, axis=0, prepend=np.nan)
-            out.append(np.sign(a) * np.log1p(np.abs(a)))
-        else:
-            out.append(np.log1p(a))
+        o = np.log1p(a)
+        if lag[:, j].any():
+            o = o.astype(np.float64)  # a change is computed in float64, as np.diff with a NaN prepended did
+        for w in set(lag[:, j].tolist()) - {0}:
+            c = lag[:, j] == w
+            b = a[:, c].astype(np.float64)
+            d = b - np.concatenate([np.full_like(b[:w], np.nan), b[:-w]])
+            o[:, c] = np.sign(d) * np.log1p(np.abs(d))
+        out.append(o)
     return np.stack(out, axis=2)
 
 
-def to_units(o, feature):
-    """Inverse of prepare for one feature: from model input back to UNITS (memory: its change per step)."""
-    return np.sign(o) * np.expm1(np.abs(o)) if feature.startswith("mem") else np.expm1(o)
+def to_units(o, feature, lag=None):
+    """Inverse of prepare for one feature: from model input back to UNITS. lag: the cell's (by default DELTA's); with a
+    lag the value is a change over it and keeps its sign."""
+    lag = DELTA.get(feature, 0) if lag is None else lag
+    return np.sign(o) * np.expm1(np.abs(o)) if lag else np.expm1(o)
+
+
+def unit(feature, lag=None):
+    """The unit of a feature as to_units gives it: UNITS', or a change of it over the lag."""
+    u = UNITS[feature][1]
+    lag = DELTA.get(feature, 0) if lag is None else lag
+    return u if not lag or u.endswith("/step") else f"{u}/step" if lag == 1 else f"{u}/{lag} steps"

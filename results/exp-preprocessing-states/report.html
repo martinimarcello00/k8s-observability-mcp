@@ -1,0 +1,286 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Thread degli store</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+
+/* Layout: one reading column with wide figures and tables; engineering-audit look shared with "Orcrist on Metrics": steel accent = Orcrist, ink = PCA, one alarm hue for severity */
+:root {
+  --bg: #f5f7fa; --panel: #ffffff; --fg: #17202b; --muted: #5a6573; --rule: #d6dce4;
+  --accent: #2c5d9b; --accent-soft: #e3ecf7; --alarm: #b8402b; --alarm-soft: #f6e1dc; --warn: #9a6a12; --warn-soft: #f7ecd6;
+  --ok: #3f6b52; --ok-soft: #e0eee6; --base: #6b7480;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f141b; --panel: #161d26; --fg: #e4e9ef; --muted: #98a3b1; --rule: #2b3542;
+  --accent: #82abe2; --accent-soft: #1d2b3d; --alarm: #ef8268; --alarm-soft: #3a211c; --warn: #e3b55a; --warn-soft: #3a2e16;
+  --ok: #9cc0a8; --ok-soft: #1c2e24; --base: #a9b2bd; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f141b; --panel: #161d26; --fg: #e4e9ef; --muted: #98a3b1; --rule: #2b3542;
+  --accent: #82abe2; --accent-soft: #1d2b3d; --alarm: #ef8268; --alarm-soft: #3a211c; --warn: #e3b55a; --warn-soft: #3a2e16;
+  --ok: #9cc0a8; --ok-soft: #1c2e24; --base: #a9b2bd; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); }
+.page { max-width: 1040px; margin: 0 auto; padding-block: 3rem 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: 70ch; }
+h1, h2, h3 { font-weight: 600; line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 2.5rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+header { display: grid; gap: 1rem; padding-bottom: 2rem; }
+section { display: grid; gap: 1rem; padding-block: 2.25rem; border-top: 1px solid var(--rule); }
+.eyebrow { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 1.12rem; }
+.meta { font: 0.85rem/1.55 var(--mono); color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+ul.plain, ol.plain { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.45rem; }
+.muted { color: var(--muted); }
+
+/* verdict */
+.verdict { display: grid; gap: 0.6rem; }
+.finding { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0.9rem; align-items: start; background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; }
+.finding p { min-width: 0; }
+.sev { font: 500 0.72rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 0.4rem 0.5rem;
+  border-radius: 3px; text-align: center; }
+.sev.crit { background: var(--alarm-soft); color: var(--alarm); }
+.sev.high { background: var(--warn-soft); color: var(--warn); }
+.sev.med { background: var(--accent-soft); color: var(--accent); }
+.sev.info { background: var(--ok-soft); color: var(--ok); }
+@media (max-width: 560px) { .finding { grid-template-columns: 1fr; gap: 0.4rem; } .sev { justify-self: start; } h1 { font-size: 2rem; } }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.9rem; min-width: 100%; }
+th, td { text-align: left; padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 500 0.72rem var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); white-space: nowrap; }
+td.name { font-family: var(--mono); white-space: nowrap; }
+td.hot { color: var(--alarm); font-weight: 500; }
+.pm { color: var(--muted); font-size: 0.85em; }
+td.pass { color: var(--ok); font: 500 0.8rem var(--mono); white-space: nowrap; }
+
+/* figures */
+figure { margin: 0; display: grid; gap: 0.6rem; }
+.scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; height: auto; min-width: 760px; color: var(--fg); }
+figcaption { font-size: 0.9rem; color: var(--muted); max-width: 72ch; }
+svg .t { fill: currentColor; font: 500 13px var(--sans); }
+svg .s { fill: var(--muted); font: 11px var(--mono); }
+svg .v { fill: var(--muted); font: 10.5px var(--mono); }
+svg .lbl { fill: var(--muted); font: 500 11px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; }
+svg .grid { stroke: var(--rule); stroke-width: 1; }
+svg .dot.pca { fill: var(--base); }
+svg .dot.orc { fill: var(--accent); }
+svg .range { stroke-width: 3; stroke-linecap: round; opacity: 0.45; }
+svg .range.orc { stroke: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 1.2rem; font: 0.8rem var(--mono); color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.4rem; vertical-align: -1px; }
+.legend .l-pca::before { background: var(--base); }
+.legend .l-orc::before { background: var(--accent); }
+.legend .l-range::before { width: 1.4rem; height: 3px; border-radius: 2px; background: var(--accent); opacity: 0.45; vertical-align: 3px; }
+
+/* folds diagram */
+.folds { display: grid; gap: 4px; max-width: 520px; }
+.frow { display: grid; grid-template-columns: 4.2rem repeat(5, 1fr) 6.5rem; gap: 4px; align-items: center; font: 0.75rem var(--mono); color: var(--muted); }
+.fcell { height: 1.4rem; border-radius: 3px; background: var(--accent-soft); border: 1px solid transparent; }
+.fcell.held { background: var(--panel); border: 1.5px dashed var(--alarm); }
+
+/* sessions */
+.sessions { display: grid; gap: 0.5rem; }
+.sess { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.8rem; align-items: center; padding-block: 0.35rem; border-bottom: 1px solid var(--rule); }
+.sn { font: 500 0.9rem var(--mono); display: grid; }
+.sn span { font-size: 0.7rem; color: var(--muted); font-weight: 400; }
+.bs { display: grid; gap: 0.25rem; min-width: 0; }
+.brow { display: grid; grid-template-columns: 6.2rem minmax(80px, 1fr) 3rem minmax(0, 16rem); gap: 0.6rem; align-items: center; font-size: 0.82rem; }
+.bm { font: 0.75rem var(--mono); color: var(--muted); }
+.track { height: 10px; background: var(--bg); border-radius: 2px; position: relative; }
+.bar { position: absolute; inset: 0 auto 0 0; border-radius: 2px; }
+.bar.pca { background: var(--base); }
+.bar.orc { background: var(--accent); }
+.bv { font: 0.78rem var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.who { font: 0.72rem var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 640px) { .brow { grid-template-columns: 5.5rem 1fr 2.8rem; } .who { grid-column: 2 / -1; } }
+
+/* PCA grid */
+table.grid td.cell { background: color-mix(in srgb, var(--accent) var(--s), var(--panel)); font-family: var(--mono); text-align: right; }
+table.grid td.cell b { display: block; font-weight: 500; font-size: 0.95rem; }
+table.grid td.cell span { font-size: 0.72rem; color: var(--fg); opacity: 0.8; white-space: nowrap; }
+table.grid td.chosen { outline: 2px solid var(--fg); outline-offset: -3px; }
+table.grid td.ref { outline: 1.5px dashed var(--alarm); outline-offset: -3px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 1.5rem; }
+.two > * { min-width: 0; display: grid; gap: 0.6rem; align-content: start; }
+
+/* recommendations */
+.recs { counter-reset: r; display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.recs li { counter-increment: r; display: grid; grid-template-columns: 2rem 1fr; gap: 0.6rem; }
+.recs li::before { content: counter(r); font: 500 0.9rem/1.6 var(--mono); color: var(--accent); }
+.recs li > div { min-width: 0; display: grid; gap: 0.25rem; }
+.callout { background: var(--panel); border: 1px solid var(--rule); border-left: 3px solid var(--warn); border-radius: 4px; padding: 0.9rem 1rem; display: grid; gap: 0.5rem; }
+
+/* additions for this report */
+.dl { font-size: 0.78em; color: var(--muted); }
+.dl.pos { color: var(--ok); }
+.dl.neg { color: var(--alarm); }
+tr.pick td { background: var(--accent-soft); }
+svg .ln { fill: none; stroke: var(--base); stroke-width: 2; }
+svg .ln.alt { stroke: var(--accent); }
+svg .trk { fill: var(--bg); stroke: var(--rule); }
+svg .al { fill: var(--alarm); }
+.sess2 { display: grid; grid-template-columns: 3.5rem 1fr; gap: 0.8rem; align-items: center; padding-block: 0.3rem; border-bottom: 1px solid var(--rule); }
+.sn2 { font: 500 0.9rem var(--mono); }
+.brow2 { display: grid; grid-template-columns: 4.6rem minmax(80px, 1fr) 2.6rem; gap: 0.6rem; align-items: center; }
+.legend .l-alarm::before { border-radius: 2px; background: var(--alarm); }
+.legend .l-lvl::before { width: 1.4rem; height: 2px; border-radius: 0; background: var(--base); vertical-align: 3px; }
+.legend .l-chg::before { width: 1.4rem; height: 2px; border-radius: 0; background: var(--accent); vertical-align: 3px; }
+.pred { font-family: var(--mono); font-size: 0.9rem; }
+</style>
+
+<div class="page">
+<header>
+  <div class="eyebrow">Esperimento · 26 novembre 2026 · branch exp/preprocessing-states</div>
+  <h1>Thread degli store e falsi allarmi</h1>
+  <p class="lede col">Su Social la metà dei falsi allarmi della cross-validation nasce da un salto dei thread negli store (mongodb, redis). È un comportamento sano. Leggere i thread degli store come variazione, e non come livello, toglie quei falsi allarmi senza perdere guasti. Applicato a tutti i servizi, invece, costa guasti.</p>
+  <p class="meta col">Dati: <code>built/</code> locale del 25/11, uguale a HF (Hotel 21 sessioni sane train+val, Social 19; guasti dev 23 e 25). Protocollo: la CV a 5 fold di <code>anomaly/models/cv.py</code>, variante <code>model+restart+absence</code>. Test, noop e guasti test: <strong>non letti</strong> per nessuna variante. Le sessioni test-unseen r11-r12 sono servite solo alla diagnosi di partenza.</p>
+</header>
+
+<section>
+  <h2>Verdetto</h2>
+  <div class="verdict">
+    <div class="finding"><span class="sev info">risolto</span><p><strong>Su Social i falsi allarmi dovuti ai thread spariscono.</strong> Con i thread degli store letti come variazione, i passi sani in allarme scendono dal 10,9% al 6,8-7,2% della CV. I passi in allarme guidati dai thread passano da 86 a 7, e la sessione r7 da 94 a 17. Nessun guasto dev cambia: trovati 92,0%, top@3 82,4%, identici.</p></div>
+    <div class="finding"><span class="sev crit">scartato</span><p><strong>I thread come variazione su tutti i servizi costano guasti.</strong> Il livello dei thread è un segnale di guasto: nei guasti dev i thread del servizio colpito salgono in 19 casi su 23 su Hotel e in 20 su 25 su Social. Con la variazione su tutti i servizi top@3 perde 9-11 punti, oltre il limite di 4 fissato prima.</p></div>
+    <div class="finding"><span class="sev med">Hotel</span><p><strong>Su Hotel il problema non c'è, e per la PCA la variante non serve.</strong> I thread degli store di Hotel sono fermi in quasi tutte le sessioni sane. Quando si muovono è per un guasto (<code>net_bandwidth_mongodb_reservation</code>, 35 → 39). La variante lascia i falsi allarmi uguali (2,3%) e perde parte di quel guasto. La regola di scelta tiene B0.</p></div>
+    <div class="finding"><span class="sev info">Orcrist</span><p><strong>Su Orcrist AA l'effetto si ripete.</strong> Su Social r7 scende a 6-9 passi in allarme nei 3 seed (prima 90, 88 e 7) e i falsi allarmi dal 17,3% al 15,0%, con top@3 −3,5 punti: dentro il limite e dentro il rumore tra seed. Su Hotel non perde niente. Il resto dei falsi allarmi di Orcrist su Social viene da r1 (<code>user-service</code> in tutti i 181 passi) e r13 (memcached), non dai thread.</p></div>
+    <div class="finding"><span class="sev high">aperto</span><p><strong>Il plateau di memoria (test-unseen r12) non si può verificare con i dati di oggi.</strong> In nessuna sessione di train o val la memoria di <code>post-storage-mongodb</code> smette di crescere. Senza esempi sani non c'è niente su cui provare una correzione senza leggere il test.</p></div>
+    <div class="finding"><span class="sev med">aperto</span><p><strong>Su Social restano i falsi allarmi di memcached</strong> (r13: 77 passi su <code>user-memcached</code>, pacchetti in uscita; r6 e r3: cpu). È un meccanismo diverso, fuori da questo esperimento.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>1. Da dove parte</h2>
+  <div class="col" style="display:grid;gap:0.8rem">
+    <p>L'ipotesi iniziale era che la memoria degli store crescesse senza fine e andasse letta come variazione. Era sbagliata: <code>inputs.prepare</code> legge la memoria come variazione per passo da quando esiste B0. Guardando gli z di tutte le feature, e non solo dove cade il residuo, i casi sono tre:</p>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>sessione</th><th>servizio</th><th>causa</th><th>nel training</th></tr></thead><tbody>
+    <tr><td class="name">test-unseen r11</td><td class="name">home-timeline-redis</td><td>thread da 12-13 a 19-20 (z ≈ 29)</td><td>mai sopra 13</td></tr>
+    <tr><td class="name">test-unseen r12</td><td class="name">post-storage-mongodb</td><td>la memoria smette di crescere (variazione ≈ 0)</td><td>cresce sempre, almeno 0,19 MiB per passo</td></tr>
+    <tr><td class="name">CV r7</td><td class="name">user-timeline-mongodb</td><td>thread da 36-38 a 67 (z ≈ 15)</td><td>sessione di train</td></tr>
+    <tr><td class="name">CV r13, r6, r3</td><td class="name">memcached</td><td>rapporto cpu/rete</td><td>sessioni di train</td></tr>
+  </tbody></table></div>
+  <p class="col muted">In r11 il residuo della PCA cade su <code>mem_cache</code> (67%), ma la causa sono i thread: la proiezione sposta il salto dei thread sulle direzioni della memoria. r11 e r12 hanno generato l'ipotesi, quindi non possono più verificarla in modo indipendente. Il lavoro è stato fatto su r7 e sul resto della CV, che hanno lo stesso meccanismo.</p>
+</section>
+
+<section>
+  <h2>2. Come è stato provato</h2>
+  <ul class="plain col">
+    <li><strong>Protocollo:</strong> la CV di <code>cv.py</code>, senza modifiche. 5 fold di sessioni sane train+val; fit e soglia sulle altre sessioni; falsi allarmi sulle sessioni tenute fuori; guasti dev valutati da tutti e 5 i modelli.</li>
+    <li><strong>Varianti</strong> (solo l'input <code>threads</code> cambia, tutto il resto è B0):
+      <ul class="plain">
+        <li>B0: il livello;</li>
+        <li>T1, T5, T10, T20: variazione su 1, 5, 10, 20 passi, su tutti i servizi;</li>
+        <li>TX: thread fuori dal modello;</li>
+        <li>S1, S5, S10: variazione solo per gli store (mongodb, redis, memcached), livello per gli altri.</li>
+      </ul>
+      Un salto letto con lag W resta visibile per W passi (lag 10 = 5 minuti), poi il nuovo livello diventa normale.</li>
+    <li><strong>Iperparametri:</strong> per ogni variante la griglia completa VAR {0,9; 0,95; 0,97; 0,99; 0,995} × SD_FLOOR {0; 0,05; 0,1; 0,2; 0,3}, con la stessa regola di <code>cv.choose</code>. Si confronta ogni variante al suo meglio.</li>
+    <li><strong>Regola di adozione, fissata prima dei risultati:</strong> i falsi allarmi di Social calano; top@3 non scende più di 4 punti; i guasti trovati non perdono più di un guasto.</li>
+    <li><strong>B0 invariato:</strong> con il nuovo codice gli input di B0 sono byte-identici a main su tutte le 202 run. I test passano.</li>
+  </ul>
+  <p class="col muted">T20 coincide con TX. Con 20 passi di lag la colonna è NaN in più del 5% dei passi delle sessioni da 45 minuti, e il modello la scarta. Quindi T20 non è una variante a sé.</p>
+</section>
+
+<section>
+  <h2>3. I thread: segnale di carico nei servizi, salti negli store</h2>
+  <p class="col">Nei servizi applicativi i thread seguono il carico e cambiano in quasi ogni sessione sana: il modello impara che è normale. Negli store sono quasi sempre fermi, e quando si muovono fanno un salto che resta. Con una deviazione di training così piccola, ogni salto produce uno z enorme.</p>
+  <div class="tablewrap"><table><thead><tr><th>app</th><th>servizi</th><th class="num">quanti</th><th class="num">thread che cambiano in metà o più delle sessioni</th><th class="num">mediana delle sessioni con un cambio</th></tr></thead><tbody><tr><td>Hotel</td><td>servizi applicativi</td><td class="num">8</td><td class="num">8</td><td class="num">97%</td></tr><tr><td>Hotel</td><td>store</td><td class="num">9</td><td class="num">0</td><td class="num">0%</td></tr><tr><td>Social</td><td>servizi applicativi</td><td class="num">13</td><td class="num">11</td><td class="num">100%</td></tr><tr><td>Social</td><td>store</td><td class="num">13</td><td class="num">0</td><td class="num">0%</td></tr></tbody></table></div>
+  <p class="col">Nei guasti dev i thread del servizio colpito salgono e restano alti: 19 casi su 23 su Hotel, 20 su 25 su Social. Per esempio <code>mem_stress_reservation</code> 11 → 26-30, <code>net_delay_home_timeline</code> 5 → 788, <code>net_corrupt_media</code> 3 → 25. Per questo la variazione su tutti i servizi perde localizzazione: toglie un segnale di guasto che dura.</p>
+</section>
+
+<section>
+  <h2>4. Risultati della PCA</h2>
+  <p class="col">Ogni variante è valutata alla configurazione scelta dalla regola sulla sua griglia. Tra parentesi la differenza rispetto a B0. ◆ indica la scelta della regola trattando la variante come un iperparametro in più.</p>
+  <div class="two">
+    <div><h3>Hotel</h3><div class="tablewrap"><table><thead><tr><th>preprocessing</th><th class="num">VAR / SD_FLOOR</th><th class="num">falsi allarmi %</th><th class="num">trovati %</th><th class="num">top@3 %</th><th class="num">F1</th></tr></thead><tbody><tr class="pick"><td class="name">B0 (livello) ◆</td><td class="num">0.995 / 0.05</td><td class="num">2.3</td><td class="num">92.2</td><td class="num">70.4</td><td class="num">0.623</td></tr><tr><td class="name">thread, lag 10, tutti i servizi</td><td class="num">0.995 / 0.05</td><td class="num">2.4 <span class="dl neg">+0.2</span></td><td class="num">88.7 <span class="dl neg">-3.5</span></td><td class="num">60.9 <span class="dl neg">-9.6</span></td><td class="num">0.620 <span class="dl neg">-0.003</span></td></tr><tr><td class="name">thread degli store, lag 1</td><td class="num">0.995 / 0.3</td><td class="num">2.3 <span class="dl ">+0.0</span></td><td class="num">80.0 <span class="dl neg">-12.2</span></td><td class="num">68.7 <span class="dl neg">-1.7</span></td><td class="num">0.591 <span class="dl neg">-0.032</span></td></tr><tr><td class="name">thread degli store, lag 5</td><td class="num">0.995 / 0.05</td><td class="num">2.3 <span class="dl neg">+0.0</span></td><td class="num">87.8 <span class="dl neg">-4.3</span></td><td class="num">68.7 <span class="dl neg">-1.7</span></td><td class="num">0.608 <span class="dl neg">-0.014</span></td></tr><tr><td class="name">thread degli store, lag 10</td><td class="num">0.995 / 0.05</td><td class="num">2.3 <span class="dl ">+0.0</span></td><td class="num">89.6 <span class="dl neg">-2.6</span></td><td class="num">67.8 <span class="dl neg">-2.6</span></td><td class="num">0.611 <span class="dl neg">-0.012</span></td></tr></tbody></table></div></div>
+    <div><h3>Social</h3><div class="tablewrap"><table><thead><tr><th>preprocessing</th><th class="num">VAR / SD_FLOOR</th><th class="num">falsi allarmi %</th><th class="num">trovati %</th><th class="num">top@3 %</th><th class="num">F1</th></tr></thead><tbody><tr><td class="name">B0 (livello)</td><td class="num">0.995 / 0.2</td><td class="num">10.9</td><td class="num">92.0</td><td class="num">82.4</td><td class="num">0.532</td></tr><tr><td class="name">thread, lag 10, tutti i servizi</td><td class="num">0.995 / 0.2</td><td class="num">7.5 <span class="dl pos">-3.5</span></td><td class="num">88.8 <span class="dl neg">-3.2</span></td><td class="num">71.2 <span class="dl neg">-11.2</span></td><td class="num">0.514 <span class="dl neg">-0.018</span></td></tr><tr class="pick"><td class="name">thread degli store, lag 1 ◆</td><td class="num">0.995 / 0.2</td><td class="num">6.8 <span class="dl pos">-4.2</span></td><td class="num">92.0 <span class="dl ">+0.0</span></td><td class="num">82.4 <span class="dl ">+0.0</span></td><td class="num">0.567 <span class="dl pos">+0.034</span></td></tr><tr><td class="name">thread degli store, lag 5</td><td class="num">0.995 / 0.2</td><td class="num">7.0 <span class="dl pos">-3.9</span></td><td class="num">92.0 <span class="dl ">+0.0</span></td><td class="num">82.4 <span class="dl ">+0.0</span></td><td class="num">0.564 <span class="dl pos">+0.032</span></td></tr><tr><td class="name">thread degli store, lag 10</td><td class="num">0.995 / 0.2</td><td class="num">7.2 <span class="dl pos">-3.7</span></td><td class="num">92.0 <span class="dl ">+0.0</span></td><td class="num">82.4 <span class="dl ">+0.0</span></td><td class="num">0.562 <span class="dl pos">+0.030</span></td></tr></tbody></table></div></div>
+  </div>
+  <figure>
+    <div class="scroll"><svg viewBox="0 0 940 300" role="img" aria-label="Social, sessione r7 della cross-validation: i thread di user-timeline-mongodb salgono da 36-38 a 67 e restano lì. Con il livello (B0) il servizio è in allarme per 88 passi, con la variazione su 10 passi per 0."><line class="grid" x1="120" x2="920" y1="122.0" y2="122.0"/><text class="s" x="112" y="126.0" text-anchor="end">30</text><line class="grid" x1="120" x2="920" y1="77.0" y2="77.0"/><text class="s" x="112" y="81.0" text-anchor="end">50</text><line class="grid" x1="120" x2="920" y1="32.0" y2="32.0"/><text class="s" x="112" y="36.0" text-anchor="end">70</text><text class="lbl" x="120" y="22">thread (livello, l'input di B0)</text><polyline class="ln" points="120.0,108.5 124.5,108.5 128.9,108.5 133.4,108.5 137.9,108.5 142.3,108.5 146.8,108.5 151.3,108.5 155.8,108.5 160.2,108.5 164.7,108.5 169.2,108.5 173.6,108.5 178.1,108.5 182.6,108.5 187.0,108.5 191.5,108.5 196.0,108.5 200.4,108.5 204.9,108.5 209.4,108.5 213.9,108.5 218.3,104.0 222.8,104.0 227.3,104.0 231.7,104.0 236.2,104.0 240.7,104.0 245.1,104.0 249.6,104.0 254.1,104.0 258.5,104.0 263.0,104.0 267.5,104.0 272.0,104.0 276.4,104.0 280.9,104.0 285.4,104.0 289.8,104.0 294.3,104.0 298.8,104.0 307.7,104.0 312.2,104.0 316.6,104.0 321.1,104.0 325.6,104.0 330.1,104.0 334.5,104.0 339.0,104.0 343.5,104.0 347.9,104.0 352.4,104.0 356.9,104.0 361.3,104.0 365.8,104.0 370.3,104.0 374.7,104.0 379.2,104.0 383.7,104.0 388.2,104.0 392.6,104.0 397.1,104.0 401.6,104.0 406.0,104.0 410.5,104.0 415.0,104.0 419.4,104.0 423.9,104.0 428.4,104.0 432.8,104.0 437.3,104.0 441.8,104.0 446.3,104.0 450.7,104.0 455.2,104.0 459.7,104.0 464.1,104.0 468.6,104.0 473.1,104.0 477.5,104.0 482.0,104.0 486.5,104.0 490.9,104.0 495.4,104.0 499.9,104.0 504.4,104.0 508.8,104.0 513.3,104.0 517.8,104.0 522.2,104.0 526.7,38.8 531.2,38.8 535.6,38.8 540.1,38.8 544.6,38.8 549.1,38.8 553.5,38.8 558.0,38.8 562.5,38.8 566.9,38.8 571.4,38.8 575.9,38.8 580.3,38.8 584.8,38.8 589.3,38.8 593.7,38.8 598.2,38.8 602.7,38.8 607.2,38.8 611.6,38.8 616.1,38.8 620.6,38.8 625.0,38.8 629.5,38.8 634.0,38.8 638.4,38.8 642.9,38.8 647.4,38.8 651.8,38.8 656.3,38.8 660.8,38.8 665.3,38.8 669.7,38.8 674.2,38.8 678.7,38.8 683.1,38.8 687.6,38.8 692.1,38.8 696.5,38.8 701.0,38.8 705.5,38.8 709.9,38.8 714.4,38.8 718.9,38.8 723.4,38.8 727.8,38.8 732.3,38.8 736.8,38.8 741.2,38.8 745.7,38.8 750.2,38.8 754.6,38.8 759.1,38.8 763.6,38.8 768.0,38.8 772.5,38.8 777.0,38.8 781.5,38.8 785.9,38.8 790.4,38.8 794.9,38.8 799.3,38.8 803.8,38.8 808.3,38.8 812.7,38.8 817.2,38.8 821.7,38.8 826.1,38.8 830.6,38.8 835.1,38.8 839.6,38.8 844.0,38.8 848.5,38.8 853.0,38.8 857.4,38.8 861.9,38.8 866.4,38.8 870.8,38.8 875.3,38.8 879.8,38.8 884.2,38.8 888.7,38.8 893.2,38.8 897.7,38.8 902.1,38.8 906.6,38.8 911.1,38.8 915.5,38.8 920.0,38.8"/><line class="grid" x1="120" x2="920" y1="236.0" y2="236.0"/><text class="s" x="112" y="240.0" text-anchor="end">-30</text><line class="grid" x1="120" x2="920" y1="201.0" y2="201.0"/><text class="s" x="112" y="205.0" text-anchor="end">+0</text><line class="grid" x1="120" x2="920" y1="166.0" y2="166.0"/><text class="s" x="112" y="170.0" text-anchor="end">+30</text><text class="lbl" x="120" y="154">variazione su 10 passi (l'input della variante)</text><polyline class="ln alt" points="120.0,198.7 124.5,199.8 128.9,199.8 133.4,199.8 137.9,199.8 142.3,201.0 146.8,201.0 151.3,201.0 155.8,201.0 160.2,201.0 164.7,201.0 169.2,201.0 173.6,201.0 178.1,201.0 182.6,201.0 187.0,201.0 191.5,201.0 196.0,201.0 200.4,201.0 204.9,201.0 209.4,201.0 213.9,201.0 218.3,198.7 222.8,198.7 227.3,198.7 231.7,198.7 236.2,198.7 240.7,198.7 245.1,198.7 249.6,198.7 254.1,198.7 258.5,198.7 263.0,201.0 267.5,201.0 272.0,201.0 276.4,201.0 280.9,201.0 285.4,201.0 289.8,201.0 294.3,201.0 298.8,201.0 307.7,201.0 312.2,201.0 316.6,201.0 321.1,201.0 325.6,201.0 330.1,201.0 334.5,201.0 339.0,201.0 343.5,201.0 347.9,201.0 352.4,201.0 356.9,201.0 361.3,201.0 365.8,201.0 370.3,201.0 374.7,201.0 379.2,201.0 383.7,201.0 388.2,201.0 392.6,201.0 397.1,201.0 401.6,201.0 406.0,201.0 410.5,201.0 415.0,201.0 419.4,201.0 423.9,201.0 428.4,201.0 432.8,201.0 437.3,201.0 441.8,201.0 446.3,201.0 450.7,201.0 455.2,201.0 459.7,201.0 464.1,201.0 468.6,201.0 473.1,201.0 477.5,201.0 482.0,201.0 486.5,201.0 490.9,201.0 495.4,201.0 499.9,201.0 504.4,201.0 508.8,201.0 513.3,201.0 517.8,201.0 522.2,201.0 526.7,167.2 531.2,167.2 535.6,167.2 540.1,167.2 544.6,167.2 549.1,167.2 553.5,167.2 558.0,167.2 562.5,167.2 566.9,167.2 571.4,201.0 575.9,201.0 580.3,201.0 584.8,201.0 589.3,201.0 593.7,201.0 598.2,201.0 602.7,201.0 607.2,201.0 611.6,201.0 616.1,201.0 620.6,201.0 625.0,201.0 629.5,201.0 634.0,201.0 638.4,201.0 642.9,201.0 647.4,201.0 651.8,201.0 656.3,201.0 660.8,201.0 665.3,201.0 669.7,201.0 674.2,201.0 678.7,201.0 683.1,201.0 687.6,201.0 692.1,201.0 696.5,201.0 701.0,201.0 705.5,201.0 709.9,201.0 714.4,201.0 718.9,201.0 723.4,201.0 727.8,201.0 732.3,201.0 736.8,201.0 741.2,201.0 745.7,201.0 750.2,201.0 754.6,201.0 759.1,201.0 763.6,201.0 768.0,201.0 772.5,201.0 777.0,201.0 781.5,201.0 785.9,201.0 790.4,201.0 794.9,201.0 799.3,201.0 803.8,201.0 808.3,201.0 812.7,201.0 817.2,201.0 821.7,201.0 826.1,201.0 830.6,201.0 835.1,201.0 839.6,201.0 844.0,201.0 848.5,201.0 853.0,201.0 857.4,201.0 861.9,201.0 866.4,201.0 870.8,201.0 875.3,201.0 879.8,201.0 884.2,201.0 888.7,201.0 893.2,201.0 897.7,201.0 902.1,201.0 906.6,201.0 911.1,201.0 915.5,201.0 920.0,201.0"/><text class="s" x="112" y="272" text-anchor="end">allarmi, B0</text><rect class="trk" x="120" y="262" width="800" height="12"/><rect class="al" x="528.9" y="262" width="4.9" height="12"/><rect class="al" x="533.4" y="262" width="4.9" height="12"/><rect class="al" x="537.9" y="262" width="4.9" height="12"/><rect class="al" x="542.3" y="262" width="4.9" height="12"/><rect class="al" x="546.8" y="262" width="4.9" height="12"/><rect class="al" x="551.3" y="262" width="4.9" height="12"/><rect class="al" x="555.8" y="262" width="4.9" height="12"/><rect class="al" x="560.2" y="262" width="4.9" height="12"/><rect class="al" x="564.7" y="262" width="4.9" height="12"/><rect class="al" x="569.2" y="262" width="4.9" height="12"/><rect class="al" x="573.6" y="262" width="4.9" height="12"/><rect class="al" x="578.1" y="262" width="4.9" height="12"/><rect class="al" x="582.6" y="262" width="4.9" height="12"/><rect class="al" x="587.0" y="262" width="4.9" height="12"/><rect class="al" x="591.5" y="262" width="4.9" height="12"/><rect class="al" x="596.0" y="262" width="4.9" height="12"/><rect class="al" x="600.4" y="262" width="4.9" height="12"/><rect class="al" x="604.9" y="262" width="4.9" height="12"/><rect class="al" x="609.4" y="262" width="4.9" height="12"/><rect class="al" x="613.9" y="262" width="4.9" height="12"/><rect class="al" x="618.3" y="262" width="4.9" height="12"/><rect class="al" x="622.8" y="262" width="4.9" height="12"/><rect class="al" x="627.3" y="262" width="4.9" height="12"/><rect class="al" x="631.7" y="262" width="4.9" height="12"/><rect class="al" x="636.2" y="262" width="4.9" height="12"/><rect class="al" x="640.7" y="262" width="4.9" height="12"/><rect class="al" x="645.1" y="262" width="4.9" height="12"/><rect class="al" x="649.6" y="262" width="4.9" height="12"/><rect class="al" x="654.1" y="262" width="4.9" height="12"/><rect class="al" x="658.5" y="262" width="4.9" height="12"/><rect class="al" x="663.0" y="262" width="4.9" height="12"/><rect class="al" x="667.5" y="262" width="4.9" height="12"/><rect class="al" x="672.0" y="262" width="4.9" height="12"/><rect class="al" x="676.4" y="262" width="4.9" height="12"/><rect class="al" x="680.9" y="262" width="4.9" height="12"/><rect class="al" x="685.4" y="262" width="4.9" height="12"/><rect class="al" x="689.8" y="262" width="4.9" height="12"/><rect class="al" x="694.3" y="262" width="4.9" height="12"/><rect class="al" x="698.8" y="262" width="4.9" height="12"/><rect class="al" x="703.2" y="262" width="4.9" height="12"/><rect class="al" x="707.7" y="262" width="4.9" height="12"/><rect class="al" x="712.2" y="262" width="4.9" height="12"/><rect class="al" x="716.6" y="262" width="4.9" height="12"/><rect class="al" x="721.1" y="262" width="4.9" height="12"/><rect class="al" x="725.6" y="262" width="4.9" height="12"/><rect class="al" x="730.1" y="262" width="4.9" height="12"/><rect class="al" x="734.5" y="262" width="4.9" height="12"/><rect class="al" x="739.0" y="262" width="4.9" height="12"/><rect class="al" x="743.5" y="262" width="4.9" height="12"/><rect class="al" x="747.9" y="262" width="4.9" height="12"/><rect class="al" x="752.4" y="262" width="4.9" height="12"/><rect class="al" x="756.9" y="262" width="4.9" height="12"/><rect class="al" x="761.3" y="262" width="4.9" height="12"/><rect class="al" x="765.8" y="262" width="4.9" height="12"/><rect class="al" x="770.3" y="262" width="4.9" height="12"/><rect class="al" x="774.7" y="262" width="4.9" height="12"/><rect class="al" x="779.2" y="262" width="4.9" height="12"/><rect class="al" x="783.7" y="262" width="4.9" height="12"/><rect class="al" x="788.2" y="262" width="4.9" height="12"/><rect class="al" x="792.6" y="262" width="4.9" height="12"/><rect class="al" x="797.1" y="262" width="4.9" height="12"/><rect class="al" x="801.6" y="262" width="4.9" height="12"/><rect class="al" x="806.0" y="262" width="4.9" height="12"/><rect class="al" x="810.5" y="262" width="4.9" height="12"/><rect class="al" x="815.0" y="262" width="4.9" height="12"/><rect class="al" x="819.4" y="262" width="4.9" height="12"/><rect class="al" x="823.9" y="262" width="4.9" height="12"/><rect class="al" x="828.4" y="262" width="4.9" height="12"/><rect class="al" x="832.8" y="262" width="4.9" height="12"/><rect class="al" x="837.3" y="262" width="4.9" height="12"/><rect class="al" x="841.8" y="262" width="4.9" height="12"/><rect class="al" x="846.3" y="262" width="4.9" height="12"/><rect class="al" x="850.7" y="262" width="4.9" height="12"/><rect class="al" x="855.2" y="262" width="4.9" height="12"/><rect class="al" x="859.7" y="262" width="4.9" height="12"/><rect class="al" x="864.1" y="262" width="4.9" height="12"/><rect class="al" x="868.6" y="262" width="4.9" height="12"/><rect class="al" x="873.1" y="262" width="4.9" height="12"/><rect class="al" x="877.5" y="262" width="4.9" height="12"/><rect class="al" x="882.0" y="262" width="4.9" height="12"/><rect class="al" x="886.5" y="262" width="4.9" height="12"/><rect class="al" x="890.9" y="262" width="4.9" height="12"/><rect class="al" x="895.4" y="262" width="4.9" height="12"/><rect class="al" x="899.9" y="262" width="4.9" height="12"/><rect class="al" x="904.4" y="262" width="4.9" height="12"/><rect class="al" x="908.8" y="262" width="4.9" height="12"/><rect class="al" x="913.3" y="262" width="4.9" height="12"/><rect class="al" x="917.8" y="262" width="4.9" height="12"/><text class="v" x="920" y="272" text-anchor="end"> </text><text class="s" x="112" y="290" text-anchor="end">allarmi, variante</text><rect class="trk" x="120" y="280" width="800" height="12"/><text class="v" x="920" y="290" text-anchor="end"> </text><text class="s" x="120.0" y="314" text-anchor="middle">0 min</text><text class="s" x="388.2" y="314" text-anchor="middle">30 min</text><text class="s" x="656.3" y="314" text-anchor="middle">60 min</text><text class="s" x="924.5" y="314" text-anchor="middle">90 min</text></svg></div>
+    <div class="legend"><span class="l-lvl">thread, livello</span><span class="l-chg">variazione su 10 passi</span><span class="l-alarm">user-timeline-mongodb in allarme</span></div>
+    <figcaption>Social, sessione r7 della CV (fold 3), PCA con VAR 0,995 e SD_FLOOR 0,2. Al minuto 45 i thread di <code>user-timeline-mongodb</code> salgono a 67 e restano lì. Con il livello il servizio è in allarme da lì alla fine (88 passi). Con la variazione il salto dura 10 passi e resta sotto soglia: 0 passi.</figcaption>
+  </figure>
+  <div class="two">
+    <div>
+      <h3>Passi in allarme per sessione, Social</h3>
+      <div class="sessions"><div class="sess2"><span class="sn2">r7</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:100.0%"></div></div><span class="bv">94</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:18.1%"></div></div><span class="bv">17</span></div></div></div><div class="sess2"><span class="sn2">r13</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:81.9%"></div></div><span class="bv">77</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:81.9%"></div></div><span class="bv">77</span></div></div></div><div class="sess2"><span class="sn2">r6</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:24.5%"></div></div><span class="bv">23</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:24.5%"></div></div><span class="bv">23</span></div></div></div><div class="sess2"><span class="sn2">r3</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:12.8%"></div></div><span class="bv">12</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:12.8%"></div></div><span class="bv">12</span></div></div></div><div class="sess2"><span class="sn2">r8</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:4.3%"></div></div><span class="bv">4</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:4.3%"></div></div><span class="bv">4</span></div></div></div><div class="sess2"><span class="sn2">r4</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:3.2%"></div></div><span class="bv">3</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:3.2%"></div></div><span class="bv">3</span></div></div></div><div class="sess2"><span class="sn2">r15</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:3.2%"></div></div><span class="bv">3</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:3.2%"></div></div><span class="bv">3</span></div></div></div><div class="sess2"><span class="sn2">r1</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:2.1%"></div></div><span class="bv">2</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:2.1%"></div></div><span class="bv">2</span></div></div></div><div class="sess2"><span class="sn2">r16</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:2.1%"></div></div><span class="bv">2</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:2.1%"></div></div><span class="bv">2</span></div></div></div><div class="sess2"><span class="sn2">r18</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:2.1%"></div></div><span class="bv">2</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:2.1%"></div></div><span class="bv">2</span></div></div></div><div class="sess2"><span class="sn2">r17</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:2.1%"></div></div><span class="bv">2</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:2.1%"></div></div><span class="bv">2</span></div></div></div><div class="sess2"><span class="sn2">r14</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:1.1%"></div></div><span class="bv">1</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:1.1%"></div></div><span class="bv">1</span></div></div></div><div class="sess2"><span class="sn2">r19</span><div class="bs"><div class="brow2"><span class="bm">B0</span><div class="track"><div class="bar pca" style="width:1.1%"></div></div><span class="bv">1</span></div><div class="brow2"><span class="bm">variante</span><div class="track"><div class="bar orc" style="width:1.1%"></div></div><span class="bv">1</span></div></div></div></div>
+      <p class="muted" style="font-size:0.88rem">B0 contro thread degli store con lag 10, configurazione scelta. Cambia solo r7; r13, r6 e r3 sono memcached.</p>
+    </div>
+    <div>
+      <h3>Cosa guida i falsi allarmi</h3>
+      <div class="tablewrap"><table><thead><tr><th>app</th><th>preprocessing</th><th class="num">threads</th><th class="num">tx_packets</th><th class="num">cpu_system</th><th class="num">cpu_user</th><th class="num">mem_working_set</th><th class="num">mem_cache</th><th class="num">mem_rss</th><th class="num">totale</th></tr></thead><tbody><tr><td>Hotel</td><td class="name">B0 (livello)</td><td class="num">7</td><td class="num">3</td><td class="num">4</td><td class="num">14</td><td class="num">7</td><td class="num">1</td><td class="num">13</td><td class="num">58</td></tr><tr><td>Hotel</td><td class="name">thread degli store, lag 10</td><td class="num">7</td><td class="num">3</td><td class="num">3</td><td class="num">17</td><td class="num">7</td><td class="num">2</td><td class="num">13</td><td class="num">60</td></tr><tr><td>Social</td><td class="name">B0 (livello)</td><td class="num hot">86</td><td class="num">76</td><td class="num">39</td><td class="num">35</td><td class="num">25</td><td class="num">12</td><td class="num">4</td><td class="num">297</td></tr><tr><td>Social</td><td class="name">thread degli store, lag 10</td><td class="num">7</td><td class="num">76</td><td class="num">40</td><td class="num">35</td><td class="num">26</td><td class="num">4</td><td class="num">4</td><td class="num">212</td></tr></tbody></table></div>
+      <p class="muted" style="font-size:0.88rem">Coppie (passo, servizio) in allarme nelle sessioni tenute fuori, per la feature con lo z più grande. Su Social i thread passano da 86 a 7, il resto non cambia.</p>
+    </div>
+  </div>
+  <h3>Hotel: i guasti che cambiano con la variante</h3>
+  <div class="tablewrap"><table><thead><tr><th>guasto dev (Hotel)</th><th class="num">trovato, B0 → variante</th><th class="num">top@3, B0 → variante</th></tr></thead><tbody><tr><td class="name">mem_stress_reservation__r3</td><td class="num">0.6 → 0.8</td><td class="num">0.4 → 0.6</td></tr><tr><td class="name">net_bandwidth_mongodb_reservation__r2</td><td class="num">0.6 → 0.0</td><td class="num">0.6 → 0.0</td></tr><tr><td class="name">net_bandwidth_mongodb_reservation__r3</td><td class="num">1.0 → 0.8</td><td class="num">0.0 → 0.0</td></tr><tr><td class="name">net_corrupt_recommendation__r1</td><td class="num">1.0 → 1.0</td><td class="num">0.2 → 0.0</td></tr></tbody></table></div>
+  <p class="col muted">Valori medi sui 5 modelli della CV. Su Social con la variante nessun guasto dev cambia, né trovato né top@3.</p>
+</section>
+
+<section>
+  <h2>5. Orcrist AA</h2>
+  <p class="col">Stessa CV, iperparametri di default, 3 seed per configurazione. B0 contro i thread degli store con lag 10.</p>
+  <div class="tablewrap"><table><thead><tr><th>app</th><th>preprocessing</th><th class="num">seed</th><th class="num">falsi allarmi %</th><th class="num">trovati %</th><th class="num">top@3 %</th><th class="num">F1</th><th class="num">passi in allarme in r7</th></tr></thead><tbody><tr><td>Hotel</td><td class="name">B0 (livello)</td><td class="num">3</td><td class="num">1.7 <span class="pm">± 0.5</span></td><td class="num">75.7 <span class="pm">± 1.7</span></td><td class="num">68.4 <span class="pm">± 1.8</span></td><td class="num">0.616 <span class="pm">± 0.020</span></td><td class="num">–</td></tr><tr><td>Hotel</td><td class="name">thread degli store, lag 10</td><td class="num">3</td><td class="num">1.5 <span class="pm">± 0.1</span></td><td class="num">79.4 <span class="pm">± 1.0</span></td><td class="num">70.7 <span class="pm">± 0.5</span></td><td class="num">0.631 <span class="pm">± 0.020</span></td><td class="num">–</td></tr><tr><td>Social</td><td class="name">B0 (livello)</td><td class="num">3</td><td class="num">17.3 <span class="pm">± 2.5</span></td><td class="num">88.5 <span class="pm">± 1.2</span></td><td class="num">73.1 <span class="pm">± 3.0</span></td><td class="num">0.523 <span class="pm">± 0.023</span></td><td class="num">62</td></tr><tr><td>Social</td><td class="name">thread degli store, lag 10</td><td class="num">3</td><td class="num">15.0 <span class="pm">± 0.4</span></td><td class="num">86.7 <span class="pm">± 0.5</span></td><td class="num">69.6 <span class="pm">± 2.9</span></td><td class="num">0.556 <span class="pm">± 0.003</span></td><td class="num">7</td></tr></tbody></table></div>
+  <ul class="plain col">
+    <li><strong>Social:</strong> il salto dei thread in r7 si chiude in tutti i seed. I falsi allarmi scendono di 2,3 punti e diventano più stabili tra seed (± 0,4 contro ± 2,5). trovati −1,9 e top@3 −3,5 restano sotto i limiti della regola, ma top@3 è vicino al bordo: con 3 seed la differenza è dentro la deviazione tra seed (± 3).</li>
+    <li><strong>Hotel:</strong> nessuna perdita, anzi un piccolo guadagno dentro il rumore: F1 0,616 → 0,631, trovati 75,7 → 79,4, top@3 68,4 → 70,7. Orcrist non dipende dal livello dei thread degli store quanto la PCA.</li>
+    <li><strong>Perché Social resta al 15%:</strong> r1 è in allarme per tutta la sessione su <code>user-service</code> in ogni seed, con e senza variante. È un problema solo di Orcrist, già visto nell'audit, e non riguarda i thread. r13 è memcached, come per la PCA.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Cosa resta aperto</h2>
+  <ul class="plain col">
+    <li><strong>Plateau di memoria</strong> (<code>post-storage-mongodb</code> in r12). Il deploy non ha limiti di memoria sul container, quindi il plateau non è un tetto imposto. È probabile che arrivi quando lo store ha in cache tutti i suoi dati, ma è un'ipotesi. Nessuna sessione di train o val lo raggiunge. Le opzioni sono due: sessioni più lunghe o con store già pieni, oppure togliere la memoria degli store e misurare il costo sui guasti di memoria.</li>
+    <li><strong>memcached su Social</strong> (r13, r6, r3): pacchetti e cpu fuori dal rapporto normale. Serve una diagnosi a parte.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. Verifica sul test: non ancora fatta</h2>
+  <div class="callout col">
+    <p><strong>Previsione registrata prima di leggere.</strong> Con i thread degli store come variazione:</p>
+    <ul class="plain pred">
+      <li>r11 (home-timeline-redis) scende da 95 passi in allarme a meno di 20;</li>
+      <li>r12 resta circa com'è, intorno a 56 passi (è memoria, non thread);</li>
+      <li>i passi sani in allarme del test-unseen di Social scendono dal 42% a circa 16-21%;</li>
+      <li>Hotel non cambia, perché resta B0.</li>
+    </ul>
+    <p>La verifica indipendente sono le 8 nuove sessioni test-unseen per app, in raccolta fino al 30/11. r11 e r12 non lo sono più, perché hanno generato l'ipotesi.</p>
+  </div>
+</section>
+
+<section>
+  <h2>8. Decisioni</h2>
+  <ol class="recs">
+    <li><div><strong>Adottare i thread degli store come variazione, come scelta di tuning per app.</strong> Si aggiunge il lag dei thread degli store (livello, 1, 5, 10) allo spazio di ricerca, e la regola sceglie per app. Oggi sceglie livello per Hotel e lag 1 per Social. Va implementato in <code>inputs.py</code>: oggi la selezione per servizio vive solo nello script dell'esperimento.</div></li>
+    <li><div><strong>Non applicarlo a tutti i servizi.</strong> I thread sono un segnale di guasto che va tenuto.</div></li>
+    <li><div><strong>Plateau di memoria:</strong> decidere tra raccolta e rimozione della memoria degli store.</div></li>
+    <li><div><strong>Test:</strong> leggere test e test-unseen una volta sola, sul dataset completo, con la configurazione fissata qui. Serve la tua conferma.</div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>9. Riproducibilità</h2>
+  <ul class="plain col meta" style="color:var(--fg)">
+    <li>Branch <code>exp/preprocessing-states</code> (worktree <code>k8s-observability-mcp-exp</code>), da main <code>ccd9e66</code>, non committato.</li>
+    <li><code>anomaly/inputs.py</code>: <code>DELTA</code>, cioè la lag per feature, e <code>prepare(..., delta=DELTA)</code>. Il default è la memoria con lag 1, come prima.</li>
+    <li><code>anomaly/models/evaluate.py</code>: <code>load(app, data, delta=inputs.DELTA)</code>.</li>
+    <li><code>tests/test_inputs.py</code>: thread con lag 1 e 3, e il resto invariato.</li>
+    <li>Script e risultati: <code>results/exp-preprocessing-states/</code> (<code>diag.py</code>, <code>exp_job.py</code>, <code>grid_job.py</code>, <code>analyse_pca.py</code>, e i CSV delle griglie).</li>
+  </ul>
+</section>
+</div>
+
+</body></html>

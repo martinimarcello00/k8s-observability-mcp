@@ -43,7 +43,7 @@ for version in orcrist.VERSIONS:
     assert (sd[:, 0] > 0).all() and np.isnan(sd[0, 1, F - 1]) and (kl >= 0).all() and kl.shape == (6, 3)
 
     # the localization names the feature, its direction and a normal range that holds the expected value
-    r = SimpleNamespace(P=y, r2=r2, expected=expected, sd=sd)
+    r = SimpleNamespace(P=y, lagP=np.zeros(y.shape[1:], int), r2=r2, expected=expected, sd=sd)
     top = ev.why(r, 3, 0, list(m.features))[0]
     assert top["feature"] == m.features[4] and top["direction"] == "up"
     assert top["normal"][0] <= top["expected"] <= top["normal"][1] < top["observed"]

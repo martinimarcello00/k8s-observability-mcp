@@ -17,7 +17,7 @@ def run(i, role, T, fault=False):
     t = np.arange(T) * 30.0
     return SimpleNamespace(id=f"{role}/r{i}", role=role, fold="dev" if fault else None, t=t, on=np.ones(T, bool),
                            services=["a", "b"], t_inject=-1.0 if fault else None, fault=np.full(T, fault),
-                           healthy=np.zeros(T, bool), X=X, absent=np.zeros((T, S), bool), targets=[0] if fault else [],
+                           healthy=np.zeros(T, bool), X=X, lag=np.zeros((S, len(inputs.B0)), int), absent=np.zeros((T, S), bool), targets=[0] if fault else [],
                            scenario="x", source=role)
 
 

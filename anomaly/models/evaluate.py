@@ -85,7 +85,9 @@ def absent(x, features, exists):
     return ~inputs.fill_misses(x, features, exists)[1].all(2)
 
 
-def load(app, data):
+def load(app, data, store_delta=None):
+    """The runs of app under data/app, inputs prepared. store_delta: the store lags (inputs.STORE_DELTA[app] by default)."""
+    store_delta = inputs.STORE_DELTA[app] if store_delta is None else store_delta
     raw = []
     for p in sorted(Path(data, app).glob("*/*.npz")):
         z, L = np.load(p), json.loads(p.with_suffix(".json").read_text())
@@ -102,11 +104,12 @@ def load(app, data):
         ti = None if folder == "clean" else L["t_inject"]
         fault = t > ti if role.startswith("fault") else np.zeros(len(t), bool)
         names = [n for n in (L.get("accepted_targets") or [L.get("target")]) if n]
+        lag = inputs.lags(S, store_delta=store_delta)
         runs.append(SimpleNamespace(
             id=L["id"], role=role, fold="dev" if role == "fault-dev" else None if role in ("train", "val") else "test",
             t=t, on=on, services=S, t_inject=ti, fault=fault, source=role,
             healthy=np.zeros(len(t), bool) if role in ("train", "val") else on & ~fault,
-            X=inputs.prepare(x, F, exists=exists), absent=absent(x, F, exists),
+            X=inputs.prepare(x, F, exists=exists, lag=lag), lag=lag, absent=absent(x, F, exists),
             targets=[i for i, s in enumerate(S) if any(s in (n, f"{n}-service") for n in names)],
             scenario="clean" if folder == "clean" else
             L["id"].split("/")[-1].split("__")[0].split("_hotel")[0].split("_social")[0]))
@@ -148,13 +151,13 @@ def fbeta(p, r, beta):
     return (1 + beta**2) * p * r / (beta**2 * p + r) if p + r else 0.0
 
 
-def explain(features, X, r2, expected, t, i, top=3):
+def explain(features, X, r2, expected, t, i, lag, top=3):
     """The features that make the score of service i at step t, largest first: [(feature, share, observed, expected)],
-    values in inputs.UNITS."""
+    values in inputs.unit (lag [S, F]: the cells read as a change, from inputs.lags)."""
     c = r2[t, i]
     order = [j for j in np.argsort(-c)[:top] if c[j] > 0]
-    return [(features[j], float(c[j] / c.sum()), float(inputs.to_units(X[t, i, j], features[j])),
-             float(inputs.to_units(expected[t, i, j], features[j]))) for j in order]
+    return [(features[j], float(c[j] / c.sum()), float(inputs.to_units(X[t, i, j], features[j], lag[i, j])),
+             float(inputs.to_units(expected[t, i, j], features[j], lag[i, j]))) for j in order]
 
 
 def tags(r, k, i):
@@ -206,8 +209,8 @@ def alarm_rows(r, features):
                 "minutes_from_injection": round((r.t[a] - r.t_inject) / 60, 1) if r.t_inject else None,
                 "minutes": (b - a) * 0.5, "peak": round(float(r.norm[p, i]), 2), "restart": int(r.restart[a:b, i].any()),
                 "absent": int(r.absent[a:b, i].any()),
-                "features at peak": "; ".join(f"{f} {sh:.0%} ({o:.4g} vs {e:.4g} {inputs.UNITS[f][1]})"
-                                              for f, sh, o, e in explain(features, r.P, r.r2, r.expected, p, i))})
+                "features at peak": "; ".join(f"{f} {sh:.0%} ({o:.4g} vs {e:.4g} {inputs.unit(f, r.lagP[i, features.index(f)])})"
+                                              for f, sh, o, e in explain(features, r.P, r.r2, r.expected, p, i, r.lagP))})
     return rows
 
 
@@ -226,13 +229,14 @@ def why(r, k, i, features):
     """The features that make service i anomalous at step k, as explain, with the direction and, when the model has
     spread, the normal range (expected +- 2 sd), in inputs.UNITS."""
     out = []
-    for f, share, o, e in explain(features, r.P, r.r2, r.expected, k, i):
+    for f, share, o, e in explain(features, r.P, r.r2, r.expected, k, i, r.lagP):
+        j = features.index(f)
+        w = r.lagP[i, j]
         row = {"feature": f, "share": round(share, 3), "direction": "up" if o > e else "down",
-               "observed": g4(o), "expected": g4(e), "unit": inputs.UNITS[f][1]}
+               "observed": g4(o), "expected": g4(e), "unit": inputs.unit(f, w)}
         if r.sd is not None:
-            j = features.index(f)
-            lo, hi = (inputs.to_units(r.expected[k, i, j] + n * r.sd[k, i, j], f) for n in (-2, 2))
-            row["normal"] = [g4(lo if f.startswith("mem") else max(lo, 0.0)), g4(hi)]
+            lo, hi = (inputs.to_units(r.expected[k, i, j] + n * r.sd[k, i, j], f, w) for n in (-2, 2))
+            row["normal"] = [g4(lo if w else max(lo, 0.0)), g4(hi)]
         out.append(row)
     return out
 
@@ -279,7 +283,7 @@ def score_runs(model, runs):
     restart rule and, when the model has spread, the deviation and the (raw) state score."""
     cols, R = [inputs.B0.index(f) for f in model.features], inputs.B0.index("restarts")
     for r in runs:
-        r.P = r.X[:, :, cols]
+        r.P, r.lagP = r.X[:, :, cols], r.lag[:, cols]
         r.r2, r.expected = model.score(r.P)
         r.score, r.restart = persist(r.r2.sum(2)), np.nan_to_num(r.X[:, :, R]) > 0
         r.sd, r.state = model.spread(r.P) if hasattr(model, "spread") else (None, None)
