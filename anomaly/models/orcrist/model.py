@@ -230,6 +230,29 @@ class Orcrist:
         _, _, _, _, kl, mq = self._forward(X)
         return mq, kl
 
+    def save(self, path, services, thresholds=None):
+        """Everything scoring needs, in one file: the weights, the scaling, the cells in the model, the parameters,
+        the services in their order and, from evaluate, the threshold of each."""
+        t = lambda a: torch.as_tensor(np.asarray(a))
+        torch.save({"state": self.net.state_dict(), "params": self.params, "services": list(services),
+                    "mu": t(self.mu), "sd": t(self.sd), "cols": t(self.cols), "sigma": t(self.sigma),
+                    "kl_dims": t(self.kl_dims), "thresholds": None if thresholds is None else t(thresholds)}, path)
+
+    @classmethod
+    def load(cls, path):
+        """-> (model, services, thresholds) from save, on the device it trained on when there is one."""
+        f = torch.load(path, map_location="cpu", weights_only=True)
+        p = f["params"]
+        m = cls(p["version"], **{k: v for k, v in p.items() if k in HP})
+        m.params = p
+        m.mu, m.sd, m.cols, m.sigma, m.kl_dims = (f[k].numpy() for k in ("mu", "sd", "cols", "sigma", "kl_dims"))
+        st = f["state"]
+        m.net = Net(st["types"].tolist(), len(cls.features), p["condition"], p["prior"], st["sigma_min"].numpy(), p)
+        m.net.load_state_dict(st)
+        m.net.to(p["DEVICE"] if p["DEVICE"] == "cpu" or torch.cuda.is_available() else "cpu").eval()
+        thr = f["thresholds"]
+        return m, f["services"], None if thr is None else thr.numpy()
+
     def card(self, services):
         """What the model learned, per service: its type, columns left out, condition vector, mean deviation per
         feature (prepare units) and mean KL per latent dimension on training."""

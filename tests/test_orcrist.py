@@ -1,4 +1,6 @@
 # Run from the repo root: PYTHONPATH=. python tests/test_orcrist.py  (no cluster, no data needed; about a minute)
+import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -25,6 +27,7 @@ def runs(T):
 
 
 X, V = runs(3000), runs(600)
+TMP = tempfile.mkdtemp()
 sizes = {}
 for version in orcrist.VERSIONS:
     m = om.Orcrist(version, MAX_EPOCHS=120).fit([X], [V], names)
@@ -47,6 +50,11 @@ for version in orcrist.VERSIONS:
     top = ev.why(r, 3, 0, list(m.features))[0]
     assert top["feature"] == m.features[4] and top["direction"] == "up"
     assert top["normal"][0] <= top["expected"] <= top["normal"][1] < top["observed"]
+    # saved and loaded, it scores the same and keeps its thresholds
+    m.save(Path(TMP, "model.pt"), names, [1.0, 2.0, 3.0])
+    l, svc, thr = om.Orcrist.load(Path(TMP, "model.pt"))
+    assert svc == names and list(thr) == [1.0, 2.0, 3.0] and np.array_equal(l.score(y)[0], r2)
+    assert l.card(names) == m.card(names)
     sizes[version] = m.params["parameters"]
     print(version, m.params["best_epoch"], m.params["parameters"], round(float(r2[3, 0].sum() / healthy), 1))
 

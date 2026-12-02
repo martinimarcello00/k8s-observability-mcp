@@ -208,3 +208,6 @@ __marimo__/
 
 # Optuna studies of anomaly/models/cv.py: local, resumable; trials.csv and choice.json are the record
 results/tuning/**/study.journal*
+
+# Trained networks written by anomaly/models/evaluate.py: local for now
+results/**/model.pt

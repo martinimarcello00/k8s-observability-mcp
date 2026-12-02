@@ -41,6 +41,7 @@ Protocol
 Written to OUT/<model>-B0/<app>/, overwritten at each run (git keeps the history):
 - config.json: model and parameters, data, code commit, protocol, the role of every run;
 - model.json: what the model learned per service, with its threshold;
+- model.pt: the trained network with its scaling and thresholds, for a model that has save (Orcrist; not in git);
 - summary.csv: one row per fold and variant, detection per inference and per fault, localization;
 - scenarios.csv (per scenario) and faults.csv (per fault run, with the top 5 at the first alarm);
 - alarms.csv: one row per alarm episode (a service in alarm for consecutive steps, last variant), with the features
@@ -358,6 +359,8 @@ def evaluate(name, app, data, out):
               "runs": {role: [r.id for r in by(role)] for role in sorted({r.role for r in runs})}}
     (d / "config.json").write_text(json.dumps(config, indent=1))
     (d / "model.json").write_text(json.dumps(res.card, indent=1))
+    if hasattr(model, "save"):  # the trained network (Orcrist); the PCA is refitted in seconds
+        model.save(d / "model.pt", runs[0].services, res.thr)
     res.summary.to_csv(d / "summary.csv")
     res.scenarios.to_csv(d / "scenarios.csv")
     res.faults.to_csv(d / "faults.csv", index=False)
