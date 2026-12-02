@@ -16,6 +16,9 @@ left out of the evaluation (policy A).
     python -m anomaly.hostcheck fit                    the coefficients, from FIT, into hostcheck.json
     python -m anomaly.hostcheck <attempt_dir> [--mark] the check of one attempt, as json; --mark writes it into its
                                                        meta.json, and makes the attempt invalid past RETRY_MIN
+
+The builder runs the check again on every run it builds (policy A): `suspect` [T] goes into the npz, the dict into the
+json as V6_host, and evaluate leaves the suspect steps out of fitting, thresholds and evaluation.
 """
 import gzip
 import json
@@ -96,7 +99,11 @@ def cost(z, lab, coef):
 def check(attempt_dir, ref=None):
     """The check of one attempt: a dict, its `suspect` [T] bool mask aside."""
     attempt_dir = Path(attempt_dir)
-    z, lab = build.build_run(attempt_dir, GRAPH)
+    return check_built(*build.build_run(attempt_dir, GRAPH), attempt_dir, ref)
+
+
+def check_built(z, lab, attempt_dir, ref=None):
+    """check() on a run already built (z, lab of build.build_run); attempt_dir is read for steal and iowait only."""
     app = "hotel" if "hotel" in lab["app_scenario"].lower() else "social"
     ref = ref or json.loads(REF.read_text())
     if list(z["services"]) != ref[app]["services"]:

@@ -8,10 +8,11 @@ RAW_APP_DIR is <out>/<app> of collect_dataset.py. Next to the arrays below, OUT_
   mask [T, S, F] bool   True where x holds a real value
   t [T]                 grid times (end of each step, unix seconds)
   rate, mix [T]         load of the wrk2 segment at each step (-1 outside the schedule)
+  suspect [T] bool      V6: the host was slow at this step (anomaly/hostcheck.py); evaluate leaves it out
   services, features    names of the S and F axes
   x_extra, mask_extra, features_extra   the same for the EXTRA channels (2026-11-24), kept apart: x, mask and
                         features hold the base FEATURES only, as before. arrays(z, extra=True) joins the two.
-and OUT_DIR/<kind>/<run>.json: labels, split, load schedule, the validity checks V1-V4 and V5_traces, whether the run's
+and OUT_DIR/<kind>/<run>.json: labels, split, load schedule, the validity checks V1-V4, V5_traces and V6_host, whether the run's
 traces are whole (it gates the trace features only, never the metrics); V5_traces[1]["trace_gaps"] lists the steps whose
 trace features are missing (typed.span_features(..., gaps=...)).
 Nothing is normalized or windowed here: that belongs to training, which must see only the train split.
@@ -341,6 +342,9 @@ def main(argv=None):
         from anomaly import typed  # pandas: only the typed tables need it
         spans = typed.add_callees(typed.spans(attempt), args.datagraph / DATAGRAPH[labels["app_scenario"]])
         labels["V5_traces"] = typed.trace_check(spans, attempt, labels, grid=data["t"])  # apart from checks: it gates the trace features only
+        from anomaly import hostcheck  # it imports build
+        labels["V6_host"], suspect = hostcheck.check_built(data, labels, attempt)  # policy A: steps left out by evaluate
+        data["suspect"] = suspect & hostcheck.steps(data, labels)  # the 10-minute mean runs past the steps read: not into a fault
         target = args.out / run_dir.parent.name / run_dir.name
         target.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(target.with_suffix(".npz"), **data)
@@ -349,6 +353,8 @@ def main(argv=None):
         typed.logs(attempt).to_csv(f"{target}.logs.csv.gz", index=False)
         verdict = {k: v[0] for k, v in labels["checks"].items() if k != "window"} | {"V5_traces": labels["V5_traces"][0]}
         print(f"{run_dir.parent.name}/{run_dir.name}: {data['x'].shape}, masked {labels['checks']['V3_coverage'][1]['masked_share']}, {verdict}")
+        if labels["V6_host"]["slow"]:
+            print(f"  V6 slow: {labels['V6_host']['suspect_min']:g} suspect minutes, past the retry limit")
 
 
 if __name__ == "__main__":

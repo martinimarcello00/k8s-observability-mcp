@@ -20,6 +20,8 @@ Protocol
 - Warm-up: the first WARMUP_S seconds after the load starts (the collector's settle) are left out of fitting, threshold
   and evaluation, in every run. In operation the detector starts WARMUP_S after a deploy. In fault runs the injection
   comes right at the end of the warm-up, so no fault inference is left out.
+- Slow host (V6, anomaly/hostcheck.py): the steps the builder marks `suspect` are left out of fitting, threshold and
+  evaluation like the warm-up. Only steps before an injection can be suspect, so no fault inference is left out.
 - Score of a service at a step: the model's score, persistent over 2 steps (the smaller of t and t-1). Threshold per
   service: the largest score over the loaded steps of train + val after the warm-up.
 - Rules, the same for every model, because what they read never happens in healthy training data:
@@ -100,7 +102,8 @@ def load(app, data, store_delta=None):
     for x, z, L, folder, role in raw:
         t = z["t"]
         S = [str(s) for s in z["services"]]
-        on = (z["rate"] >= 0) & (t > L["t_workload"] + WARMUP_S)  # loaded and past the warm-up
+        suspect = z["suspect"] if "suspect" in z else np.zeros(len(t), bool)  # V6, a build without it: none
+        on = (z["rate"] >= 0) & (t > L["t_workload"] + WARMUP_S) & ~suspect  # loaded, past the warm-up, host not slow
         ti = None if folder == "clean" else L["t_inject"]
         fault = t > ti if role.startswith("fault") else np.zeros(len(t), bool)
         names = [n for n in (L.get("accepted_targets") or [L.get("target")]) if n]
