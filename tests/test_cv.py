@@ -47,13 +47,14 @@ assert sorted(ids) == sorted(r.id for r in sessions) and len(set(ids)) == len(id
 steps = [sum(int(r.on.sum()) for r in f) for f in fs]
 assert max(steps) - min(steps) <= 180, steps
 
-# --- each fold is fit on the other folds only, stopped on its own sessions, thresholded on the fit sessions only
+# --- each fold is measured and nothing else: fit on three other folds, stopped on the next one, thresholded on both
 res = cv.cross_validate("stub", runs)
-for f, held, (fit, val) in zip(res.folds, fs, Stub.seen):
-    mine = {int(r.X[0, 0, 0]) for r in held}
-    assert val == mine and not fit & mine and fit | mine == {int(r.X[0, 0, 0]) for r in sessions}
-    assert (f.thr == max(fit)).all()
-    assert not {r.id for r in f.held} & set(f.train)
+numbers = lambda rs: {int(r.X[0, 0, 0]) for r in rs}
+for i, (f, (fit, val)) in enumerate(zip(res.folds, Stub.seen)):
+    mine, stop = numbers(fs[i]), numbers(fs[(i + 1) % len(fs)])
+    assert val == stop and not (fit | val) & mine and not fit & val and fit | val | mine == numbers(sessions)
+    assert np.allclose(f.thr, max(fit | val) * (1 + ev.TIE), rtol=1e-12) and (f.thr > max(fit | val)).all()
+    assert not {r.id for r in f.held} & {*f.train, *f.val}
 assert all(r.role in ("train", "val") for f in res.folds for r in f.held)
 
 # --- pooled: every healthy step held out once (summed), the dev fault steps once (averaged over the folds); the runs
@@ -64,6 +65,42 @@ assert not hasattr(sessions[0], "alarm")
 # a held-out session numbered above all the fit ones is a false alarm: here the highest numbered ones
 assert p.FP > 0 and res.table.groupby("fold").FP.first().gt(0).sum() >= 1
 assert p["faults found %"] == 100  # the dev runs (30+) are above every threshold
+
+# --- an idle service scores a constant: a rounding error above it is not an alarm, a real change is
+idle = [SimpleNamespace(on=np.ones(5, bool), score=np.full((5, 1), 0.0123, np.float32))]
+thr = ev.healthy_max(idle, "score")
+r = SimpleNamespace(score=np.array([[0.0123 * (1 + 1e-6)], [0.02]]), restart=np.zeros((2, 1), bool), absent=np.zeros((2, 1), bool))
+ev.set_alarms([r], thr)
+assert r.alarm["model"][:, 0].tolist() == [False, True]
+
+# --- what a trial keeps gives the pooled figures back
+o = cv.outcome(res)
+f = cv.figures(o["FP"], o["TN"], o["faults"])
+assert all(abs(f[c] - p[c]) < 1e-3 for c in ("F1", "precision", "recall", "healthy in alarm %", "faults found %", "top@1 %", "top@3 %"))
+
+# --- the rule: F1 within TOLERANCE of the best top@3; the reference stays for a gain within the noise
+T = lambda **rows: cv.pd.DataFrame(rows, index=["F1", "top@3 %"]).T
+assert cv.best(T(a=(0.9, 60), b=(0.7, 78), c=(0.75, 76))).name == "c"
+assert cv.decide(T(ref=(0.70, 75), b=(0.71, 77)), "ref") == "ref"  # both gains are noise
+assert cv.decide(T(ref=(0.70, 75), b=(0.73, 75)), "ref") == "b" and cv.decide(T(ref=(0.70, 70), b=(0.69, 80)), "ref") == "b"
+assert cv.decide(T(ref=(0.75, 70), b=(0.60, 80)), "ref") == "ref"  # wins one objective, loses the other
+assert cv.decide(T(ref=(0.72, 55), b=(0.60, 83), c=(0.73, 68)), "ref") == "c"  # b does not hide c, better on both
+df = T(ref=(0.72, 55), b=(0.60, 83), c=(0.73, 68), d=(0.71, 54)).assign(reference=[True, False, False, False])
+assert cv.candidates(df, 3) == ["ref", "c", "d"]
+
+# --- leaving a scenario out: "lucky" is good only on scenario 4, so there it is not chosen, and the honest figures fall
+fault = lambda s, x: {"run": s, "scenario": s, "steps": 30, "recall": x, "found": 1.0, "top@1": x, "top@3": x, "top@5": x}
+outcomes = {"ref": {"FP": 1, "TN": 99, "faults": [fault(str(i), 0.5) for i in range(5)]},
+            "lucky": {"FP": 1, "TN": 99, "faults": [fault(str(i), 1.0 if i == 4 else 0.5) for i in range(5)]}}
+table, made = cv.leave_one_out(outcomes, "ref")
+assert made["4"] == "ref" and made["0"] == "lucky"
+assert table.loc["chosen", "top@3 %"] == 60 and table.loc["chosen, scenario left out", "top@3 %"] == 50 == table.loc["reference", "top@3 %"]
+
+# --- every version has a whole space, with the defaults in it: the reference is the first trial
+for name in [m for m in ev.MODELS if m != "stub"]:
+    space, default = cv.space_of(name), ev.MODELS[name]().params
+    assert all(cv.in_space(default[q], v) for q, v in space.items() if isinstance(v, (list, tuple))), name
+assert not isinstance(cv.space_of("orcrist-AD")["D"], list) and not isinstance(cv.space_of("orcrist-AA")["INSTANCE_DROPOUT"], tuple)
 
 # --- the search space: lists are choices, (lo, hi) ranges, (lo, hi, "log") log ranges, the rest fixed
 space = {"VAR": [0.9, 0.95], "SD_FLOOR": (0.0, 0.3), "K": (2, 8), "LR": (1e-4, 1e-2, "log"), "MIN_SD": 1e-6}

@@ -2,6 +2,9 @@
 
     PYTHONPATH=. python -m anomaly.models.evaluate pca|orcrist-AA|... hotel [--data <build.DATASET>/built] [--out results]
 
+It reads the test: run it once, on frozen models. It does not train Orcrist: it loads the network and the thresholds
+written by anomaly/models/train.py; the PCA is refitted in seconds with the parameters of its tuning.
+
 The protocol is the same for every model: only fitting and scoring belong to the model. A model in MODELS provides
 - features: the features it reads (names, a subset of inputs.B0 and, for a model with traces, inputs.TRACE);
 - fit(X, val, services): X and val are lists of [T, S, F] arrays from inputs.prepare on those features, healthy loaded
@@ -23,7 +26,8 @@ Protocol
 - Slow host (V6, anomaly/hostcheck.py): the steps the builder marks `suspect` are left out of fitting, threshold and
   evaluation like the warm-up. Only steps before an injection can be suspect, so no fault inference is left out.
 - Score of a service at a step: the model's score, persistent over 2 steps (the smaller of t and t-1). Threshold per
-  service: the largest score over the loaded steps of train + val after the warm-up.
+  service: the largest score over the loaded steps of train + val after the warm-up, plus TIE. An idle service scores the
+  same constant at every step, so its threshold is that constant: without TIE a rounding error alone is an alarm for ever.
 - Rules, the same for every model, because what they read never happens in healthy training data:
   restart, a service that restarts; absence, a sample group of a service (container or network) that exists in training
   is missing after fill_misses, so from its second missing step. Variants: model, model+restart, model+restart+absence.
@@ -41,7 +45,6 @@ Protocol
 Written to OUT/<model>-B0/<app>/, overwritten at each run (git keeps the history):
 - config.json: model and parameters, data, code commit, protocol, the role of every run;
 - model.json: what the model learned per service, with its threshold;
-- model.pt: the trained network with its scaling and thresholds, for a model that has save (Orcrist; not in git);
 - summary.csv: one row per fold and variant, detection per inference and per fault, localization;
 - scenarios.csv (per scenario) and faults.csv (per fault run, with the top 5 at the first alarm);
 - alarms.csv: one row per alarm episode (a service in alarm for consecutive steps, last variant), with the features
@@ -69,10 +72,10 @@ from anomaly.models import orcrist, pca
 
 
 def make_orcrist(version, **hp):
-    """Orcrist at one version, with parameters hp over its defaults. torch is imported here, when an Orcrist model is
+    """Orcrist at one version, with parameters hp over its defaults; with SEEDS, the ensemble of those seeds. torch is imported here, when an Orcrist model is
     asked for: the PCA, its notebook and its tests run without it."""
-    from anomaly.models.orcrist.model import Orcrist
-    return Orcrist(version, **hp)
+    from anomaly.models.orcrist.model import Ensemble, Orcrist
+    return (Ensemble if "SEEDS" in hp else Orcrist)(version, **hp)
 
 
 MODELS = {"pca": pca.PCA, "pca-TM": pca.PCATraces, **{f"orcrist-{v}": partial(make_orcrist, v) for v in orcrist.VERSIONS}}
@@ -80,6 +83,7 @@ REPO = Path(__file__).resolve().parents[2]
 WARMUP_S = 300  # the collector's settle_s: seconds under load before the injection
 SOURCES = ("test", "test-unseen", "noop")  # where the healthy inferences come from
 TOP = (1, 3, 5)
+TIE = 1e-3  # a score alarms when it is above the healthy maximum by more than this share: below it is rounding
 VARIANTS = ("model", "model+restart", "model+restart+absence")
 
 
@@ -88,15 +92,18 @@ def absent(x, features, exists):
     return ~inputs.fill_misses(x, features, exists)[1].all(2)
 
 
-def load(app, data, store_delta=None):
+def load(app, data, store_delta=None, test=True):
     """The runs of app under data/app, inputs prepared: X is inputs.B0 and, when anomaly/trace_channels.py was run on the
-    build, inputs.TRACE after it. store_delta: the store lags (inputs.STORE_DELTA[app] by default)."""
+    build, inputs.TRACE after it. test False: only the runs a choice may see, the clean train and val sessions and the dev
+    faults; the test is not even read. store_delta: the store lags (inputs.STORE_DELTA[app] by default)."""
     store_delta = inputs.STORE_DELTA[app] if store_delta is None else store_delta
     raw = []
     for p in sorted(Path(data, app).glob("*/*.npz")):
         z, L = np.load(p), json.loads(p.with_suffix(".json").read_text())
         folder = p.parent.name
         role = L["split"] if folder == "clean" else "noop" if L["fault_type"] == "No fault" else f"fault-{folder}"
+        if not test and role not in ("train", "val", "fault-dev"):
+            continue
         tr = p.parent / "traces" / p.name
         raw.append((z["x"], z, L, folder, role, np.load(tr) if tr.exists() else None))
     missing = [r[2]["id"] for r in raw if r[5] is None]
@@ -228,10 +235,10 @@ def alarm_rows(r, features):
 
 
 def healthy_max(runs, key):
-    """[S]: per service, the largest value of r.<key> over the loaded steps of the runs; inf where it is never above 0
-    (a service that never scored cannot alarm)."""
-    m = np.max([getattr(r, key)[r.on].max(0) for r in runs], 0)
-    return np.where(m > 0, m, np.inf)
+    """[S]: per service, the largest value of r.<key> over the loaded steps of the runs, plus TIE; inf where it is never
+    above 0 (a service that never scored cannot alarm). A run with no loaded step (all of it on a busy host) is passed."""
+    m = np.max([getattr(r, key)[r.on].max(0) for r in runs if r.on.any()], 0)
+    return np.where(m > 0, m * (1 + TIE), np.inf)
 
 
 def g4(v):
@@ -318,14 +325,32 @@ def set_alarms(runs, thr):
         r.alarm = {v: (r.norm > 1) | r.rule[v] for v in VARIANTS}
 
 
-def compute(name, app, data):
+def tuned(name, app, out=REPO / "results"):
+    """The parameters the tuning of the model chose (anomaly/models/cv.py tune)."""
+    p = Path(out, "tuning", f"{name}-B0", app, "choice.json")
+    if not p.exists():
+        raise FileNotFoundError(f"{p}: tune the model first (python -m anomaly.models.cv tune {name} {app})")
+    return json.loads(p.read_text())["hp"]
+
+
+def compute(name, app, data, out=REPO / "results"):
     """Everything evaluate writes, kept in memory: the runs (with scores, rules and alarms), the model, the thresholds
-    and the tables. The notebooks draw from it, so their figures follow the same protocol."""
-    runs, model = load(app, data), MODELS[name]()
+    and the tables. The notebooks draw from it, so their figures follow the same protocol. It reads the test."""
+    runs = load(app, data)
     by = lambda *roles: [r for r in runs if r.role in roles]
-    fit(model, by("train"), by("val"))
-    score_runs(model, runs)
-    thr = healthy_max(by("train", "val"), "score")
+    if name.startswith("orcrist"):
+        from anomaly.models.orcrist.model import load as load_net
+        p = Path(out, f"{name}-B0", app, "model.pt")
+        if not p.exists():
+            raise FileNotFoundError(f"{p}: train the model first (python -m anomaly.models.train {name} {app})")
+        model, services, thr = load_net(p)
+        assert services == runs[0].services, f"{p} was trained on other services"
+        score_runs(model, runs)
+    else:
+        model = MODELS[name](**tuned(name, app, out))
+        fit(model, by("train"), by("val"))
+        score_runs(model, runs)
+        thr = healthy_max(by("train", "val"), "score")
     set_alarms(runs, thr)
 
     faults = pd.DataFrame([fault_row(r) for r in by("fault-dev", "fault-test") if r.targets])
@@ -352,7 +377,7 @@ def compute(name, app, data):
 
 
 def evaluate(name, app, data, out):
-    res = compute(name, app, data)
+    res = compute(name, app, data, out)
     runs, model = res.runs, res.model
     by = lambda *roles: [r for r in runs if r.role in roles]
     d = Path(out, f"{name}-B0", app)
@@ -365,7 +390,7 @@ def evaluate(name, app, data, out):
                   "warm-up": f"the first {WARMUP_S} s after the load starts are left out of fitting, threshold and evaluation",
                   "inference": "one per 30 s step; the system is in alarm when any service is",
                   "score": "the model's score, persistent over 2 steps (min of t and t-1)",
-                  "threshold": "per service, max score over the loaded steps of train + val after the warm-up",
+                  "threshold": f"per service, max score over the loaded steps of train + val after the warm-up, plus {TIE:.1%}",
                   "rules": "restart: a service that restarts; absence: a sample group present in training is missing "
                            "after fill_misses; a service meeting a rule is in alarm and ranks first",
                   "ground truth": "fault runs are faulty from the injection to their end; healthy: loaded steps after "
@@ -376,8 +401,6 @@ def evaluate(name, app, data, out):
               "runs": {role: [r.id for r in by(role)] for role in sorted({r.role for r in runs})}}
     (d / "config.json").write_text(json.dumps(config, indent=1))
     (d / "model.json").write_text(json.dumps(res.card, indent=1))
-    if hasattr(model, "save"):  # the trained network (Orcrist); the PCA is refitted in seconds
-        model.save(d / "model.pt", runs[0].services, res.thr)
     res.summary.to_csv(d / "summary.csv")
     res.scenarios.to_csv(d / "scenarios.csv")
     res.faults.to_csv(d / "faults.csv", index=False)

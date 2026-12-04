@@ -61,7 +61,7 @@ for version in [v for v in orcrist.VERSIONS if v != "AC-TM"]:
     assert top["normal"][0] <= top["expected"] <= top["normal"][1] < top["observed"]
     # saved and loaded, it scores the same and keeps its thresholds
     m.save(Path(TMP, "model.pt"), names, [1.0, 2.0, 3.0])
-    l, svc, thr = om.Orcrist.load(Path(TMP, "model.pt"))
+    l, svc, thr = om.load(Path(TMP, "model.pt"))
     assert svc == names and list(thr) == [1.0, 2.0, 3.0] and np.array_equal(l.score(y)[0], r2)
     assert l.card(names) == m.card(names)
     sizes[version] = m.params["parameters"]
@@ -79,7 +79,7 @@ healthy = m.score(traced(V))[0][:, 0].sum(1).max()
 assert np.argmax(r2[3, 0]) == F + NT - 1 and r2[3, 0].sum() > 3 * healthy
 assert r2[3, 0, :-1].sum() < healthy  # clip: the blame stays on the feature that moved, not on the healthy ones
 m.save(Path(TMP, "tm.pt"), names)
-assert np.array_equal(om.Orcrist.load(Path(TMP, "tm.pt"))[0].score(y)[0], r2)
+assert np.array_equal(om.load(Path(TMP, "tm.pt"))[0].score(y)[0], r2)
 
 # --- every parameter is per instance: other sizes, depth, KL weight and weight decay train; the history has one row per
 #     epoch and the callback sees each; an unknown parameter is refused
@@ -94,6 +94,24 @@ try:
     raise AssertionError("an unknown parameter was accepted")
 except ValueError:
     pass
+# --- dropout and the norms train, are off when scoring, and are saved
+for hp in ({"DROPOUT": 0.2, "NORM": "layer"}, {"NORM": "batch", "WEIGHT_DECAY": 1e-2}):
+    m = om.Orcrist("AC", MAX_EPOCHS=15, **hp).fit([X], [V], names)
+    r2 = m.score(V)[0]
+    assert np.array_equal(r2, m.score(V)[0]) and np.allclose(r2[:5], m.score(V[:5])[0], rtol=1e-3)  # a step alone or with others
+    m.save(Path(TMP, "n.pt"), names)
+    assert np.array_equal(om.load(Path(TMP, "n.pt"))[0].score(V)[0], r2)
+
+# --- the ensemble: the mean of the networks of its seeds, each equal to the one trained alone; saved and loaded, the same
+e = ev.MODELS["orcrist-AC"](SEEDS=[3, 4], MAX_EPOCHS=15).fit([X], [V], names)
+alone = [om.Orcrist("AC", SEED=s, MAX_EPOCHS=15).fit([X], [V], names) for s in (3, 4)]
+assert np.allclose(e.score(V)[0], np.mean([m.score(V)[0] for m in alone], 0)) and e.params["SEEDS"] == [3, 4]
+sd, kl = e.spread(V)
+assert (sd[:, 0] >= np.sqrt(np.mean([m.spread(V)[0][:, 0] ** 2 for m in alone], 0)) - 1e-6).all() and kl.shape == V.shape[:2]
+e.save(Path(TMP, "e.pt"), names, [1.0, 2.0, 3.0])
+l, svc, thr = om.load(Path(TMP, "e.pt"))
+assert type(l) is om.Ensemble and np.array_equal(l.score(V)[0], e.score(V)[0]) and l.params == e.params and list(thr) == [1.0, 2.0, 3.0]
+
 # --- device: the default is the GPU when there is one; the same seed on the same device gives the same model; CPU and
 #     GPU train the same network (same outputs and parameters, numbers close but not equal)
 assert om.Orcrist("AA").params["DEVICE"] == ("cuda" if om.torch.cuda.is_available() else "cpu")

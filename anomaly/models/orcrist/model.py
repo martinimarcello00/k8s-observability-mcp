@@ -18,6 +18,9 @@ the score is deterministic and is a sum over features like the PCA's SPE. spread
 normal range) and the KL of the step's posterior from the prior: the "state" signal, high when the service is where
 training never saw it, even with features that agree with each other.
 
+Ensemble is the mean of networks that differ only in the seed: its score is the mean of theirs, so it does not depend on
+one initialisation.
+
 It trains on the GPU when there is one (DEVICE), with deterministic algorithms: the same seed on the same device gives
 the same model. CPU and GPU do not give the same numbers, so every result to compare comes from one device, written in
 the parameters (DEVICE).
@@ -44,14 +47,16 @@ LAYERS = 2  # hidden layers of the encoder and of the decoder
 SIGMA_MIN = 0.1  # floor of the decoder deviation, in log1p units (the z floor of the feature analysis)
 INSTANCE_DROPOUT = 0.2  # type+instance: the instance embedding is dropped with this probability in training
 BETA = 1.0  # weight of the KL in the loss once the warm-up is over (1: the ELBO); early stopping uses it too
-BATCH, LR, WEIGHT_DECAY = 512, 1e-3, 0.0  # Adam
+DROPOUT = 0.0  # of the hidden units of the encoder and of the decoder
+NORM = "none"  # after each hidden linear layer: "none", "layer" or "batch"
+BATCH, LR, WEIGHT_DECAY = 512, 1e-3, 0.0  # AdamW: the weight decay apart from the gradient; with 0 it is Adam
 MAX_EPOCHS, PATIENCE, KL_WARMUP = 300, 20, 20  # epochs; the KL weight grows linearly to BETA over KL_WARMUP epochs
 MIN_FINITE, MIN_SD = 0.95, 1e-6  # a cell enters as in the PCA: finite in this share of training, not flat
 SEED, THREADS = 0, int(os.environ.get("OMP_NUM_THREADS", 8))  # cv.launch sets it (fewer during a collection)
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"  # where the network trains and scores
 # The defaults of every parameter; Orcrist(version, **hp) overrides them (the training notebook tunes them)
 HP = {"D": D, "H": H, "K": K, "LAYERS": LAYERS, "SIGMA_MIN": SIGMA_MIN, "INSTANCE_DROPOUT": INSTANCE_DROPOUT,
-      "BETA": BETA, "BATCH": BATCH, "LR": LR, "WEIGHT_DECAY": WEIGHT_DECAY, "MAX_EPOCHS": MAX_EPOCHS,
+      "BETA": BETA, "DROPOUT": DROPOUT, "NORM": NORM, "BATCH": BATCH, "LR": LR, "WEIGHT_DECAY": WEIGHT_DECAY, "MAX_EPOCHS": MAX_EPOCHS,
       "PATIENCE": PATIENCE, "KL_WARMUP": KL_WARMUP, "MIN_FINITE": MIN_FINITE, "MIN_SD": MIN_SD, "SEED": SEED,
       "DEVICE": DEVICE}
 
@@ -60,9 +65,12 @@ def service_type(name):
     return next((t for t in TYPES[1:] if t in name), TYPES[0])
 
 
-def mlp(i, o, h, layers):
-    dims = [i] + [h] * layers
-    return nn.Sequential(*[m for a, b in zip(dims, dims[1:]) for m in (nn.Linear(a, b), nn.ReLU())], nn.Linear(dims[-1], o))
+def mlp(i, o, h, layers, dropout=0.0, norm="none"):
+    dims, hidden = [i] + [h] * layers, []
+    for a, b in zip(dims, dims[1:]):
+        hidden += [nn.Linear(a, b), *{"none": [], "layer": [nn.LayerNorm(b)], "batch": [nn.BatchNorm1d(b)]}[norm], nn.ReLU()]
+        hidden += [nn.Dropout(dropout)] if dropout else []
+    return nn.Sequential(*hidden, nn.Linear(dims[-1], o))
 
 
 class Net(nn.Module):
@@ -80,7 +88,8 @@ class Net(nn.Module):
             if condition == "type+instance":
                 self.tech = nn.Embedding(len(TYPES), D)
             d = D
-        self.enc, self.dec = mlp(n_features + d, 2 * K, H, L), mlp(K + d, 2 * n_features, H, L)
+        more = H, L, hp["DROPOUT"], hp["NORM"]
+        self.enc, self.dec = mlp(n_features + d, 2 * K, *more), mlp(K + d, 2 * n_features, *more)
         if prior == "service":
             self.prior = nn.Linear(d, 2 * K)
         self.clip = clip
@@ -169,7 +178,7 @@ class Orcrist:
                 if (ts == i).any():
                     self.net.seen[0, i], self.net.seen[1, i] = tx[ts == i].amin(0), tx[ts == i].amax(0)
         vx, vm, vs = (a.to(dev) for a in self._samples(np.concatenate(val), drop_empty=True))
-        opt = torch.optim.Adam(self.net.parameters(), lr=p["LR"], weight_decay=p["WEIGHT_DECAY"])
+        opt = torch.optim.AdamW(self.net.parameters(), lr=p["LR"], weight_decay=p["WEIGHT_DECAY"])
         best, self.history, start = (math.inf, 0, None), [], time.time()
         for epoch in range(p["MAX_EPOCHS"]):
             self.net.train()
@@ -246,18 +255,20 @@ class Orcrist:
         _, _, _, _, kl, mq = self._forward(X)
         return mq, kl
 
+    def saved(self):
+        """What save writes of one network."""
+        t = lambda a: torch.as_tensor(np.asarray(a))
+        return {"state": self.net.state_dict(), "params": self.params, "mu": t(self.mu), "sd": t(self.sd),
+                "cols": t(self.cols), "sigma": t(self.sigma), "kl_dims": t(self.kl_dims)}
+
     def save(self, path, services, thresholds=None):
         """Everything scoring needs, in one file: the weights, the scaling, the cells in the model, the parameters,
-        the services in their order and, from evaluate, the threshold of each."""
-        t = lambda a: torch.as_tensor(np.asarray(a))
-        torch.save({"state": self.net.state_dict(), "params": self.params, "services": list(services),
-                    "mu": t(self.mu), "sd": t(self.sd), "cols": t(self.cols), "sigma": t(self.sigma),
-                    "kl_dims": t(self.kl_dims), "thresholds": None if thresholds is None else t(thresholds)}, path)
+        the services in their order and, from anomaly/models/train.py, the threshold of each."""
+        save(path, [self], services, thresholds)
 
     @classmethod
-    def load(cls, path):
-        """-> (model, services, thresholds) from save, on the device it trained on when there is one."""
-        f = torch.load(path, map_location="cpu", weights_only=True)
+    def restored(cls, f):
+        """The network of saved(), on the device it trained on when there is one."""
         p = f["params"]
         m = cls(p["version"], **{k: v for k, v in p.items() if k in HP})
         m.params = p
@@ -266,8 +277,7 @@ class Orcrist:
         m.net = Net(st["types"].tolist(), len(m.features), p["condition"], p["prior"], st["sigma_min"].numpy(), p, p.get("clip", False))
         m.net.load_state_dict(st)
         m.net.to(p["DEVICE"] if p["DEVICE"] == "cpu" or torch.cuda.is_available() else "cpu").eval()
-        thr = f["thresholds"]
-        return m, f["services"], None if thr is None else thr.numpy()
+        return m
 
     def card(self, services):
         """What the model learned, per service: its type, columns left out, condition vector, mean deviation per
@@ -280,3 +290,61 @@ class Orcrist:
                     "sigma": {f: round(float(v), 4) for f, v, c in zip(self.features, self.sigma[i], self.cols[i]) if c},
                     "kl_per_dim": [round(float(v), 3) for v in self.kl_dims[i]]}
                 for i, s in enumerate(services)}
+
+
+class Ensemble:
+    """Orcrist trained once per seed of SEEDS, the rest equal: the score of a feature is the mean of the networks'
+    squared residuals, the expected value the mean of theirs, its deviation that of the mixture of their predictions."""
+    on_epoch = None
+
+    def __init__(self, version, SEEDS, **hp):
+        self.nets = [Orcrist(version, **hp | {"SEED": s}) for s in SEEDS]
+        self.version, self.features = version, self.nets[0].features
+        self.params = {k: v for k, v in self.nets[0].params.items() if k != "SEED"} | {"SEEDS": list(SEEDS)}
+
+    def fit(self, X, val, services):
+        for m in self.nets:
+            m.on_epoch = self.on_epoch
+            m.fit(X, val, services)
+        self._summary()
+        return self
+
+    def _summary(self):
+        """How the networks trained, in params: the mean of each number, the networks' own values stay in nets."""
+        for k in ("epochs", "best_epoch", "val_loss", "train_loss", "active_dims"):
+            self.params[k] = round(float(np.mean([m.params[k] for m in self.nets])), 4)
+        self.params.update(seconds=round(sum(m.params["seconds"] for m in self.nets), 1),
+                           parameters=sum(m.params["parameters"] for m in self.nets))
+
+    def score(self, X):
+        r2, expected = zip(*(m.score(X) for m in self.nets))
+        return np.mean(r2, 0), np.mean(expected, 0)
+
+    def spread(self, X):
+        sd, kl = zip(*(m.spread(X) for m in self.nets))
+        return np.sqrt(np.mean(np.square(sd), 0) + np.var([m.score(X)[1] for m in self.nets], 0)), np.mean(kl, 0)
+
+    def save(self, path, services, thresholds=None):
+        save(path, self.nets, services, thresholds)
+
+    def card(self, services):
+        """The card of the first network: the conditions and the latent dimensions of different seeds do not match."""
+        return self.nets[0].card(services)
+
+
+def save(path, nets, services, thresholds):
+    torch.save({"nets": [m.saved() for m in nets], "services": list(services),
+                "thresholds": None if thresholds is None else torch.as_tensor(np.asarray(thresholds))}, path)
+
+
+def load(path):
+    """-> (model, services, thresholds) from save: an Orcrist, or an Ensemble when it was one."""
+    f = torch.load(path, map_location="cpu", weights_only=True)
+    nets, thr = [Orcrist.restored(n) for n in f["nets"]], f["thresholds"]
+    model = nets[0]
+    if len(nets) > 1:
+        model = Ensemble(nets[0].version, [m.params["SEED"] for m in nets],
+                         **{k: v for k, v in nets[0].params.items() if k in HP and k != "SEED"})
+        model.nets = nets
+        model._summary()
+    return model, f["services"], None if thr is None else thr.numpy()

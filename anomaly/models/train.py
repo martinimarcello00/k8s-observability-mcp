@@ -1,0 +1,49 @@
+"""Train the final network of a model on one app and save it, without reading the test.
+
+    PYTHONPATH=. python -m anomaly.models.train orcrist-AC-TM hotel [--data <build.DATASET>/built] [--out results]
+
+The parameters are those its tuning chose (OUT/tuning/<model>-B0/<app>/choice.json). As in the protocol of evaluate.py,
+the weights come from the train sessions, the val sessions stop the training, and the threshold of each service is its
+largest persistent score over both. Only those sessions and the dev faults are loaded.
+
+Written to OUT/<model>-B0/<app>/: model.pt (weights of every seed, scaling, features and cells, services, thresholds,
+parameters), which evaluate.py loads; train.json (data, code, sessions, how each network trained).
+"""
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+
+from anomaly import build
+from anomaly.models import evaluate as ev
+
+
+def train(name, app, data, out):
+    runs, hp = ev.load(app, data, test=False), ev.tuned(name, app, out)
+    tr, val = ([r for r in runs if r.role == role] for role in ("train", "val"))
+    model = ev.MODELS[name](**hp)
+    ev.fit(model, tr, val)
+    ev.score_runs(model, tr + val)
+    thr = ev.healthy_max(tr + val, "score")
+    d = Path(out, f"{name}-B0", app)
+    d.mkdir(parents=True, exist_ok=True)
+    model.save(d / "model.pt", runs[0].services, thr)
+    keys = ("SEED", "epochs", "best_epoch", "train_loss", "val_loss", "active_dims", "seconds")
+    (d / "train.json").write_text(json.dumps({
+        "model": name, "app": app, "hp": hp, "features": model.features, "data": str(data),
+        "written_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "code": ev.git_state(),
+        "train": [r.id for r in tr], "val": [r.id for r in val], "steps": sum(int(r.on.sum()) for r in tr + val),
+        "networks": [{k: m.params[k] for k in keys} for m in getattr(model, "nets", [model])],
+        "thresholds": dict(zip(runs[0].services, map(float, thr)))}, indent=1))
+    return model, thr, d
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("model", choices=[m for m in ev.MODELS if m.startswith("orcrist")])
+    ap.add_argument("app", choices=("hotel", "social"))
+    ap.add_argument("--data", default=build.DATASET / "built")
+    ap.add_argument("--out", default=ev.REPO / "results")
+    a = ap.parse_args()
+    model, thr, d = train(a.model, a.app, a.data, a.out)
+    print(f"{a.model}, {a.app}: {model.params['parameters']} weights, {model.params['seconds']:.0f} s, written to {d}")
