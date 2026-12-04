@@ -10,6 +10,10 @@ same traffic, with little steal and no iowait to show it. The check measures tha
   configuration the run was collected on (CONFIGS).
 Only the loaded steps count; in a fault run only those before the injection. Steal and iowait are reported too.
 
+A step is suspect also when more than BUSY of the machine's CPU is in use: the application takes 1-2 of the 32 cores, so
+something else is running. It does not always cost more CPU per request, but it delays every service (Social r13, 24/11:
+models trained on the VM during the session took all the cores for 39 minutes, p95 of every call 2-3 times longer).
+
 A run with more than RETRY_MIN suspect minutes is collected again (policy B); with fewer, its suspect steps are only
 left out of the evaluation (policy A).
 
@@ -36,6 +40,7 @@ REF = Path(__file__).with_name("hostcheck.json")
 GRAPH = Path(__file__).resolve().parents[1] / "service-graph"
 W = 20  # 10 minutes of 30 s steps
 SLOW = 1.3  # suspect: the 10-minute cost above SLOW x the normal cost of the configuration
+BUSY = 0.5  # suspect: more than this share of the machine's CPU in use
 RETRY_MIN = 15  # more suspect minutes than this: the run is collected again
 # The VM configurations, from the time they started, and the cost a run is compared with. 30/11 09:02 UTC the VM moved
 # from a generic QEMU CPU to the host's Xeon Gold 6418H: it costs 0.71-0.75 when the host is quiet and about 1.0 when it
@@ -111,17 +116,19 @@ def check_built(z, lab, attempt_dir, ref=None):
     idx, mean = cost(z, lab, np.array(ref[app]["coef"]))
     name, _, base = config(z["t"][0])
     suspect = mean > SLOW * base
-    shares = {}
+    shares, busy = {}, np.zeros(len(z["t"]), bool)
     path = attempt_dir / "prometheus" / "extra_node_cpu.json.gz"
     if path.exists():
         series = json.load(gzip.open(path, "rt"))
         for mode in ("steal", "iowait"):
             shares[mode] = float(np.nanmean(build.host_iowait(series, z["t"], 30, mode)))
+        busy = (build.host_iowait(series, z["t"], 30, "idle") < 1 - BUSY) & steps(z, lab)
+        suspect |= busy
     minutes = float(suspect.sum() * 0.5)
     out = {"config": name, "baseline": base, "threshold": round(SLOW * base, 3),
            "cost_median": round(float(np.nanmedian(idx)), 3) if np.isfinite(idx).any() else None,
            "cost10_max": round(float(np.nanmax(mean)), 3) if np.isfinite(mean).any() else None,
-           "suspect_min": minutes, "steps_read": int(steps(z, lab).sum()), "slow": minutes > RETRY_MIN,
+           "busy_min": float(busy.sum() * 0.5), "suspect_min": minutes, "steps_read": int(steps(z, lab).sum()), "slow": minutes > RETRY_MIN,
            **{f"{m}_pct": round(100 * v, 2) for m, v in shares.items()}}
     return out, suspect
 
@@ -133,7 +140,7 @@ def mark(attempt_dir, out):
     meta["V6_host"] = out
     if out["slow"] and meta["status"] == "valid":
         meta["status"] = "invalid"
-        meta["reason"] = f"V6: host slow for {out['suspect_min']:g} min (10-minute cost above {out['threshold']})"
+        meta["reason"] = f"V6: host slow or busy for {out['suspect_min']:g} min (10-minute cost above {out['threshold']}, or CPU over {BUSY:.0%} in use)"
     p.write_text(json.dumps(meta, indent=2))
 
 
