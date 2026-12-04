@@ -176,6 +176,8 @@ def logs(run_dir, service_of=lambda pod: pod.rsplit("-", 2)[0]):
             continue
         with gzip.open(path, "rt", errors="replace") as f:
             for line in f:
+                if line.startswith("unable to retrieve container logs"):  # kubectl's message: the dead container was already removed
+                    continue
                 stamp, _, content = line.rstrip("\n").partition(" ")
                 if not content.strip():
                     continue
@@ -194,6 +196,13 @@ MIN_SPANS = 20  # below it p50 and p95 are masked: a p95 of 4 spans is their max
 MAX_TRACE_GAPS = 0.05
 
 
+def _on_grid(frame, grid, step):
+    """The spans that start inside the grid, with t, the end of the step (t - step, t] each starts in."""
+    cell = np.searchsorted(grid, frame.start_us / 1e6, side="left")
+    ok = (cell < len(grid)) & (grid[np.minimum(cell, len(grid) - 1)] - frame.start_us / 1e6 < step)
+    return frame[ok].assign(t=grid[cell[ok]])
+
+
 def span_features(spans, grid, step, sampling=None, min_spans=MIN_SPANS, gaps=()):
     """Per grid step (t - step, t] and node, from the spans through add_callees.
 
@@ -203,14 +212,16 @@ def span_features(spans, grid, step, sampling=None, min_spans=MIN_SPANS, gaps=()
     Called side, for every node client spans call, databases and caches included: calls_in, failed_share (the client
     span or its child failed), unanswered_share (no child at all; NaN for databases and caches, which never answer
     with a span). It puts a fault on the broken node, which often has no span of its own (a crashed service).
+    caller_p50_ms and caller_p95_ms: the latency of those calls as the caller times them, network included (NaN under
+    min_spans calls); the only latency databases and caches have.
+    error_origins: failed traces whose error starts at the node (deepest_errors). failed_share also marks every service
+    an error passes through on its way up; this one does not.
     Every trace is exported (Hotel samples 100%, Social 60%), so the shares and percentiles need no rescaling.
     Inside the steps the export covers, a node that served or received nothing has requests or calls_in 0, not a gap.
     The steps in `gaps` (V5's trace_gaps: Jaeger lost traces there) have every feature NaN: missing, not zero traffic.
     """
     def on_grid(frame):
-        cell = np.searchsorted(grid, frame.start_us / 1e6, side="left")
-        ok = (cell < len(grid)) & (grid[np.minimum(cell, len(grid) - 1)] - frame.start_us / 1e6 < step)
-        return frame[ok].assign(t=grid[cell[ok]])
+        return _on_grid(frame, grid, step)
 
     def filled(frame, count):  # 0 for every node of the frame in every step between the first and the last span
         full = pd.MultiIndex.from_product([covered, frame.index.get_level_values("service").unique()], names=["t", "service"])
@@ -225,16 +236,99 @@ def span_features(spans, grid, step, sampling=None, min_spans=MIN_SPANS, gaps=()
                            "error_share": server.error.groupby([server.t, server.service]).mean()})
     kids = (spans.loc[spans.parent != "", ["trace", "parent", "error"]].groupby(["trace", "parent"]).error.max()
             .rename("child_error").rename_axis(["trace", "span"]).reset_index())
-    calls = on_grid(spans.loc[(spans.kind == "client") & (spans.callee != ""), ["trace", "span", "start_us", "callee", "error", "datastore"]]
+    calls = on_grid(spans.loc[(spans.kind == "client") & (spans.callee != ""), ["trace", "span", "start_us", "duration_us", "callee", "error", "datastore"]]
                     .merge(kids, on=["trace", "span"], how="left"))
     calls = calls.assign(unanswered=calls.child_error.isna(), failed=(calls.error == 1) | (calls.child_error == 1)).rename(columns={"callee": "service"})
     by = calls.groupby(["t", "service"])
-    called = pd.DataFrame({"calls_in": by.size(), "unanswered_share": by.unanswered.mean(), "failed_share": by.failed.mean()})
+    ms = by.duration_us
+    called = pd.DataFrame({"calls_in": by.size(), "unanswered_share": by.unanswered.mean(), "failed_share": by.failed.mean(),
+                           "caller_p50_ms": ms.median() / 1000, "caller_p95_ms": ms.quantile(0.95) / 1000})
     stores = set(calls.service[calls.datastore])
     called.loc[called.index.get_level_values("service").isin(stores), "unanswered_share"] = np.nan
-    out = filled(served, "requests").join(filled(called, "calls_in"), how="outer")
+    origins = on_grid(deepest_errors(spans)[["trace", "start_us", "origin"]]).groupby(["t", "origin"]).trace.nunique()
+    out = (filled(served, "requests").join(filled(called, "calls_in"), how="outer")
+           .join(origins.rename("error_origins").rename_axis(["t", "service"]), how="outer"))
+    out["error_origins"] = out.error_origins.fillna(0)
     out.loc[out.requests < min_spans, ["p50_ms", "p95_ms"]] = np.nan
+    out.loc[out.calls_in < min_spans, ["caller_p50_ms", "caller_p95_ms"]] = np.nan
     out.insert(1, "rps", out.requests / step / sampling if sampling else np.nan)
+    out.loc[out.index.get_level_values("t").isin(list(gaps)), :] = np.nan
+    return out.rename_axis(["t", "service"]).reset_index()
+
+
+def attribute(edges, values):
+    """{node: a}, the amounts that together explain the value of every call edge: value(u -> v) = a[u] + a[v], a >= 0.
+
+    A delay on a service's network sits on all its calls, received and made, and its neighbours look slow too: only the
+    node that explains all the edges at once keeps it. Non-negative least squares (Lawson and Hanson's active set); the
+    small ridge makes the solution unique when the edges alone do not say which end is slow (then it is split evenly).
+    """
+    nodes = sorted({n for e in edges for n in e})
+    A = np.zeros((len(edges), len(nodes)))
+    for k, (u, v) in enumerate(edges):
+        A[k, nodes.index(u)] = A[k, nodes.index(v)] = 1
+    G, c = A.T @ A + 1e-4 * np.eye(len(nodes)), A.T @ np.asarray(values, float)
+    x, active = np.zeros(len(nodes)), np.zeros(len(nodes), bool)
+    while not active.all():
+        w = np.where(active, -np.inf, c - G @ x)
+        if w.max() <= 1e-9 * max(1.0, np.abs(c).max()):
+            break
+        active[np.argmax(w)] = True
+        while True:
+            s = np.zeros(len(nodes))
+            s[active] = np.linalg.solve(G[np.ix_(active, active)], c[active])
+            bad = active & (s <= 0)
+            if not bad.any():
+                x = s
+                break
+            x = x + np.min(x[bad] / (x[bad] - s[bad])) * (s - x)
+            active &= x > 1e-12
+            x[~active] = 0
+    return dict(zip(nodes, x))
+
+
+def time_features(spans, grid, step, min_spans=MIN_SPANS, gaps=()):
+    """Per grid step and node, where the time of the requests goes. Needs the spans through add_callees.
+
+    self_p50_ms, self_p95_ms: its own work, the duration of a request served minus the time some call of it was open.
+    net_p50_ms, net_p95_ms: the delay of the calls that belongs to the node. A call is timed by the caller and by the
+    callee: the difference, measured per call edge, is spent between them, and attribute() splits it between the two ends.
+    A database or cache has no span of its own: the whole call is the edge's value, so its slowness is in its share, and
+    a delay of the caller, which sits on the caller's other calls too, is not blamed on it. The split is of log1p(ms): the
+    edges of a delayed service slow down by different amounts (a p95 holds one, two or three round trips), and in
+    milliseconds the difference between them would be left to its neighbours.
+    calls_per_request: calls made (databases and caches included) per request served; a step of the work that fails
+    takes away the calls after it.
+    NaN under min_spans requests or calls, and in the steps in `gaps`. An edge needs min_spans calls, not min_spans
+    calls with the callee's span: in a healthy run they are the same, and in a fault the few spans left still count.
+    """
+    key = lambda other: pd.util.hash_array((spans.trace + other).to_numpy(object))
+    sp = spans[["start_us", "duration_us", "service", "kind", "callee", "datastore", "parent"]].assign(id=key(spans.span), up=key(spans.parent))
+    kids = sp.loc[sp.parent != "", ["up", "start_us", "duration_us"]].sort_values(["up", "start_us"])
+    end = kids.start_us + kids.duration_us
+    before = end.groupby(kids.up).cummax().groupby(kids.up).shift().fillna(0)  # when the calls opened so far were all closed
+    waiting = (end - np.maximum(kids.start_us, before)).clip(lower=0).groupby(kids.up).sum()
+    served = _on_grid(sp[(sp.kind == "server") | (sp.parent == "")], grid, step)
+    ms = (served.duration_us - served.id.map(waiting).fillna(0)).clip(lower=0) / 1000
+    work = ms.groupby([served.t, served.service])
+    n = work.size()
+    client = _on_grid(sp[sp.kind == "client"], grid, step)
+    made = client.groupby(["t", "service"]).size().reindex(n.index)
+    out = pd.DataFrame({"self_p50_ms": work.median(), "self_p95_ms": work.quantile(0.95), "calls_per_request": made / n}).where(n >= min_spans)
+
+    calls = client[(client.callee != "") & (client.callee != client.service)]
+    answer = calls.id.map(kids.drop_duplicates("up").set_index("up").duration_us).where(~calls.datastore, 0)
+    net = ((calls.duration_us - answer) / 1000).clip(lower=0).groupby([calls.t, calls.service, calls.callee])
+    edges = pd.DataFrame({"net_p50_ms": net.median(), "net_p95_ms": net.quantile(0.95)})[net.size() >= min_spans].dropna()
+    rows = {(t, node): {} for t, u, v in edges.index for node in (u, v)}
+    for t, e in edges.groupby(level=0):
+        ends = [(u, v) for _, u, v in e.index]
+        for column in e:
+            for node, a in attribute(ends, np.log1p(e[column])).items():
+                rows[t, node][column] = np.expm1(a)
+    net = pd.DataFrame.from_dict(rows, orient="index", columns=["net_p50_ms", "net_p95_ms"])
+    net.index = pd.MultiIndex.from_tuples(list(rows), names=["t", "service"]) if rows else out.index[:0]
+    out = out.join(net, how="outer")
     out.loc[out.index.get_level_values("t").isin(list(gaps)), :] = np.nan
     return out.rename_axis(["t", "service"]).reset_index()
 
@@ -349,9 +443,18 @@ def unanswered_calls(spans):
     return spans[(spans.kind == "client").to_numpy() & lonely]
 
 
-def error_origins(spans):
-    """For each trace with errors, the deepest failing span (no failing child): where the error starts, not where it surfaces."""
+def deepest_errors(spans):
+    """The failing spans with no failing child, where an error starts, not where it surfaces, with the node it starts at
+    (origin): the callee of a client span, since a call that fails while the callee recorded no failure (no answer, a
+    refused connection, a database) is on the callee's side; the span's own service otherwise. Needs the spans through
+    add_callees."""
     failing = spans[spans.error == 1]
     has_failing_child = set(zip(failing.trace, failing.parent))
     deepest = np.array([(t, s) not in has_failing_child for t, s in zip(failing.trace, failing.span)], dtype=bool)
-    return failing[deepest][["trace", "start_us", "service", "operation", "kind", "status", "error_msg"]]
+    failing = failing[deepest]
+    return failing.assign(origin=failing.callee.where((failing.kind == "client") & (failing.callee != ""), failing.service))
+
+
+def error_origins(spans):
+    """For each trace with errors, the deepest failing span (no failing child): where the error starts, not where it surfaces."""
+    return deepest_errors(spans)[["trace", "start_us", "service", "operation", "kind", "status", "error_msg"]]

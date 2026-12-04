@@ -122,10 +122,58 @@ assert np.isclose(f.loc[(1_000_030.0, "search"), "rps"], 1 / 30 / 0.5)  # the sa
 assert f.loc[(1_000_030.0, "frontend"), "requests"] == 0 and np.isnan(f.loc[(1_000_030.0, "frontend"), "p95_ms"])  # served nothing: 0
 assert (1_000_000.0, "geo") not in f.index  # outside the steps the export covers whole: no made-up zeros
 assert f.loc[(1_000_030.0, "search"), ["calls_in", "unanswered_share", "failed_share"]].tolist() == [1, 0.0, 1.0]  # frontend's call failed
+assert f.loc[(1_000_030.0, "search"), "error_origins"] == 1 and f.loc[(1_000_030.0, "frontend"), "error_origins"] == 0  # geo, the callee, is unknown here
+assert np.isclose(f.loc[(1_000_060.0, "search"), "caller_p95_ms"], 0.25)  # frontend's client span, not search's own 0.1 ms
+
+# An error that climbs frontend -> search -> geo starts at geo: failed_share marks search too, error_origins does not
+chain = pd.DataFrame([dict(zip(["span", "parent", "service", "kind", "callee"], r), trace="e", start_us=1_000_010_000_000 + i, duration_us=5,
+                           operation="", error=1, datastore=False) for i, r in enumerate([
+    ("r", "", "frontend", "server", ""), ("a", "r", "frontend", "client", "search"), ("b", "a", "search", "server", ""),
+    ("c", "b", "search", "client", "geo"), ("d", "c", "geo", "server", "")])])
+fc = typed.span_features(chain, grid, 30).set_index(["t", "service"]).loc[1_000_030.0]
+assert fc.failed_share[["search", "geo"]].tolist() == [1.0, 1.0] and fc.error_origins.to_dict() == {"frontend": 0, "geo": 1, "search": 0}
+
+# The network delay goes to the service all the slow calls touch, not to its neighbours; ends the edges cannot tell apart split it
+a = typed.attribute([("frontend", "search"), ("search", "geo"), ("search", "rate"), ("frontend", "user"), ("frontend", "profile")], [200.4, 200.4, 200.4, 0.4, 0.4])
+assert abs(a["search"] - 200.2) < 0.3 and max(v for n, v in a.items() if n != "search") < 0.5, a
+assert np.allclose(list(typed.attribute([("a", "b")], [10.0]).values()), 5, atol=0.01)
+assert np.allclose(list(typed.attribute([("a", "b"), ("b", "c")], [0.0, 0.0]).values()), 0)
+
+# Where a request's time goes: frontend 100 ms, waiting 10-60 for search and 40-80 for a cache (overlapping: 70 ms, not 90)
+q = pd.DataFrame([dict(zip(["span", "parent", "service", "kind", "callee", "datastore", "start_us", "duration_us"], r), trace="q", error=0) for r in [
+    ("r", "", "frontend", "server", "", False, 0, 100_000), ("a", "r", "frontend", "client", "search", False, 10_000, 50_000),
+    ("m", "r", "frontend", "client", "memcached-x", True, 40_000, 40_000), ("b", "a", "search", "server", "", False, 20_000, 30_000)]])
+q["start_us"] += 1_000_010_000_000
+tf = typed.time_features(q, grid, 30, min_spans=1).set_index(["t", "service"]).loc[1_000_030.0]
+assert np.isclose(tf.self_p50_ms["frontend"], 30) and np.isclose(tf.self_p50_ms["search"], 30)
+assert tf.calls_per_request["frontend"] == 2
+la = np.log1p(tf.net_p95_ms)  # the edges: frontend -> search 50 - 30 = 20 ms, frontend -> memcached-x 40 ms, its whole call
+assert np.isclose(la["frontend"] + la["search"], np.log1p(20), atol=0.01) and np.isclose(la["frontend"] + la["memcached-x"], np.log1p(40), atol=0.01)
+
+
+def delayed(slow, ms):
+    """A front calling a and b, a calling c and the cache memcached-a, 1 ms per call; the calls of `slow` take ms[k] more."""
+    rows, t = [], 1_000_010_000_000
+    for k, (u, v, store) in enumerate([("front", "a", False), ("front", "b", False), ("front", "d", False), ("a", "c", False), ("a", "memcached-a", True)]):
+        dur = 1_000 + (1_000 * ms[k] if slow in (u, v) else 0)
+        rows += [(f"c{k}", "r", u, "client", v, store, t, dur)] + ([] if store else [(f"s{k}", f"c{k}", v, "server", "", False, t, 500)])
+    d = pd.DataFrame(rows, columns=["span", "parent", "service", "kind", "callee", "datastore", "start_us", "duration_us"]).assign(trace="d", error=0)
+    return typed.time_features(d, grid, 30, min_spans=1).set_index(["t", "service"]).loc[1_000_030.0].net_p95_ms
+
+
+n = delayed("a", [400, 0, 0, 600, 200])  # a's edges slow down by different amounts, its cache included: a is the one
+assert n.idxmax() == "a" and n["a"] > 100 * max(n["b"], n["front"], n["d"]) and n["a"] > 20 * max(n["c"], n["memcached-a"]), n
+n = delayed("memcached-a", [0, 0, 0, 0, 300])  # a slow cache keeps its own delay
+assert n.idxmax() == "memcached-a" and n["memcached-a"] > 100 * n["a"], n
+assert typed.time_features(q, grid, 30).drop(columns=["t", "service"]).isna().all().all()  # under MIN_SPANS
+assert typed.time_features(q, grid, 30, min_spans=1, gaps=[1_000_030.0]).drop(columns=["t", "service"]).isna().all().all()
+
 f = typed.span_features(s, grid, 30).set_index(["t", "service"])  # default min_spans and no sampling
+assert np.isnan(f.loc[(1_000_060.0, "search"), "caller_p95_ms"])
 assert np.isnan(f.loc[(1_000_060.0, "frontend"), "p50_ms"]) and f.loc[(1_000_060.0, "frontend"), "requests"] == 1 and f.rps.isna().all()
 hf = typed.span_features(typed.add_callees(hand, hgraph), grid, 30).set_index(["t", "service"]).loc[1_000_030.0]
 assert hf.loc["geo", "calls_in"] == 2 and hf.loc["geo", "unanswered_share"] == 0.5  # k2 is a call to geo nobody answered
+assert hf.loc["geo", "error_origins"] == 1 and hf.loc["frontend", "error_origins"] == 0  # k2 failed unanswered: geo's side, not the caller's
 assert hf.loc["memcached-geo", "calls_in"] == 1 and np.isnan(hf.loc["memcached-geo", "unanswered_share"])  # caches never answer
 
 # --- V5: Jaeger kept its store, the roots match what wrk2 delivered, no full block under load
@@ -198,6 +246,8 @@ for name, text in (("rate-1-a__rate.log.gz", "dead"), ("rate-1-a__rate.previous.
                    ("geo-1-a__geo.log.gz", "new"), ("geo-1-a__geo.previous.log.gz", "old")):
     with gzip.open(crash / "logs" / name, "wt") as f:
         f.write(f"2026-11-08T17:33:13.000000001Z {text}\n")
+with gzip.open(crash / "logs" / "user-1-a__user.previous.log.gz", "wt") as f:  # a dead container already removed: no timestamp, no log
+    f.write("unable to retrieve container logs for containerd://10f8db48")
 lg = typed.logs(crash)
 assert sorted(zip(lg.service, lg.previous, lg.message)) == [("geo", 0, "new"), ("geo", 1, "old"), ("rate", 1, "dead")]
 
