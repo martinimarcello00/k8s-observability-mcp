@@ -8,4 +8,10 @@ VERSIONS = {
     "AB": {"condition": "type+instance", "prior": "standard"},  # + the technology of the service
     "AC": {"condition": "type+instance", "prior": "service"},  # + the service's own prior
     "AD": {"condition": "onehot", "prior": "service"},  # AC with a one-hot in place of the embedding (ablation)
+    # clip: the encoder reads each value within the range the service had in training, so the state is always one that
+    # healthy data give; the score compares the decoder with the true value. Without it a value far out of range sends the
+    # encoder where it was never trained, and the healthy features of the service are blamed with the broken one
+    "AE": {"condition": "type+instance", "prior": "service", "clip": True},  # AC + clip: what AC-TM is compared with
+    # traces: the service's trace features (inputs.TRACE) are observed too, in the same encoder and decoder
+    "AC-TM": {"condition": "type+instance", "prior": "service", "clip": True, "traces": True},
 }

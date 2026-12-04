@@ -10,6 +10,9 @@ condition instead of being removed by the scaling. The decoder gives a mean and 
 at least SIGMA_MIN in log1p units: a cell almost flat in training (threads 33 vs 34 of an idle mongo) cannot make the
 score explode. A cell flat or mostly missing in training is left out, as in the PCA.
 
+A version with traces reads inputs.TRACE after the metrics, in the same encoder and decoder. The call graph is not in the
+network: it was used to compute those features (anomaly/typed.py, time_features).
+
 Score of a feature: its squared residual in decoder deviations, ((x - mu) / sigma)^2, with z at the encoder's mean, so
 the score is deterministic and is a sum over features like the PCA's SPE. spread() also gives the deviation (for the
 normal range) and the KL of the step's posterior from the prior: the "state" signal, high when the service is where
@@ -63,7 +66,7 @@ def mlp(i, o, h, layers):
 
 
 class Net(nn.Module):
-    def __init__(self, types, n_features, condition, prior, sigma_min, hp):
+    def __init__(self, types, n_features, condition, prior, sigma_min, hp, clip=False):
         super().__init__()
         self.kind, self.prior_kind, self.dropout = condition, prior, hp["INSTANCE_DROPOUT"]
         D, H, K, L = hp["D"], hp["H"], hp["K"], hp["LAYERS"]
@@ -80,6 +83,9 @@ class Net(nn.Module):
         self.enc, self.dec = mlp(n_features + d, 2 * K, H, L), mlp(K + d, 2 * n_features, H, L)
         if prior == "service":
             self.prior = nn.Linear(d, 2 * K)
+        self.clip = clip
+        if clip:  # [2, S, F], the lowest and highest standardized value of each cell in training: fit fills it
+            self.register_buffer("seen", torch.zeros(2, len(types), n_features))
 
     def condition(self, s):
         if self.kind == "onehot":
@@ -95,7 +101,8 @@ class Net(nn.Module):
         """(mean, deviation) of x, the KL per latent dimension and the posterior mean of z; z is sampled in training,
         the mean otherwise."""
         e = self.condition(s)
-        mq, lq = self.enc(torch.cat([x, e], 1)).chunk(2, 1)
+        xe = torch.maximum(torch.minimum(x, self.seen[1][s]), self.seen[0][s]) if self.clip else x
+        mq, lq = self.enc(torch.cat([xe, e], 1)).chunk(2, 1)
         mp, lp = self.prior(e).chunk(2, 1) if self.prior_kind == "service" else (torch.zeros_like(mq), torch.zeros_like(lq))
         lq, lp = lq.clamp(-8, 8), lp.clamp(-8, 8)  # log-variances
         z = mq + torch.randn_like(mq) * (0.5 * lq).exp() if self.training else mq
@@ -113,7 +120,7 @@ def loss(net, x, m, s, beta):
 
 
 class Orcrist:
-    features = tuple(f for f in inputs.B0 if f != "restarts")
+    features = tuple(f for f in inputs.B0 if f != "restarts")  # the metrics; a version with traces adds its own
     on_epoch = None  # called with each epoch's row of history during fit: the training notebook watches it live
 
     def __init__(self, version, **hp):
@@ -121,6 +128,8 @@ class Orcrist:
             raise ValueError(f"unknown Orcrist parameters {sorted(set(hp) - set(HP))}, known: {list(HP)}")
         self.version = version
         self.params = {"version": version, **VERSIONS[version], **HP, **hp}
+        if VERSIONS[version].get("traces"):
+            self.features = self.features + inputs.TRACE
 
     def _samples(self, A, drop_empty=False):
         """[T, S, F] -> (x, cells in the model and finite, service) of the T*S samples, x standardized, 0 where not.
@@ -147,11 +156,18 @@ class Orcrist:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN cells: features a service does not have
             self.mu, sd = np.nanmean(A, (0, 1)), np.nanstd(A, (0, 1))
-            self.cols = (np.isfinite(A).mean(0) >= p["MIN_FINITE"]) & (np.nan_to_num(np.nanstd(A, 0)) > p["MIN_SD"])
+            flat = (np.nan_to_num(np.nanstd(A, 0)) <= p["MIN_SD"]) & ~np.isin(self.features, inputs.FLAT_OK)
+            self.cols = (np.isfinite(A).mean(0) >= p["MIN_FINITE"]) & ~flat
         self.sd = np.where(sd > p["MIN_SD"], sd, 1.0)
+        trace = np.isin(self.features, inputs.TRACE)
+        self.sd[trace] = np.maximum(np.nan_to_num(sd[trace]), inputs.TRACE_SD_MIN)
         self.net = Net([TYPES.index(service_type(s)) for s in services], len(self.features), p["condition"], p["prior"],
-                       p["SIGMA_MIN"] / self.sd, p).to(dev)
+                       p["SIGMA_MIN"] / self.sd, p, p.get("clip", False)).to(dev)
         tx, tm, ts = (a.to(dev) for a in self._samples(A, drop_empty=True))
+        if self.net.clip:
+            for i in range(len(services)):  # tx is 0 where a cell is missing: 0 is the mean, the value a missing one takes
+                if (ts == i).any():
+                    self.net.seen[0, i], self.net.seen[1, i] = tx[ts == i].amin(0), tx[ts == i].amax(0)
         vx, vm, vs = (a.to(dev) for a in self._samples(np.concatenate(val), drop_empty=True))
         opt = torch.optim.Adam(self.net.parameters(), lr=p["LR"], weight_decay=p["WEIGHT_DECAY"])
         best, self.history, start = (math.inf, 0, None), [], time.time()
@@ -247,7 +263,7 @@ class Orcrist:
         m.params = p
         m.mu, m.sd, m.cols, m.sigma, m.kl_dims = (f[k].numpy() for k in ("mu", "sd", "cols", "sigma", "kl_dims"))
         st = f["state"]
-        m.net = Net(st["types"].tolist(), len(cls.features), p["condition"], p["prior"], st["sigma_min"].numpy(), p)
+        m.net = Net(st["types"].tolist(), len(m.features), p["condition"], p["prior"], st["sigma_min"].numpy(), p, p.get("clip", False))
         m.net.load_state_dict(st)
         m.net.to(p["DEVICE"] if p["DEVICE"] == "cpu" or torch.cuda.is_available() else "cpu").eval()
         thr = f["thresholds"]

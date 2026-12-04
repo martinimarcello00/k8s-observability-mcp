@@ -39,7 +39,9 @@ class PCA:
             warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN columns: features a service does not have
             self.mu, self.sd = np.nanmean(A, 0), np.nanstd(A, 0)
         p = self.params
-        self.scale = np.where(self.sd > p["MIN_SD"], np.maximum(self.sd, p["SD_FLOOR"]), np.nan)  # NaN: left out
+        floor = np.where(np.isin(self.features, inputs.TRACE), max(p["SD_FLOOR"], inputs.TRACE_SD_MIN), p["SD_FLOOR"])
+        keep = (self.sd > p["MIN_SD"]) | (np.isfinite(self.sd) & np.isin(self.features, inputs.FLAT_OK))
+        self.scale = np.where(keep, np.maximum(self.sd, floor), np.nan)  # NaN: left out
         Z = self._z(A)
         self.services = []
         for i in range(A.shape[1]):
@@ -83,3 +85,8 @@ class PCA:
             "k": int(m.V.shape[1]), "columns": int(m.cols.sum()), "variance_kept": round(m.variance, 4),
             "left_out": [f for f, c in zip(self.features, m.cols) if not c]}
             for s, m in zip(services, self.services)}
+
+
+class PCATraces(PCA):
+    """The same on the metrics and the trace features: the control that tells what the data give from what Orcrist adds."""
+    features = PCA.features + inputs.TRACE

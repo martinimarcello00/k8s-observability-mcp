@@ -69,6 +69,15 @@ UNITS = {"cpu": (1e3, "mC"), "cpu_user": (1e3, "mC"), "cpu_system": (1e3, "mC"),
          "threads": (1, "threads"), "rx_bytes": (1, "B/s"), "tx_bytes": (1, "B/s"), "rx_packets": (1, "pkt/s"),
          "tx_packets": (1, "pkt/s"), "restarts": (300, "per 5 min")}
 
+# The trace features (anomaly/trace_channels.py), after B0 in the model input; read in their unit and through log1p
+TRACE = ("rps", "calls_in", "calls_per_request", "self_p50_ms", "self_p95_ms", "net_p50_ms", "net_p95_ms", "no_span_share")
+UNITS |= {"rps": (1, "req/s"), "calls_in": (1, "calls/s"), "calls_per_request": (1, "calls/req"), "no_span_share": (100, "%"),
+          **{f: (1, "ms") for f in TRACE if f.endswith("_ms")}}
+# Kept in a model even when flat in training: 0 in almost every healthy step, and its departure from 0 is the signal.
+FLAT_OK = ("no_span_share",)
+TRACE_SD_MIN = 0.1  # floor of a trace feature's scale, in log1p units: many barely move when healthy, and divided by so
+# little a fault's value would be hundreds of deviations, far from anything the network was trained on
+
 # Features read as their change over a lag of W steps (W: the value), x_t - x_{t-W}, instead of their level, in every
 # service. Memory, W 1: the level of a store's memory is the integral of its past load, its change is not.
 DELTA = {"mem_working_set": 1, "mem_rss": 1, "mem_cache": 1}
@@ -113,6 +122,11 @@ def prepare(x, features, keep=B0, exists=None, lag=None):
             o[:, c] = np.sign(d) * np.log1p(np.abs(d))
         out.append(o)
     return np.stack(out, axis=2)
+
+
+def prepare_traces(x, features):
+    """[T, S, len(TRACE)] of one run from the raw x of trace_channels: each feature in its unit, through log1p."""
+    return np.stack([np.log1p(np.clip(x[:, :, features.index(f)], 0, None) * UNITS[f][0]) for f in TRACE], axis=2)
 
 
 def to_units(o, feature, lag=None):

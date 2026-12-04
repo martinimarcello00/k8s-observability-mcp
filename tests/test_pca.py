@@ -1,4 +1,6 @@
 # Run from the repo root: PYTHONPATH=. python tests/test_pca.py  (no cluster, no data needed)
+from types import SimpleNamespace
+
 import numpy as np
 
 from anomaly import build, inputs
@@ -26,6 +28,24 @@ m = pca.PCA().fit([X])
 s = m.services[0]
 assert s.V.shape[1] == 2 and not s.cols[F - 1]  # two directions kept, the flat column left out
 assert m.card(["svc"])["svc"]["left_out"] == [m.features[F - 1]]
+
+# --- with the traces: a trace feature flat at 0 stays, on a floored scale, and scores when it moves; the metrics do not change
+NT = len(inputs.TRACE)
+E = 1 + 0.02 * np.random.default_rng(1).normal(size=(T, 1, NT))
+E[:, :, -1] = 0
+XT = np.concatenate([X, E], 2)
+mt = pca.PCATraces().fit([XT])
+assert mt.services[0].cols[F:].all() and not mt.services[0].cols[F - 1] and np.array_equal(mt.scale[0, :F - 1], m.scale[0, :F - 1])
+yt = XT[:1].copy()
+yt[0, 0, -1] = np.log1p(80)
+assert np.argmax(mt.score(yt)[0][0, 0]) == F + NT - 1
+assert ev.columns(m, [SimpleNamespace(X=np.zeros((1, 1, len(inputs.B0))))]) == [inputs.B0.index(f) for f in m.features]
+try:
+    ev.columns(mt, [SimpleNamespace(X=np.zeros((1, 1, len(inputs.B0))))])
+    raise AssertionError("a model with traces was accepted on a build without them")
+except ValueError:
+    pass
+assert np.isclose(inputs.prepare_traces(np.full((1, 1, NT), 0.5), list(inputs.TRACE))[0, 0, -1], np.log1p(50))  # a share, in %
 
 # --- a healthy step scores about 0 and is reconstructed; a step off the subspace scores on the feature that moved
 y = X[:6].copy()

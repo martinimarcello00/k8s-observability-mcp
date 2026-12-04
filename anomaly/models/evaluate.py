@@ -3,7 +3,7 @@
     PYTHONPATH=. python -m anomaly.models.evaluate pca|orcrist-AA|... hotel [--data <build.DATASET>/built] [--out results]
 
 The protocol is the same for every model: only fitting and scoring belong to the model. A model in MODELS provides
-- features: the B0 features it reads (names, a subset of inputs.B0);
+- features: the features it reads (names, a subset of inputs.B0 and, for a model with traces, inputs.TRACE);
 - fit(X, val, services): X and val are lists of [T, S, F] arrays from inputs.prepare on those features, healthy loaded
   steps only, of the train and val sessions (val may stop the training; it also sets the threshold, below); services
   names the S axis;
@@ -75,7 +75,7 @@ def make_orcrist(version, **hp):
     return Orcrist(version, **hp)
 
 
-MODELS = {"pca": pca.PCA, **{f"orcrist-{v}": partial(make_orcrist, v) for v in orcrist.VERSIONS}}
+MODELS = {"pca": pca.PCA, "pca-TM": pca.PCATraces, **{f"orcrist-{v}": partial(make_orcrist, v) for v in orcrist.VERSIONS}}
 REPO = Path(__file__).resolve().parents[2]
 WARMUP_S = 300  # the collector's settle_s: seconds under load before the injection
 SOURCES = ("test", "test-unseen", "noop")  # where the healthy inferences come from
@@ -89,18 +89,23 @@ def absent(x, features, exists):
 
 
 def load(app, data, store_delta=None):
-    """The runs of app under data/app, inputs prepared. store_delta: the store lags (inputs.STORE_DELTA[app] by default)."""
+    """The runs of app under data/app, inputs prepared: X is inputs.B0 and, when anomaly/trace_channels.py was run on the
+    build, inputs.TRACE after it. store_delta: the store lags (inputs.STORE_DELTA[app] by default)."""
     store_delta = inputs.STORE_DELTA[app] if store_delta is None else store_delta
     raw = []
     for p in sorted(Path(data, app).glob("*/*.npz")):
         z, L = np.load(p), json.loads(p.with_suffix(".json").read_text())
         folder = p.parent.name
         role = L["split"] if folder == "clean" else "noop" if L["fault_type"] == "No fault" else f"fault-{folder}"
-        raw.append((z["x"], z, L, folder, role))
+        tr = p.parent / "traces" / p.name
+        raw.append((z["x"], z, L, folder, role, np.load(tr) if tr.exists() else None))
+    missing = [r[2]["id"] for r in raw if r[5] is None]
+    if 0 < len(missing) < len(raw):
+        raise FileNotFoundError(f"{app}: {len(missing)} runs without trace channels ({missing[:3]}...): run anomaly.trace_channels")
     F = [str(f) for f in raw[0][1]["features"]]
-    exists = np.any([~np.isnan(x).all(0) for x, _, _, _, role in raw if role == "train"], 0)  # cells training has
+    exists = np.any([~np.isnan(x).all(0) for x, _, _, _, role, _ in raw if role == "train"], 0)  # cells training has
     runs = []
-    for x, z, L, folder, role in raw:
+    for x, z, L, folder, role, tr in raw:
         t = z["t"]
         S = [str(s) for s in z["services"]]
         suspect = z["suspect"] if "suspect" in z else np.zeros(len(t), bool)  # V6, a build without it: none
@@ -109,11 +114,15 @@ def load(app, data, store_delta=None):
         fault = t > ti if role.startswith("fault") else np.zeros(len(t), bool)
         names = [n for n in (L.get("accepted_targets") or [L.get("target")]) if n]
         lag = inputs.lags(S, store_delta=store_delta)
+        X = inputs.prepare(x, F, exists=exists, lag=lag)
+        if tr is not None:
+            X = np.concatenate([X, inputs.prepare_traces(tr["x_trace"], [str(f) for f in tr["features_trace"]])], 2)
+            lag = np.concatenate([lag, np.zeros((len(S), len(inputs.TRACE)), int)], 1)
         runs.append(SimpleNamespace(
             id=L["id"], role=role, fold="dev" if role == "fault-dev" else None if role in ("train", "val") else "test",
             t=t, on=on, services=S, t_inject=ti, fault=fault, source=role,
             healthy=np.zeros(len(t), bool) if role in ("train", "val") else on & ~fault,
-            X=inputs.prepare(x, F, exists=exists, lag=lag), lag=lag, absent=absent(x, F, exists),
+            X=X, lag=lag, absent=absent(x, F, exists),
             targets=[i for i, s in enumerate(S) if any(s in (n, f"{n}-service") for n in names)],
             scenario="clean" if folder == "clean" else
             L["id"].split("/")[-1].split("__")[0].split("_hotel")[0].split("_social")[0]))
@@ -276,16 +285,24 @@ def git_state():
     return {"commit": head, "uncommitted_changes": bool(dirty)}
 
 
+def columns(model, runs):
+    """Where the features of the model are in X."""
+    cols = [(inputs.B0 + inputs.TRACE).index(f) for f in model.features]
+    if max(cols) >= runs[0].X.shape[2]:
+        raise ValueError("the model reads trace features and the build has none: run anomaly.trace_channels")
+    return cols
+
+
 def fit(model, train, val):
     """Fit a model on the loaded steps of the train runs; val may stop its training."""
-    cols = [inputs.B0.index(f) for f in model.features]
+    cols = columns(model, train)
     return model.fit([r.X[r.on][:, :, cols] for r in train], [r.X[r.on][:, :, cols] for r in val], train[0].services)
 
 
 def score_runs(model, runs):
     """Score each run with a fitted model: per-feature shares (r2) and expected values, the persistent score, the
     restart rule and, when the model has spread, the deviation and the (raw) state score."""
-    cols, R = [inputs.B0.index(f) for f in model.features], inputs.B0.index("restarts")
+    cols, R = columns(model, runs), inputs.B0.index("restarts")
     for r in runs:
         r.P, r.lagP = r.X[:, :, cols], r.lag[:, cols]
         r.r2, r.expected = model.score(r.P)

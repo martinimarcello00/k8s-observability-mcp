@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from anomaly import inputs
 from anomaly.models import evaluate as ev, orcrist
 from anomaly.models.orcrist import model as om
 
@@ -15,6 +16,14 @@ assert [om.service_type(s) for s in names] == ["service", "mongodb", "memcached"
 
 
 W, level = rng.normal(size=(2, F)), np.array([4.0, 1.0, 2.0])
+NT = len(inputs.TRACE)
+
+
+def traced(X):
+    """X with the trace features: noise around 1, never a value on mongodb-geo, no_span_share always 0."""
+    E = 1 + 0.02 * np.random.default_rng(1).normal(size=(*X.shape[:2], NT))
+    E[:, :, -1], E[:, 1] = 0, np.nan
+    return np.concatenate([X, E], 2)
 
 
 def runs(T):
@@ -29,7 +38,7 @@ def runs(T):
 X, V = runs(3000), runs(600)
 TMP = tempfile.mkdtemp()
 sizes = {}
-for version in orcrist.VERSIONS:
+for version in [v for v in orcrist.VERSIONS if v != "AC-TM"]:
     m = om.Orcrist(version, MAX_EPOCHS=120).fit([X], [V], names)
     assert not m.cols[1, F - 1] and m.cols[0].all()  # the flat cell is left out
     assert m.card(names)["mongodb-geo"]["left_out"] == [m.features[F - 1]]
@@ -57,6 +66,20 @@ for version in orcrist.VERSIONS:
     assert l.card(names) == m.card(names)
     sizes[version] = m.params["parameters"]
     print(version, m.params["best_epoch"], m.params["parameters"], round(float(r2[3, 0].sum() / healthy), 1))
+
+# --- AC-TM: the trace features are observed too; one that is always 0 when healthy stays and scores when it moves, a node
+#     without traces keeps its metrics only; saved and loaded it scores the same
+m = om.Orcrist("AC-TM", MAX_EPOCHS=60).fit([traced(X)], [traced(V)], names)
+assert m.features == om.Orcrist.features + inputs.TRACE and om.Orcrist("AC").features == om.Orcrist.features
+assert m.cols[0].all() and m.cols[2].all() and not m.cols[1, F:].any() and m.cols[1, :F - 1].all()
+y = traced(V)[:6]
+y[3:5, 0, -1] = np.log1p(80)  # 80 % of the calls without a span
+r2 = m.score(y)[0]
+healthy = m.score(traced(V))[0][:, 0].sum(1).max()
+assert np.argmax(r2[3, 0]) == F + NT - 1 and r2[3, 0].sum() > 3 * healthy
+assert r2[3, 0, :-1].sum() < healthy  # clip: the blame stays on the feature that moved, not on the healthy ones
+m.save(Path(TMP, "tm.pt"), names)
+assert np.array_equal(om.Orcrist.load(Path(TMP, "tm.pt"))[0].score(y)[0], r2)
 
 # --- every parameter is per instance: other sizes, depth, KL weight and weight decay train; the history has one row per
 #     epoch and the callback sees each; an unknown parameter is refused
