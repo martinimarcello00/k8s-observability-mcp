@@ -70,8 +70,17 @@ assert p["faults found %"] == 100  # the dev runs (30+) are above every threshol
 idle = [SimpleNamespace(on=np.ones(5, bool), score=np.full((5, 1), 0.0123, np.float32))]
 thr = ev.healthy_max(idle, "score")
 r = SimpleNamespace(score=np.array([[0.0123 * (1 + 1e-6)], [0.02]]), restart=np.zeros((2, 1), bool), absent=np.zeros((2, 1), bool))
-ev.set_alarms([r], thr)
+r.score1 = r.score
+ev.set_alarms([r], thr, thr)
 assert r.alarm["model"][:, 0].tolist() == [False, True]
+
+# --- a spike: one step above SPIKE_K times the single-step maximum alarms at once; one below it waits for the second step
+one = np.ones(1)
+r = SimpleNamespace(score1=np.array([[0], [1.01], [0], [0.99], [0.99], [0]]) * ev.SPIKE_K, restart=np.zeros((6, 1), bool),
+                    absent=np.zeros((6, 1), bool))
+r.score = ev.persist(r.score1)
+ev.set_alarms([r], one, one)
+assert r.alarm["model"][:, 0].tolist() == [False, True, False, False, True, False]
 
 # --- what a trial keeps gives the pooled figures back
 o = cv.outcome(res)

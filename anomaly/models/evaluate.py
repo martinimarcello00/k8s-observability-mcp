@@ -28,10 +28,16 @@ Protocol
 - Score of a service at a step: the model's score, persistent over 2 steps (the smaller of t and t-1). Threshold per
   service: the largest score over the loaded steps of train + val after the warm-up, plus TIE. An idle service scores the
   same constant at every step, so its threshold is that constant: without TIE a rounding error alone is an alarm for ever.
+- Spike: a single step whose own score (not persistent) is above SPIKE_K times its own threshold (the largest single-step
+  score over the same steps, plus TIE) alarms at once, without waiting for the second step. Degree of a service at a
+  step: the larger of score / threshold and single-step score / (SPIKE_K x single-step threshold); above 1 it is in
+  alarm. As the control charts that pair a run rule for small shifts with a limit for large ones (Western Electric
+  rules, NIST/SEMATECH e-Handbook of Statistical Methods 6.3.2; Lucas 1982, J. Quality Technology 14(2)): 2 steps keep
+  the brief healthy blips out, a large jump is not held back (a memory stress, read as change per step, is one jump).
 - Rules, the same for every model, because what they read never happens in healthy training data:
   restart, a service that restarts; absence, a sample group of a service (container or network) that exists in training
   is missing after fill_misses, so from its second missing step. Variants: model, model+restart, model+restart+absence.
-- One inference per 30 s step: the system is in alarm when a service is over its threshold or meets a rule of the variant.
+- One inference per 30 s step: the system is in alarm when a service has a degree above 1 or meets a rule of the variant.
 - Ground truth per inference. A fault run is faulty from its injection to its end: the collector observes 900 s, then
   exports and deletes the cluster without removing the fault. Healthy are the loaded steps after the warm-up of noop
   runs and of the clean test and test-unseen sessions. train and val are never scored as healthy: the threshold has
@@ -39,12 +45,12 @@ Protocol
 - Detection per inference and fold: confusion matrix, precision, recall, F1 (the main score), F0.5 and F2; the share of
   healthy inferences in alarm per source; the recall per scenario.
 - Per fault: found when an alarm of some service starts after the injection; minutes to that first alarm; localization
-  by the services ranked at it, those meeting a rule first, then by score / threshold. top@k: an accepted target of the
+  by the services ranked at it, those meeting a rule first, then by degree. top@k: an accepted target of the
   scenario (any of them) is in the first k; a fault not found is a miss.
 
 Written to OUT/<model>-B0/<app>/, overwritten at each run (git keeps the history):
 - config.json: model and parameters, data, code commit, protocol, the role of every run;
-- model.json: what the model learned per service, with its threshold;
+- model.json: what the model learned per service, with its thresholds;
 - summary.csv: one row per fold and variant, detection per inference and per fault, localization;
 - scenarios.csv (per scenario) and faults.csv (per fault run, with the top 5 at the first alarm);
 - alarms.csv: one row per alarm episode (a service in alarm for consecutive steps, last variant), with the features
@@ -52,7 +58,7 @@ Written to OUT/<model>-B0/<app>/, overwritten at each run (git keeps the history
   of the MCP tools (get_metrics_range, get_traces, get_logs) and of anomaly/traces.py, to go from an alarm to the raw data.
 - localization.jsonl: one line per step where the alarm of some service begins (last variant), when an operator or the
   MAS would be called; the first one after an injection is where top@k is measured. The services ranked, each with its
-  degree (score / threshold), rules, and for those in alarm the features that make it anomalous (share, direction,
+  degree (above), rules, and for those in alarm the features that make it anomalous (share, direction,
   observed, expected, normal range when the model has spread) and its state (state score / its healthy maximum: above
   1, a state never seen in train + val). The payload of the future MCP tool (docs/mcp_anomaly_tool_plan.md).
 """
@@ -84,6 +90,7 @@ WARMUP_S = 300  # the collector's settle_s: seconds under load before the inject
 SOURCES = ("test", "test-unseen", "noop")  # where the healthy inferences come from
 TOP = (1, 3, 5)
 TIE = 1e-3  # a score alarms when it is above the healthy maximum by more than this share: below it is rounding
+SPIKE_K = 5  # a single step this many times above its healthy maximum alarms at once (Spike above); None: 2 steps only
 VARIANTS = ("model", "model+restart", "model+restart+absence")
 
 
@@ -307,20 +314,22 @@ def fit(model, train, val):
 
 
 def score_runs(model, runs):
-    """Score each run with a fitted model: per-feature shares (r2) and expected values, the persistent score, the
-    restart rule and, when the model has spread, the deviation and the (raw) state score."""
+    """Score each run with a fitted model: per-feature shares (r2) and expected values, the single-step and the
+    persistent score, the restart rule and, when the model has spread, the deviation and the (raw) state score."""
     cols, R = columns(model, runs), inputs.B0.index("restarts")
     for r in runs:
         r.P, r.lagP = r.X[:, :, cols], r.lag[:, cols]
         r.r2, r.expected = model.score(r.P)
-        r.score, r.restart = persist(r.r2.sum(2)), np.nan_to_num(r.X[:, :, R]) > 0
+        r.score1 = r.r2.sum(2)
+        r.score, r.restart = persist(r.score1), np.nan_to_num(r.X[:, :, R]) > 0
         r.sd, r.state = model.spread(r.P) if hasattr(model, "spread") else (None, None)
 
 
-def set_alarms(runs, thr):
-    """Degree (score / threshold [S]), the rules and the alarms of each variant."""
+def set_alarms(runs, thr, thr1, k=SPIKE_K):
+    """Degree (the larger of score / thr [S] and single-step score / (k x thr1 [S]); k None: score / thr only), the rules
+    and the alarms of each variant."""
     for r in runs:
-        r.norm = r.score / thr
+        r.norm = r.score / thr if k is None else np.maximum(r.score / thr, r.score1 / (k * thr1))
         r.rule = {"model": np.zeros_like(r.restart), "model+restart": r.restart, "model+restart+absence": r.restart | r.absent}
         r.alarm = {v: (r.norm > 1) | r.rule[v] for v in VARIANTS}
 
@@ -345,13 +354,15 @@ def compute(name, app, data, out=REPO / "results"):
             raise FileNotFoundError(f"{p}: train the model first (python -m anomaly.models.train {name} {app})")
         model, services, thr = load_net(p)
         assert services == runs[0].services, f"{p} was trained on other services"
+        assert thr is not None and thr.ndim == 2, f"{p} has no single-step thresholds: train it again"
+        thr, thr1 = thr
         score_runs(model, runs)
     else:
         model = MODELS[name](**tuned(name, app, out))
         fit(model, by("train"), by("val"))
         score_runs(model, runs)
-        thr = healthy_max(by("train", "val"), "score")
-    set_alarms(runs, thr)
+        thr, thr1 = healthy_max(by("train", "val"), "score"), healthy_max(by("train", "val"), "score1")
+    set_alarms(runs, thr, thr1)
 
     faults = pd.DataFrame([fault_row(r) for r in by("fault-dev", "fault-test") if r.targets])
     summary = pd.DataFrame([summary_row([r for r in runs if r.fold == fold], faults[faults["fold"] == fold], fold, v)
@@ -371,8 +382,8 @@ def compute(name, app, data, out=REPO / "results"):
     card = model.card(runs[0].services)
     for i, s in enumerate(runs[0].services):
         if card[s]:
-            card[s]["threshold"] = float(thr[i])
-    return SimpleNamespace(runs=runs, model=model, thr=thr, faults=faults, summary=summary, scenarios=scen,
+            card[s]["threshold"], card[s]["threshold 1 step"] = float(thr[i]), float(thr1[i])
+    return SimpleNamespace(runs=runs, model=model, thr=thr, thr1=thr1, faults=faults, summary=summary, scenarios=scen,
                            alarms=alarms, localization=localization, card=card)
 
 
@@ -391,12 +402,16 @@ def evaluate(name, app, data, out):
                   "inference": "one per 30 s step; the system is in alarm when any service is",
                   "score": "the model's score, persistent over 2 steps (min of t and t-1)",
                   "threshold": f"per service, max score over the loaded steps of train + val after the warm-up, plus {TIE:.1%}",
+                  "spike": "none: 2 steps only" if SPIKE_K is None else
+                           f"a single step above {SPIKE_K} x its own threshold (max single-step score over the same "
+                           "steps, plus the same share) alarms at once; degree = the larger of score / threshold and "
+                           f"single-step score / ({SPIKE_K} x its threshold)",
                   "rules": "restart: a service that restarts; absence: a sample group present in training is missing "
                            "after fill_misses; a service meeting a rule is in alarm and ranks first",
                   "ground truth": "fault runs are faulty from the injection to their end; healthy: loaded steps after "
                                   "the warm-up of noop runs and clean test and test-unseen sessions",
                   "found": "an alarm of some service starts after the injection",
-                  "localization": "services ranked at the first alarm (rules first, then score / threshold); top@k "
+                  "localization": "services ranked at the first alarm (rules first, then degree); top@k "
                                   "hits when an accepted target is in the first k; a fault not found is a miss"},
               "runs": {role: [r.id for r in by(role)] for role in sorted({r.role for r in runs})}}
     (d / "config.json").write_text(json.dumps(config, indent=1))

@@ -12,9 +12,10 @@ session is held out once, out of both the fit and the threshold.
 - Folds: the clean train and val sessions, whole (steps next to each other are near copies, a random split would leak),
   in k folds balanced by loaded steps: longest first, each to the fold with the fewest steps.
 - Fold i, with the roles of the final protocol: fold i is measured and nothing else; fold i+1 is the val, it may stop the
-  training (Orcrist's early stopping; the PCA ignores it); the other folds are the fit. Threshold per service = the
-  largest persistent score over fit and val. Then the model scores fold i (healthy steps: false alarms) and every dev
-  fault (no model trains on a fault, so each model scores them all). Test, test-unseen, noop and the test faults are
+  training (Orcrist's early stopping; the PCA ignores it); the other folds are the fit. Thresholds per service = the
+  largest persistent and the largest single-step score over fit and val (the spike rule of evaluate.py). Then the
+  model scores fold i (healthy steps: false alarms) and every dev fault (no model trains on a fault, so each model
+  scores them all). Test, test-unseen, noop and the test faults are
   never loaded: they stay for the report. Warm-up, persistence, rules, variants and top@k are those of evaluate.py.
 - Pooled, every inference counts once: FP and TN summed over the folds (each healthy step is held out once), TP and FN
   averaged over the k models (each dev fault step is scored k times); found, minutes and top@k averaged over the models.
@@ -113,8 +114,9 @@ def cross_validate(name, runs, hp=None, k=K_FOLDS, on_epoch=None):
     """The CV of model `name` (a key of evaluate.MODELS) with parameters hp (None: its defaults) on runs from
     evaluate.load; on_epoch(fold, row), when given, sees every epoch of a model that trains by epochs (Orcrist).
     -> SimpleNamespace(folds, table, pooled, faults):
-    folds: per fold, the model, the thresholds [S], the ids of the fit and of the val sessions and copies of the held-out
-    sessions and of the dev faults with their scores and alarms (the runs passed in are left untouched);
+    folds: per fold, the model, the thresholds [S] (thr persistent, thr1 single step), the ids of the fit and of the val
+    sessions and copies of the held-out sessions and of the dev faults with their scores and alarms (the runs passed in
+    are left untouched);
     table: one row per fold and variant; pooled: one row per variant; faults: one row per fold and dev fault."""
     fs, dev = folds(runs, k), [r for r in runs if r.role == "fault-dev"]
     out, rows = [], []
@@ -127,15 +129,15 @@ def cross_validate(name, runs, hp=None, k=K_FOLDS, on_epoch=None):
         ev.fit(model, train, val)
         train_c, held_c, dev_c = ([copy.copy(r) for r in rs] for rs in (train + val, held, dev))  # arrays shared, scores not
         ev.score_runs(model, train_c + held_c + dev_c)
-        thr = ev.healthy_max(train_c, "score")
-        ev.set_alarms(held_c + dev_c, thr)
+        thr, thr1 = ev.healthy_max(train_c, "score"), ev.healthy_max(train_c, "score1")
+        ev.set_alarms(held_c + dev_c, thr, thr1)
         faults = pd.DataFrame([ev.fault_row(r) for r in dev_c if r.targets]).assign(cv_fold=i)  # as the protocol
         extra = {p: model.params[p] for p in ("epochs", "best_epoch") if p in model.params}
         for v in ev.VARIANTS:
             rows.append({"fold": i, "fit steps": sum(int(r.on.sum()) for r in train),
                          "held-out steps": sum(int(r.on.sum()) for r in held)} | fold_metrics(held_c, dev_c, faults, v)
                         | {"seconds": round(time.time() - start, 1)} | extra)
-        out.append(SimpleNamespace(i=i, model=model, thr=thr, train=[r.id for r in train],
+        out.append(SimpleNamespace(i=i, model=model, thr=thr, thr1=thr1, train=[r.id for r in train],
                                    val=[r.id for r in val], held=held_c, dev=dev_c,
                                    faults=faults))
     table = pd.DataFrame(rows)

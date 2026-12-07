@@ -59,10 +59,10 @@ for version in [v for v in orcrist.VERSIONS if v != "AC-TM"]:
     top = ev.why(r, 3, 0, list(m.features))[0]
     assert top["feature"] == m.features[4] and top["direction"] == "up"
     assert top["normal"][0] <= top["expected"] <= top["normal"][1] < top["observed"]
-    # saved and loaded, it scores the same and keeps its thresholds
-    m.save(Path(TMP, "model.pt"), names, [1.0, 2.0, 3.0])
+    # saved and loaded, it scores the same and keeps its thresholds, persistent and single step
+    m.save(Path(TMP, "model.pt"), names, [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
     l, svc, thr = om.load(Path(TMP, "model.pt"))
-    assert svc == names and list(thr) == [1.0, 2.0, 3.0] and np.array_equal(l.score(y)[0], r2)
+    assert svc == names and thr.tolist() == [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]] and np.array_equal(l.score(y)[0], r2)
     assert l.card(names) == m.card(names)
     sizes[version] = m.params["parameters"]
     print(version, m.params["best_epoch"], m.params["parameters"], round(float(r2[3, 0].sum() / healthy), 1))
