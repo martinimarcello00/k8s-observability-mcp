@@ -82,6 +82,21 @@ r.score = ev.persist(r.score1)
 ev.set_alarms([r], one, one)
 assert r.alarm["model"][:, 0].tolist() == [False, True, False, False, True, False]
 
+# --- the ranking is read RANK_STEPS = 2 steps into the alarm: the faulty service a (target) leads only at the next step,
+#     b alarms first; a rule met at the next step ranks first; RANK_STEPS = 1 ranks at the alarm step
+norm, no = np.array([[0.5, 2.0], [9.0, 3.0], [0.0, 0.0]]), np.zeros((3, 2), bool)
+r = SimpleNamespace(id="fault-dev/r1", fold="dev", scenario="x", targets=[0], services=["a", "b"], t=np.arange(3) * 30.0,
+                    t_inject=-1.0, fault=np.ones(3, bool), norm=norm, rule={v: no for v in ev.VARIANTS},
+                    alarm={v: norm > 1 for v in ev.VARIANTS}, restart=no, absent=no)
+assert ev.RANK_STEPS == 2 and list(ev.ranked_at(r, "model", 0)) == [0, 1] and ev.fault_row(r)[f"{cv.VARIANT} top@1"] == 1
+assert list(ev.ranked_at(r, "model", 2)) == [0, 1]  # the window stops at the end of the run
+restart = no.copy()
+restart[1, 1] = True
+assert list(ev.ranked_at(SimpleNamespace(norm=norm, rule={"model": restart}), "model", 0)) == [1, 0]
+ev.RANK_STEPS = 1
+assert list(ev.ranked_at(r, "model", 0)) == [1, 0] and ev.fault_row(r)[f"{cv.VARIANT} top@1"] == 0
+ev.RANK_STEPS = 2
+
 # --- what a trial keeps gives the pooled figures back
 o = cv.outcome(res)
 f = cv.figures(o["FP"], o["TN"], o["faults"])

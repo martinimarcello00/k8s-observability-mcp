@@ -44,9 +44,11 @@ Protocol
   seen them. The dev fold has no healthy inference of its own, so its precision and F1 are left empty.
 - Detection per inference and fold: confusion matrix, precision, recall, F1 (the main score), F0.5 and F2; the share of
   healthy inferences in alarm per source; the recall per scenario.
-- Per fault: found when an alarm of some service starts after the injection; minutes to that first alarm; localization
-  by the services ranked at it, those meeting a rule first, then by degree. top@k: an accepted target of the
-  scenario (any of them) is in the first k; a fault not found is a miss.
+- Per fault: found when an alarm of some service starts after the injection; minutes to that first alarm. Localization
+  is read RANK_STEPS steps into the alarm (the alarm step and the next one, 30 s later): the services ranked, those
+  meeting a rule at any of these steps first, then by their largest degree over them. A fault often shows on the right
+  service only one step after the alarm, when a neighbour or the noise leads at the first. top@k: an accepted target of
+  the scenario (any of them) is in the first k; a fault not found is a miss.
 
 Written to OUT/<model>-B0/<app>/, overwritten at each run (git keeps the history):
 - config.json: model and parameters, data, code commit, protocol, the role of every run;
@@ -57,10 +59,11 @@ Written to OUT/<model>-B0/<app>/, overwritten at each run (git keeps the history
   behind its peak, observed and expected, and whether it began during a fault. Its unix times and services are the keys
   of the MCP tools (get_metrics_range, get_traces, get_logs) and of anomaly/traces.py, to go from an alarm to the raw data.
 - localization.jsonl: one line per step where the alarm of some service begins (last variant), when an operator or the
-  MAS would be called; the first one after an injection is where top@k is measured. The services ranked, each with its
-  degree (above), rules, and for those in alarm the features that make it anomalous (share, direction,
-  observed, expected, normal range when the model has spread) and its state (state score / its healthy maximum: above
-  1, a state never seen in train + val). The payload of the future MCP tool (docs/mcp_anomaly_tool_plan.md).
+  MAS would be called (t), with the ranking read RANK_STEPS steps into it (t_ranked); the first one after an injection
+  is where top@k is measured. The services ranked, each at the step of the window where its degree peaks: its degree
+  (above), rules, and for those in alarm the features that make it anomalous (share, direction, observed, expected,
+  normal range when the model has spread) and its state (state score / its healthy maximum: above 1, a state never seen
+  in train + val). The payload of the future MCP tool (docs/mcp_anomaly_tool_plan.md).
 """
 import argparse
 from datetime import datetime, timezone
@@ -92,6 +95,7 @@ TOP = (1, 3, 5)
 TIE = 1e-3  # a score alarms when it is above the healthy maximum by more than this share: below it is rounding
 SPIKE_K = 5  # a single step this many times above its healthy maximum alarms at once (Spike above); None: 2 steps only
 VARIANTS = ("model", "model+restart", "model+restart+absence")
+RANK_STEPS = 2  # the ranking is read this many steps into an alarm, each service by its largest degree over them; 1: at the alarm step
 
 
 def absent(x, features, exists):
@@ -164,6 +168,13 @@ def rank(score, ruled):
     return np.lexsort((-score, -ruled.astype(int)))
 
 
+def ranked_at(r, v, k):
+    """The services ranked for an alarm of variant v that begins at step k: over the RANK_STEPS steps from k (fewer at
+    the end of the run), those meeting a rule at any of them first, then by their largest degree."""
+    w = slice(k, k + RANK_STEPS)
+    return rank(r.norm[w].max(0), r.rule[v][w].any(0))
+
+
 def counts(alarm, fault, healthy):
     """Confusion matrix of inferences (tp, fn, fp, tn): fault inferences in alarm or not, healthy ones in alarm or not."""
     return int((alarm & fault).sum()), int((~alarm & fault).sum()), int((alarm & healthy).sum()), int((~alarm & healthy).sum())
@@ -188,7 +199,8 @@ def explain(features, X, r2, expected, t, i, lag, top=3):
 
 
 def tags(r, k, i):
-    return "".join(f" {name}" for name, hit in (("restart", r.restart[k, i]), ("absent", r.absent[k, i])) if hit)
+    """The rules service i meets at step k (an index or a slice: at any of the steps)."""
+    return "".join(f" {name}" for name, hit in (("restart", r.restart[k, i]), ("absent", r.absent[k, i])) if np.any(hit))
 
 
 def fault_row(r):
@@ -196,14 +208,16 @@ def fault_row(r):
     for v in VARIANTS:
         first = starts(r.alarm[v]).any(1) & r.fault
         found, k = bool(first.any()), int(first.argmax())
-        order = rank(r.norm[k], r.rule[v][k]) if found else np.array([], int)
+        order = ranked_at(r, v, k) if found else np.array([], int)
         row[f"{v} found"] = int(found)
         row[f"{v} minutes"] = round((r.t[k] - r.t_inject) / 60, 1) if found else np.nan
         row[f"{v} recall"] = round(float(r.alarm[v].any(1)[r.fault].mean()), 3)
         for n in TOP:
             row[f"{v} top@{n}"] = int(found and bool(set(order[:n].tolist()) & set(r.targets)))
         if v == VARIANTS[-1]:
-            row["top 5 at the first alarm"] = "; ".join(f"{r.services[i]} {r.norm[k, i]:.1f}{tags(r, k, i)}" for i in order[:5])
+            w = slice(k, k + RANK_STEPS)
+            row["top 5 at the first alarm"] = "; ".join(f"{r.services[i]} {r.norm[w, i].max():.1f}{tags(r, w, i)}"
+                                                       for i in order[:5])
     return row
 
 
@@ -273,19 +287,21 @@ def localization_rows(r, features, top=5):
     v, rows = VARIANTS[-1], []
     new = starts(r.alarm[v]) & (r.on | r.fault)[:, None]
     for a in np.where(new.any(1))[0]:
-        services = []
-        for n, i in enumerate(rank(r.norm[a], r.rule[v][a])[:top], 1):
-            rules = [name for name, hit in (("restart", r.restart[a, i]), ("absent", r.absent[a, i])) if hit]
-            alarm = bool(r.alarm[v][a, i])
-            row = {"service": r.services[i], "rank": n, "degree": round(float(r.norm[a, i]), 2), "in_alarm": alarm,
+        services, w = [], slice(a, a + RANK_STEPS)
+        for n, i in enumerate(ranked_at(r, v, a)[:top], 1):
+            p = a + int(r.norm[w, i].argmax())  # the step of the window where its degree peaks
+            rules = tags(r, w, i).split()
+            alarm = bool(r.alarm[v][w, i].any())
+            row = {"service": r.services[i], "rank": n, "degree": round(float(r.norm[p, i]), 2), "in_alarm": alarm,
                    "rules": rules}
             if r.state is not None:
-                row["state"] = round(float(r.state[a, i]), 2)
-            row["features"] = why(r, a, i, features) if alarm and "absent" not in rules else []
+                row["state"] = round(float(r.state[p, i]), 2)
+            row["features"] = why(r, p, i, features) if alarm and "absent" not in rules else []
             services.append(row)
         rows.append({"run": r.id, "role": r.role, "fold": r.fold, "scenario": r.scenario,
                      "targets": [r.services[i] for i in r.targets], "t": int(r.t[a]),
                      "t_utc": datetime.fromtimestamp(r.t[a], timezone.utc).isoformat(timespec="seconds"),
+                     "t_ranked": int(r.t[min(a + RANK_STEPS, len(r.t)) - 1]),
                      "minutes_from_injection": round((r.t[a] - r.t_inject) / 60, 1) if r.t_inject else None,
                      "during_fault": bool(r.fault[a]), "new": [r.services[i] for i in np.where(new[a])[0]],
                      "services": services})
@@ -411,8 +427,9 @@ def evaluate(name, app, data, out):
                   "ground truth": "fault runs are faulty from the injection to their end; healthy: loaded steps after "
                                   "the warm-up of noop runs and clean test and test-unseen sessions",
                   "found": "an alarm of some service starts after the injection",
-                  "localization": "services ranked at the first alarm (rules first, then degree); top@k "
-                                  "hits when an accepted target is in the first k; a fault not found is a miss"},
+                  "localization": f"services ranked over the first {RANK_STEPS} steps of the first alarm (a rule met "
+                                  "at any of them first, then the largest degree over them); top@k hits when an "
+                                  "accepted target is in the first k; a fault not found is a miss"},
               "runs": {role: [r.id for r in by(role)] for role in sorted({r.role for r in runs})}}
     (d / "config.json").write_text(json.dumps(config, indent=1))
     (d / "model.json").write_text(json.dumps(res.card, indent=1))
