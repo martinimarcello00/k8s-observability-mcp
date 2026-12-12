@@ -13,6 +13,12 @@ score explode. A cell flat or mostly missing in training is left out, as in the 
 A version with traces reads inputs.TRACE after the metrics, in the same encoder and decoder. The call graph is not in the
 network: it was used to compute those features (anomaly/typed.py, time_features).
 
+A version with a fusion has one encoder per modality instead, the metrics' and the traces', each giving its Gaussian of
+z, and the two are fused into one: hel, the HELVAE fusion, or poe, their product with the prior as a third expert;
+the decoder is the same. An expert without any cell in a
+sample (a service without traces, a trace gap) is left out, and z comes from the other one. In training one of the two
+is dropped with probability MODALITY_DROPOUT, so that each also learns to infer z alone.
+
 Score of a feature: its squared residual in decoder deviations, ((x - mu) / sigma)^2, with z at the encoder's mean, so
 the score is deterministic and is a sum over features like the PCA's SPE. spread() also gives the deviation (for the
 normal range) and the KL of the step's posterior from the prior: the "state" signal, high when the service is where
@@ -54,11 +60,12 @@ MAX_EPOCHS, PATIENCE, KL_WARMUP = 300, 20, 20  # epochs; the KL weight grows lin
 MIN_FINITE, MIN_SD = 0.95, 1e-6  # a cell enters as in the PCA: finite in this share of training, not flat
 SEED, THREADS = 0, int(os.environ.get("OMP_NUM_THREADS", 8))  # cv.launch sets it (fewer during a collection)
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"  # where the network trains and scores
+MODALITY_DROPOUT = 0.2  # fusion: in training, a sample with both experts loses one with this probability
 # The defaults of every parameter; Orcrist(version, **hp) overrides them (the training notebook tunes them)
 HP = {"D": D, "H": H, "K": K, "LAYERS": LAYERS, "SIGMA_MIN": SIGMA_MIN, "INSTANCE_DROPOUT": INSTANCE_DROPOUT,
       "BETA": BETA, "DROPOUT": DROPOUT, "NORM": NORM, "BATCH": BATCH, "LR": LR, "WEIGHT_DECAY": WEIGHT_DECAY, "MAX_EPOCHS": MAX_EPOCHS,
       "PATIENCE": PATIENCE, "KL_WARMUP": KL_WARMUP, "MIN_FINITE": MIN_FINITE, "MIN_SD": MIN_SD, "SEED": SEED,
-      "DEVICE": DEVICE}
+      "DEVICE": DEVICE, "MODALITY_DROPOUT": MODALITY_DROPOUT}
 
 
 def service_type(name):
@@ -73,10 +80,48 @@ def mlp(i, o, h, layers, dropout=0.0, norm="none"):
     return nn.Sequential(*hidden, nn.Linear(dims[-1], o))
 
 
+def bhattacharyya(m1, lv1, m2, lv2, vs=None):
+    """[N]: the Bhattacharyya coefficient of two diagonal Gaussians, the integral of sqrt(q1 q2): 1 when they are the
+    same, towards 0 as they move apart (1 - it is their squared Hellinger distance). vs, the sum of the variances when
+    the caller has it: hel passes its own, so that its gradients add up in the order they always did."""
+    vs = lv1.exp() + lv2.exp() if vs is None else vs
+    return (0.5 * (math.log(2) + 0.5 * (lv1 + lv2) - vs.log()) - (m1 - m2) ** 2 / (4 * vs)).sum(1).exp()
+
+
+def poe(mu, lv, a):
+    """The product of Gaussian experts (MVAE, Wu & Goodman 2018): the precisions add up and the mean is their
+    precision-weighted mean, so the most confident expert leads. mu, lv [E, N, K]; a [E, N], the experts present: an
+    absent one has precision 0. -> (mean, log-variance) [N, K]."""
+    p = (-lv).exp() * a[..., None]
+    return (p * mu).sum(0) / p.sum(0), -p.sum(0).log()
+
+
+def hel(m1, lv1, m2, lv2, a):
+    """The HELVAE fusion of two diagonal Gaussian experts (Vo & Valera, Hellinger Multimodal VAEs, AISTATS 2026,
+    sec. 3.2 and their helvae(), uniform weights): the Gaussian with the moments of c (sqrt q1 + sqrt q2)^2 =
+    c (q1 + q2 + 2 sqrt(q1 q2)), a mixture of the two experts and of their product, the product weighted by their
+    Bhattacharyya coefficient S (1: the same Gaussian, 0: far apart). Experts that agree give a sharp z, as a product
+    of experts; experts that disagree a wide one between them, as a mixture. a [N, 2]: the experts the sample has, at
+    least one; with one the fusion is that expert. -> (mean, log-variance) [N, K] and S [N]."""
+    v1, v2 = lv1.exp(), lv2.exp()
+    vs = v1 + v2
+    S = bhattacharyya(m1, lv1, m2, lv2, vs)
+    a = a.float()
+    w = torch.stack([a[:, 0], a[:, 1], 2 * S * a[:, 0] * a[:, 1]])[..., None]
+    w = w / w.sum(0)
+    mu, var = torch.stack([m1, m2, (m1 * v2 + m2 * v1) / vs]), torch.stack([v1, v2, 2 * v1 * v2 / vs])
+    m = (w * mu).sum(0)
+    return m, (w * (var + (mu - m) ** 2)).sum(0).log(), S  # the variance about m: no cancellation of E[z^2] - m^2
+
+
 class Net(nn.Module):
-    def __init__(self, types, n_features, condition, prior, sigma_min, hp, clip=False):
+    def __init__(self, types, n_features, condition, prior, sigma_min, hp, clip=False, fusion=None, split=None):
+        """fusion: None, one encoder; "hel" or "poe", the metrics (the first split features) and the traces (the
+        rest) each have their own, fused by hel or by poe with the prior."""
         super().__init__()
         self.kind, self.prior_kind, self.dropout = condition, prior, hp["INSTANCE_DROPOUT"]
+        self.fusion, self.split = fusion, split
+        self.modality_dropout = hp.get("MODALITY_DROPOUT", 0.0)  # a model saved before it has none
         D, H, K, L = hp["D"], hp["H"], hp["K"], hp["LAYERS"]
         self.register_buffer("types", torch.as_tensor(types))
         self.register_buffer("sigma_min", torch.as_tensor(sigma_min, dtype=torch.float32))
@@ -89,7 +134,12 @@ class Net(nn.Module):
                 self.tech = nn.Embedding(len(TYPES), D)
             d = D
         more = H, L, hp["DROPOUT"], hp["NORM"]
-        self.enc, self.dec = mlp(n_features + d, 2 * K, *more), mlp(K + d, 2 * n_features, *more)
+        if fusion:
+            self.enc = mlp(split + d, 2 * K, *more)  # the metrics' expert
+            self.enc_t = mlp(n_features - split + d, 2 * K, *more)  # the traces'
+            self.dec = mlp(K + d, 2 * n_features, *more)
+        else:
+            self.enc, self.dec = mlp(n_features + d, 2 * K, *more), mlp(K + d, 2 * n_features, *more)
         if prior == "service":
             self.prior = nn.Linear(d, 2 * K)
         self.clip = clip
@@ -106,13 +156,46 @@ class Net(nn.Module):
             e = e + self.tech(self.types[s])
         return e
 
-    def forward(self, x, s):
-        """(mean, deviation) of x, the KL per latent dimension and the posterior mean of z; z is sampled in training,
-        the mean otherwise."""
+    def experts(self, m):
+        """[N, 2]: whether a sample has a cell of the metrics, of the traces (m: its cells in the model and finite).
+        With neither, both: they read 0, the mean, as a single encoder would. In training, one of two is dropped with
+        probability modality_dropout."""
+        k = self.split
+        a = torch.stack([m[:, :k].any(1), m[:, k:].any(1)], 1)
+        a = a | ~a.any(1, keepdim=True)
+        if self.training and self.modality_dropout:
+            drop = a.all(1) & (torch.rand(len(a), device=a.device) < self.modality_dropout)
+            first = torch.rand(len(a), device=a.device) < 0.5
+            a = a & ~(drop[:, None] & torch.stack([first, ~first], 1))
+        return a
+
+    def encode(self, x, s, m=None):
+        """-> (the condition, the posterior mean and log-variance of z, and with a fusion the experts' Bhattacharyya
+        coefficient and which experts the sample has; None without)."""
         e = self.condition(s)
         xe = torch.maximum(torch.minimum(x, self.seen[1][s]), self.seen[0][s]) if self.clip else x
-        mq, lq = self.enc(torch.cat([xe, e], 1)).chunk(2, 1)
-        mp, lp = self.prior(e).chunk(2, 1) if self.prior_kind == "service" else (torch.zeros_like(mq), torch.zeros_like(lq))
+        if not self.fusion:
+            return e, *self.enc(torch.cat([xe, e], 1)).chunk(2, 1), None, None
+        k, a = self.split, self.experts(m)
+        mm, lm = self.enc(torch.cat([xe[:, :k], e], 1)).chunk(2, 1)
+        mt, lt = self.enc_t(torch.cat([xe[:, k:], e], 1)).chunk(2, 1)
+        lm, lt = lm.clamp(-8, 8), lt.clamp(-8, 8)
+        if self.fusion == "hel":
+            return e, *hel(mm, lm, mt, lt, a), a
+        mp, lp = self.prior_of(e, mm)  # poe: the prior is the third expert, always there
+        present = torch.cat([a, torch.ones_like(a[:, :1])], 1).T.float()
+        return e, *poe(torch.stack([mm, mt, mp]), torch.stack([lm, lt, lp.clamp(-8, 8)]), present), \
+            bhattacharyya(mm, lm, mt, lt), a
+
+    def prior_of(self, e, like):
+        """(mean, log-variance) of p(z | e): the service's, or N(0, I) shaped like `like`."""
+        return self.prior(e).chunk(2, 1) if self.prior_kind == "service" else (torch.zeros_like(like), torch.zeros_like(like))
+
+    def forward(self, x, s, m=None):
+        """(mean, deviation) of x, the KL per latent dimension and the posterior mean of z; z is sampled in training,
+        the mean otherwise. m, the cells in the model and finite, tells a fusion which experts a sample has."""
+        e, mq, lq, _, _ = self.encode(x, s, m)
+        mp, lp = self.prior_of(e, mq)
         lq, lp = lq.clamp(-8, 8), lp.clamp(-8, 8)  # log-variances
         z = mq + torch.randn_like(mq) * (0.5 * lq).exp() if self.training else mq
         mx, sx = self.dec(torch.cat([z, e], 1)).chunk(2, 1)
@@ -123,7 +206,7 @@ class Net(nn.Module):
 def loss(net, x, m, s, beta):
     """Gaussian negative log-likelihood of the cells in the model, plus beta times the KL; mean over samples.
     -> (loss, its NLL, its KL per latent dimension), the last two detached, to follow the training."""
-    mx, sx, kl, _ = net(x, s)
+    mx, sx, kl, _ = net(x, s, m)
     nll, k = (m * (sx.log() + 0.5 * ((x - mx) / sx) ** 2)).sum(1), kl.sum(1)
     return (nll + beta * k).mean(), nll.detach().mean(), kl.detach().mean(0)
 
@@ -139,6 +222,7 @@ class Orcrist:
         self.params = {"version": version, **VERSIONS[version], **HP, **hp}
         if VERSIONS[version].get("traces"):
             self.features = self.features + inputs.TRACE
+        assert not VERSIONS[version].get("fusion") or VERSIONS[version].get("traces"), "a fusion needs the traces"
 
     def _samples(self, A, drop_empty=False):
         """[T, S, F] -> (x, cells in the model and finite, service) of the T*S samples, x standardized, 0 where not.
@@ -171,7 +255,7 @@ class Orcrist:
         trace = np.isin(self.features, inputs.TRACE)
         self.sd[trace] = np.maximum(np.nan_to_num(sd[trace]), inputs.TRACE_SD_MIN)
         self.net = Net([TYPES.index(service_type(s)) for s in services], len(self.features), p["condition"], p["prior"],
-                       p["SIGMA_MIN"] / self.sd, p, p.get("clip", False)).to(dev)
+                       p["SIGMA_MIN"] / self.sd, p, p.get("clip", False), p.get("fusion"), len(Orcrist.features)).to(dev)
         tx, tm, ts = (a.to(dev) for a in self._samples(A, drop_empty=True))
         if self.net.clip:
             for i in range(len(services)):  # tx is 0 where a cell is missing: 0 is the mean, the value a missing one takes
@@ -212,7 +296,7 @@ class Orcrist:
         self.net.load_state_dict(best[2])
         self.net.eval()
         with torch.no_grad():
-            _, sx, kl, _ = self.net(tx, ts)
+            _, sx, kl, _ = self.net(tx, ts, tm)
             train_loss = float(loss(self.net, tx, tm, ts, p["BETA"])[0])
         sx, kl, ts = sx.cpu(), kl.cpu(), ts.cpu()
         S = len(services)
@@ -229,7 +313,7 @@ class Orcrist:
         x, m, s = self._samples(X)
         dev = next(self.net.parameters()).device
         with torch.no_grad():
-            mx, sx, kl, mq = (a.cpu() for a in self.net(x.to(dev), s.to(dev)))
+            mx, sx, kl, mq = (a.cpu() for a in self.net(x.to(dev), s.to(dev), m.to(dev)))
         T, S, Fn = X.shape
         K = self.params["K"]
         return (x.numpy().reshape(T, S, Fn), m.numpy().reshape(T, S, Fn).astype(bool), mx.numpy().reshape(T, S, Fn),
@@ -255,6 +339,16 @@ class Orcrist:
         _, _, _, _, kl, mq = self._forward(X)
         return mq, kl
 
+    def disagreement(self, X):
+        """One run [T, S, F] -> [T, S]: 1 - S, how far apart the metrics' and the traces' Gaussians of z are (0: the
+        same, 1: no overlap), NaN where a sample lacks one of them. Evidence for the agent, not in the score; a version
+        with a fusion only."""
+        x, m, s = self._samples(X)
+        dev = next(self.net.parameters()).device
+        with torch.no_grad():
+            _, _, _, S, a = (t.cpu() if t is not None else t for t in self.net.encode(x.to(dev), s.to(dev), m.to(dev)))
+        return np.where(a.all(1).numpy(), 1 - S.numpy(), np.nan).reshape(X.shape[:2])
+
     def saved(self):
         """What save writes of one network."""
         t = lambda a: torch.as_tensor(np.asarray(a))
@@ -274,7 +368,8 @@ class Orcrist:
         m.params = p
         m.mu, m.sd, m.cols, m.sigma, m.kl_dims = (f[k].numpy() for k in ("mu", "sd", "cols", "sigma", "kl_dims"))
         st = f["state"]
-        m.net = Net(st["types"].tolist(), len(m.features), p["condition"], p["prior"], st["sigma_min"].numpy(), p, p.get("clip", False))
+        m.net = Net(st["types"].tolist(), len(m.features), p["condition"], p["prior"], st["sigma_min"].numpy(), p,
+                    p.get("clip", False), p.get("fusion"), len(Orcrist.features))
         m.net.load_state_dict(st)
         m.net.to(p["DEVICE"] if p["DEVICE"] == "cpu" or torch.cuda.is_available() else "cpu").eval()
         return m
@@ -323,6 +418,9 @@ class Ensemble:
     def spread(self, X):
         sd, kl = zip(*(m.spread(X) for m in self.nets))
         return np.sqrt(np.mean(np.square(sd), 0) + np.var([m.score(X)[1] for m in self.nets], 0)), np.mean(kl, 0)
+
+    def disagreement(self, X):
+        return np.mean([m.disagreement(X) for m in self.nets], 0)
 
     def save(self, path, services, thresholds=None):
         save(path, self.nets, services, thresholds)

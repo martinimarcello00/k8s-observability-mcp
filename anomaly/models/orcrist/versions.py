@@ -14,4 +14,10 @@ VERSIONS = {
     "AE": {"condition": "type+instance", "prior": "service", "clip": True},  # AC + clip: what AC-TM is compared with
     # traces: the service's trace features (inputs.TRACE) are observed too, in the same encoder and decoder
     "AC-TM": {"condition": "type+instance", "prior": "service", "clip": True, "traces": True},
+    # fusion "hel": one encoder for the metrics and one for the traces, their Gaussians of z fused by the HELVAE fusion
+    # (Hellinger, Vo & Valera 2026): sharp where they agree, wide where they disagree; a missing expert is left out
+    "AC-TM-HEL": {"condition": "type+instance", "prior": "service", "clip": True, "traces": True, "fusion": "hel"},
+    # fusion "poe": the same two encoders, their Gaussians multiplied with the service's prior (MVAE): the most confident
+    # expert leads; a missing expert is left out, the prior is always there
+    "AC-TM-PoE": {"condition": "type+instance", "prior": "service", "clip": True, "traces": True, "fusion": "poe"},
 }

@@ -209,7 +209,12 @@ def space_of(name):
     if name.startswith("pca"):
         return {**pca.HP, **SPACES["pca"]}
     from anomaly.models.orcrist.model import HP
-    s, condition = {**HP, **SPACES["orcrist"]}, orcrist.VERSIONS[name.removeprefix("orcrist-")]["condition"]
+    v = orcrist.VERSIONS[name.removeprefix("orcrist-")]
+    s, condition = {**HP, **SPACES["orcrist"]}, v["condition"]
+    if v.get("fusion"):
+        s["MODALITY_DROPOUT"] = [0.0, 0.1, 0.2, 0.3]  # HELVAE trains without it: the tuning decides
+    else:
+        del s["MODALITY_DROPOUT"]  # no experts to drop; and the space of the versions tuned before it stays the same
     if condition == "onehot":
         s["D"] = HP["D"]  # a one-hot has no embedding
     if condition != "type+instance":

@@ -1,4 +1,5 @@
 # Run from the repo root: PYTHONPATH=. python tests/test_orcrist.py  (no cluster, no data needed; about a minute)
+import math
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -38,7 +39,7 @@ def runs(T):
 X, V = runs(3000), runs(600)
 TMP = tempfile.mkdtemp()
 sizes = {}
-for version in [v for v in orcrist.VERSIONS if v != "AC-TM"]:
+for version in [v for v in orcrist.VERSIONS if not orcrist.VERSIONS[v].get("traces")]:
     m = om.Orcrist(version, MAX_EPOCHS=120).fit([X], [V], names)
     assert not m.cols[1, F - 1] and m.cols[0].all()  # the flat cell is left out
     assert m.card(names)["mongodb-geo"]["left_out"] == [m.features[F - 1]]
@@ -80,6 +81,42 @@ assert np.argmax(r2[3, 0]) == F + NT - 1 and r2[3, 0].sum() > 3 * healthy
 assert r2[3, 0, :-1].sum() < healthy  # clip: the blame stays on the feature that moved, not on the healthy ones
 m.save(Path(TMP, "tm.pt"), names)
 assert np.array_equal(om.load(Path(TMP, "tm.pt"))[0].score(y)[0], r2)
+
+# --- hel, the HELVAE fusion: with one expert, that expert; two equal experts, the same Gaussian (S = 1); the plan's example,
+#     metrics 1.5 +- 0.3 and traces 0.5 +- 0.2, disagree: a wide z between them, 0.98 +- 0.54, S 0.14
+t = om.torch
+mu, lv, one = t.randn(5, 4), t.randn(5, 4), t.ones(5, 2, dtype=t.bool)
+for a, ref in ([True, False], (mu, lv)), ([False, True], (mu + 3, lv - 1)):
+    z, l, _ = om.hel(mu, lv, mu + 3, lv - 1, t.tensor([a] * 5))
+    assert t.allclose(z, ref[0], atol=1e-5) and t.allclose(l, ref[1], atol=1e-5)
+z, l, S = om.hel(mu, lv, mu, lv, one)
+assert t.allclose(z, mu, atol=1e-5) and t.allclose(l, lv, atol=1e-5) and t.allclose(S, t.ones(5))
+z, l, S = om.hel(t.tensor([[1.5]]), t.tensor([[math.log(0.09)]]), t.tensor([[0.5]]), t.tensor([[math.log(0.04)]]), one[:1])
+assert [round(float(v), 2) for v in (z, (l / 2).exp(), S)] == [0.98, 0.54, 0.14]
+# --- poe: the precisions add up; an absent expert drops out, so without the traces it is the metrics times the prior;
+#     the plan's example with the prior 0 +- 1: 0.79 +- 0.16, led by the confident traces
+z, l = om.poe(t.stack([mu, mu + 3, 0 * mu]), t.stack([lv, lv - 1, 0 * lv]), t.tensor([[1.0] * 5, [0.0] * 5, [1.0] * 5]))
+p = (-lv).exp() + 1
+assert t.allclose(z, mu * (-lv).exp() / p, atol=1e-5) and t.allclose(l, -p.log(), atol=1e-5)
+z, l = om.poe(t.tensor([[[1.5]], [[0.5]], [[0.0]]]), t.tensor([[[math.log(0.09)]], [[math.log(0.04)]], [[0.0]]]), t.ones(3, 1))
+assert [round(float(v), 2) for v in (z, (l / 2).exp())] == [0.79, 0.16]
+
+# --- AC-TM-HEL and AC-TM-PoE: an encoder for the metrics and one for the traces; each finds the trace feature that moved,
+#     keeps the blame there, and mongodb-geo, without traces, has no traces' expert, hence no disagreement; saved and
+#     loaded, the same
+for version in ("AC-TM-HEL", "AC-TM-PoE"):
+    m = om.Orcrist(version, MAX_EPOCHS=60).fit([traced(X)], [traced(V)], names)
+    assert m.features == om.Orcrist("AC-TM").features and hasattr(m.net, "enc_t") and m.params["MODALITY_DROPOUT"] == 0.2
+    r2 = m.score(y)[0]
+    healthy = m.score(traced(V))[0][:, 0].sum(1).max()
+    assert np.argmax(r2[3, 0]) == F + NT - 1 and r2[3, 0].sum() > 3 * healthy and r2[3, 0, :-1].sum() < healthy, version
+    d = m.disagreement(y)
+    assert d.shape == (6, 3) and np.isnan(d[:, 1]).all() and ((d[:, [0, 2]] >= 0) & (d[:, [0, 2]] <= 1)).all()
+    assert np.nanmean(d[3:5, 0]) > np.nanmean(d[:3, 0]), version  # the traces moved, the metrics did not: they disagree
+    m.save(Path(TMP, "fused.pt"), names)
+    l = om.load(Path(TMP, "fused.pt"))[0]
+    assert np.array_equal(l.score(y)[0], r2) and np.array_equal(l.disagreement(y), d, equal_nan=True)
+    print(version, m.params["best_epoch"], m.params["parameters"], round(float(r2[3, 0].sum() / healthy), 1), d[3, 0].round(2))
 
 # --- every parameter is per instance: other sizes, depth, KL weight and weight decay train; the history has one row per
 #     epoch and the callback sees each; an unknown parameter is refused
