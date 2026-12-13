@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiegabilità dei guasti</title>
+<meta name="claude:search" content="Visualizzatore dei guasti iniettati in applicazioni a microservizi. Per ogni run mostra il grafo dei servizi con tutti i collegamenti: i nodi si colorano per area del segnale anomalo, gli archi per traffico e latenza fuori norma, minuto per minuto con uno slider. Un click su nodo o arco mostra le feature e il loro andamento. Simile a una vista di root cause analysis o a un service map con allarmi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--mut:light-dark(#5b6670,#9aa5af);--line:light-dark(#d6dce1,#2c343c);--node:light-dark(#f1f3f5,#1b2128);--panel:light-dark(#f6f7f8,#151a1f);--slab:#ffd84a;--hot:#e8251a;
+--a0:#e07a10;--a1:#8a4fd0;--a2:#1d6fd8;--a3:#0e9384;--a4:#c2185b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:18px max(3vw,16px)}
+.wrap{max-width:1600px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 8px}
+h3{font-size:16px;margin:14px 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
+select,button{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);background:var(--node);color:var(--ink);border-radius:8px;padding:0 12px}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+#pick{flex:1 1 380px;max-width:640px}
+.fault{font-size:18px;font-weight:700}
+.time{display:flex;align-items:center;gap:12px;margin:10px 0 4px}
+input[type=range]{flex:1;min-height:44px;accent-color:var(--ink)}
+#tlab{font-variant-numeric:tabular-nums;font-weight:700;min-width:15ch}
+#strip{width:100%;height:46px;display:block;cursor:pointer}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:20px;align-items:start}
+@media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}}
+.gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+svg text{font-family:Manrope,system-ui,sans-serif}
+#side{background:var(--panel);border-radius:10px;padding:14px 16px}
+#side h2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chip{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:2px}
+.val{font-size:14px;margin:2px 0 4px}
+.spark{width:100%;height:64px;display:block}
+.rank div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.rank .t{font-weight:700}
+#story{font-size:16px;max-width:110ch}
+#story b{font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin-top:8px}
+details{margin-top:6px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:4px 24px;margin-top:8px}
+.sc{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:14px;padding:3px 0;border-bottom:1px solid var(--line)}
+.sc span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:28px;border-radius:6px;font-size:13px;font-weight:700;border:2px solid var(--ink);background:none;color:var(--ink);padding:0 4px;cursor:pointer;margin-left:3px}
+.k.OK{background:var(--ink);color:var(--bg)}
+.k.E{border-style:dashed;color:var(--mut);border-color:var(--mut)}
+.k.cur{outline:3px solid var(--a2);outline-offset:1px}
+#msg{padding:40px 0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Spiegabilità dei guasti</h1>
+<div class="mut" id="sub">Caricamento dei dati…</div>
+<div class="top" style="margin-top:12px">
+<select id="pick" aria-label="Run da mostrare"></select>
+<div><div class="mut">Guasto iniettato</div><div class="fault" id="fault"></div></div>
+</div>
+<details id="alld"><summary>Tutte le run e il loro esito</summary><div class="all" id="all"></div>
+<p class="mut">OK = bersaglio primo; B = secondo o terzo; C = in allarme ma più in basso; D = mai in allarme, mentre altri sì; E = nessun allarme. Numero = posizione del bersaglio al primo allarme.</p></details>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<div class="time">
+<button id="play" aria-label="Riproduci">▶</button>
+<input type="range" id="t" min="0" max="1" value="0" aria-label="Step della run">
+<span id="tlab"></span>
+</div>
+<svg id="strip" role="img" aria-label="Grado massimo dei servizi nel tempo; la linea verticale è l'iniezione"></svg>
+<p id="story"></p>
+<div class="stage">
+<figure style="margin:0">
+<div class="gwrap"><svg id="g" role="img" aria-label="Grafo dei servizi con allarmi e archi fuori norma"></svg></div>
+<figcaption class="legend" id="legend"></figcaption>
+</figure>
+<aside id="side"></aside>
+</div>
+<div id="msg" class="mut" hidden></div>
+</div></main>
+
+<script>
+{
+const AC = ["var(--a0)", "var(--a1)", "var(--a2)", "var(--a3)", "var(--a4)"];
+const FL = {cpu_user:"CPU utente",cpu_system:"CPU di sistema",threads:"thread",mem_working_set:"memoria working set",mem_rss:"memoria RSS",mem_cache:"memoria cache",
+  rx_bytes:"byte ricevuti",tx_bytes:"byte inviati",rx_packets:"pacchetti ricevuti",tx_packets:"pacchetti inviati",net_p50_ms:"latenza di rete p50",net_p95_ms:"latenza di rete p95",
+  rps:"richieste al secondo",calls_in:"chiamate ricevute",calls_per_request:"chiamate per richiesta",self_p50_ms:"tempo di lavoro p50",self_p95_ms:"tempo di lavoro p95",no_span_share:"chiamate senza span"};
+const TRACE = new Set(["rps","calls_in","calls_per_request","self_p50_ms","self_p95_ms","net_p50_ms","net_p95_ms","no_span_share"]);
+const CLS = {OK:"bersaglio primo", B:"bersaglio secondo o terzo", C:"bersaglio in allarme, più in basso", D:"bersaglio mai in allarme", E:"nessun allarme"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => v == null ? "–" : Number(v).toLocaleString("it-IT", {maximumSignificantDigits: 3});
+const mm = m => { const s = Math.round(Math.abs(m) * 60); return (m < 0 ? "−" : "+") + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const short = n => n.replace(/-service$/, "");
+const hashOf = f => f.replace(/\.json$/, "").replace(/[^A-Za-z0-9]+/g, "-");
+
+let IDX = [], R = null, step = 0, sel = null, timer = null, L = null;
+const cache = {};
+
+// ---- layout: roots at the top, services by call depth, datastores on the bottom row, x from the leaves under each node
+function layout(r) {
+  const calls = {}, uses = {}, into = new Set();
+  for (const e of r.edges) if (e.rel !== "TRACE") { (e.rel === "CALLS" ? calls : uses)[e.source] = [...((e.rel === "CALLS" ? calls : uses)[e.source] || []), e.target]; if (e.rel === "CALLS") into.add(e.target); }
+  const svc = r.nodes.filter(n => n.type === "Service").map(n => n.name);
+  const roots = svc.filter(n => !into.has(n));
+  const depth = {}, q = [];
+  for (const n of roots) { depth[n] = 0; q.push(n); }
+  while (q.length) { const n = q.shift(); for (const c of calls[n] || []) if (!(c in depth)) { depth[c] = depth[n] + 1; q.push(c); } }
+  for (const n of svc) if (!(n in depth)) depth[n] = 0;
+  const maxd = Math.max(0, ...Object.values(depth)) + 1;
+  for (const n of r.nodes) if (n.type !== "Service") depth[n.name] = maxd;
+  const X = {}; let leaf = 0;
+  const place = n => {
+    if (n in X) return X[n];
+    X[n] = -1;
+    const kids = [...(uses[n] || []), ...(calls[n] || [])].filter(k => !(k in X));
+    const xs = kids.map(place).filter(x => x >= 0);
+    return X[n] = xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : leaf++;
+  };
+  for (const n of roots) place(n);
+  for (const n of r.nodes) if (!(n.name in X) || X[n.name] < 0) { delete X[n.name]; place(n.name); }
+  const CW = 118, RH = 112, W = Math.max(900, leaf * CW), H = (maxd + 1) * RH + 30;
+  const pos = {};
+  for (const n of r.nodes) pos[n.name] = [CW * (X[n.name] + 0.5) + (W - leaf * CW) / 2, 44 + depth[n.name] * RH];
+  return {pos, W, H, BW: CW - 14, BH: 44};
+}
+
+// downstream / upstream of the targets, hops on the undirected graph
+function relations(r) {
+  const out = {}, inn = {}, und = {};
+  for (const e of r.edges) { (out[e.source] ||= []).push(e.target); (inn[e.target] ||= []).push(e.source); (und[e.source] ||= []).push(e.target); (und[e.target] ||= []).push(e.source); }
+  const reach = (adj) => { const s = new Set(r.targets), q = [...r.targets]; while (q.length) for (const m of adj[q.shift()] || []) if (!s.has(m)) { s.add(m); q.push(m); } return s; };
+  const down = reach(out), up = reach(inn), hop = {};
+  for (const t of r.targets) hop[t] = 0;
+  const q = [...r.targets];
+  while (q.length) { const n = q.shift(); for (const m of und[n] || []) if (!(m in hop)) { hop[m] = hop[n] + 1; q.push(m); } }
+  return n => r.targets.includes(n) ? "bersaglio" : (down.has(n) ? `a valle, ${hop[n]} salt${hop[n] === 1 ? "o" : "i"}` : up.has(n) ? `a monte, ${hop[n]} salt${hop[n] === 1 ? "o" : "i"}` : "fuori dalla catena");
+}
+
+const S = n => R.services.indexOf(n);
+const deg = (n, k = step) => R.degree[S(n)]?.[k] ?? 0;
+const inAlarm = (n, k = step) => !!R.alarm[S(n)]?.[k];
+
+function firstAlarms(pre = false) {  // service -> first step in alarm after the injection; pre: those already in alarm before it
+  const f = {}, k0 = R.fault.indexOf(true);
+  R.services.forEach((s, i) => {
+    const before = k0 > 0 && !!R.alarm[i][k0 - 1], k = R.alarm[i].findIndex((a, j) => a && R.fault[j]);
+    if (k >= 0 && before === pre) f[s] = k;
+  });
+  return f;
+}
+
+function drawGraph() {
+  const {pos, W, H, BW, BH} = L, svg = $("g");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.style.width = `max(100%, ${Math.round(W * 0.78)}px)`;
+  const fa = firstAlarms(), order = Object.entries(fa).filter(([, k]) => k <= step).sort((a, b) => a[1] - b[1] || deg(b[0], b[1]) - deg(a[0], a[1])).map(x => x[0]);
+  let s = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+  for (const [ei, e] of R.edges.entries()) {
+    if (!(e.source in pos) || !(e.target in pos)) continue;
+    const [x1, y1] = pos[e.source], [x2, y2] = pos[e.target];
+    const c = e.calls[step], d = e.degree[step], hot = d != null && d > 1;
+    const w = c == null ? 1 : Math.min(8, 0.8 + 1.7 * Math.log10(1 + c));
+    let p;
+    if (y2 > y1 + 1) p = `M${x1} ${y1 + BH / 2}C${x1} ${(y1 + y2) / 2},${x2} ${(y1 + y2) / 2},${x2} ${y2 - BH / 2 - 4}`;
+    else p = `M${x1} ${y1 + BH / 2}C${x1} ${y1 + BH / 2 + 50},${x2} ${y2 + BH / 2 + 50},${x2} ${y2 + BH / 2 + 4}`;
+    const dash = e.rel === "USES" ? 'stroke-dasharray="5 4"' : e.rel === "TRACE" ? 'stroke-dasharray="1 4"' : "";
+    const col = hot ? "var(--hot)" : "currentColor", op = hot ? 1 : c === 0 ? 0.15 : 0.4;
+    s += `<g data-e="${ei}" style="cursor:pointer"><path d="${p}" fill="none" stroke="transparent" stroke-width="14"/><path d="${p}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${w.toFixed(1)}" ${dash} marker-end="url(#ar)"/>`;
+    if (sel?.e === ei) s += `<path d="${p}" fill="none" stroke="var(--a2)" stroke-width="2" stroke-dasharray="2 3"/>`;
+    if (hot) { const mx = (x1 + x2) / 2, my = y2 > y1 + 1 ? (y1 + y2) / 2 : y1 + BH / 2 + 38; s += `<text x="${mx}" y="${my - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--hot)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${e.p50[step] != null && e.normal?.[0] && e.p50[step] > e.normal[0] ? num(e.p50[step]) + " ms" : num(c) + "/s"}</text>`; }
+    s += `</g>`;
+  }
+  for (const n of R.nodes) {
+    if (!(n.name in pos)) continue;
+    const [x, y] = pos[n.name], i = S(n.name), d = deg(n.name), al = inAlarm(n.name), tgt = R.targets.includes(n.name);
+    const show = d >= 0.5 || al, a = i >= 0 ? R.area[i][step] : 0;
+    const fill = show ? AC[a] : "var(--node)", op = d >= 1 || al ? 1 : show ? 0.35 : 1, txt = d >= 1 || al ? "#fff" : "currentColor";
+    s += `<g data-n="${esc(n.name)}" style="cursor:pointer">`;
+    if (tgt) s += `<rect x="${x - BW / 2 - 6}" y="${y - BH / 2 - 6}" width="${BW + 12}" height="${BH + 12}" rx="12" fill="var(--slab)"/><text x="${x}" y="${y - BH / 2 - 11}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">⚡ guasto</text>`;
+    const store = n.type !== "Service", rx = n.type === "Database" ? 4 : n.type === "Cache" ? 20 : 8;
+    s += `<rect x="${x - BW / 2}" y="${y - BH / 2}" width="${BW}" height="${BH}" rx="${rx}" fill="${fill}" fill-opacity="${op}" stroke="${sel?.n === n.name ? "var(--a2)" : "currentColor"}" stroke-width="${al ? 3 : sel?.n === n.name ? 2.5 : 0.8}"/>`;
+    if (n.type === "Database") s += `<path d="M${x - BW / 2} ${y - BH / 2 + 8}Q${x} ${y - BH / 2 + 15} ${x + BW / 2} ${y - BH / 2 + 8}" fill="none" stroke="${txt}" stroke-opacity=".5"/>`;
+    if (store) {
+      const parts = n.name.split("-"), kind = parts.pop();
+      s += `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${txt}">${esc(parts.join("-") || kind)}</text><text x="${x}" y="${y + 17}" text-anchor="middle" font-size="11" fill="${txt}" opacity=".8">${esc(kind)}</text>`;
+    } else s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${txt}">${esc(short(n.name))}</text>`;
+    if (d >= 1) s += `<text x="${x + BW / 2}" y="${y + BH / 2 + 15}" text-anchor="end" font-size="12" font-weight="700" fill="currentColor">×${num(d)}</text>`;
+    const o = order.indexOf(n.name);
+    if (o >= 0) s += `<circle cx="${x - BW / 2 + 2}" cy="${y - BH / 2 + 2}" r="10" fill="var(--ink)"/><text x="${x - BW / 2 + 2}" y="${y - BH / 2 + 6}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">${o + 1}</text>`;
+    s += `</g>`;
+  }
+  svg.innerHTML = s;
+}
+
+function drawStrip() {
+  const svg = $("strip"), W = svg.clientWidth || 800, H = 46, T = R.minutes.length;
+  const mx = R.minutes.map((_, k) => Math.max(0, ...R.services.map((_, i) => R.degree[i][k] ?? 0)));
+  const y = v => H - 4 - (H - 10) * Math.min(1, Math.log10(1 + v) / Math.log10(1 + Math.max(10, ...mx)));
+  const x = k => (k + 0.5) * W / T;
+  const ki = R.minutes.findIndex(m => m >= 0);
+  let s = `<rect x="${x(ki) - W / T / 2}" y="0" width="${W - x(ki) + W / T / 2}" height="${H}" fill="var(--slab)" fill-opacity=".25"/>`;
+  s += `<line x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="4" y="${y(1) - 3}" font-size="11" fill="var(--mut)">soglia</text>`;
+  s += `<polyline fill="none" stroke="currentColor" stroke-width="2" points="${mx.map((v, k) => `${x(k).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/>`;
+  s += `<line x1="${x(step)}" x2="${x(step)}" y1="0" y2="${H}" stroke="var(--a2)" stroke-width="2"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+}
+
+function spark(series, k, extra) {
+  const T = series.observed.length, W = 360, H = 64;
+  const vals = [...series.observed, ...series.expected, ...(series.low || []), ...(series.high || []), ...(extra || [])].filter(v => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals); if (hi === lo) { hi += 1; lo -= 1; }
+  const x = j => (j + 0.5) * W / T, y = v => H - 4 - (H - 8) * (v - lo) / (hi - lo);
+  const line = (a, attrs) => { let d = "", pen = false; a.forEach((v, j) => { if (v == null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(j).toFixed(1)} ${y(v).toFixed(1)}`; pen = true; }); return `<path d="${d}" fill="none" ${attrs}/>`; };
+  let s = "";
+  if (series.low && series.high) { let d = ""; const ok = [...series.high.keys()].filter(j => series.high[j] != null && series.low[j] != null); if (ok.length) { d = "M" + ok.map(j => `${x(j).toFixed(1)} ${y(series.high[j]).toFixed(1)}`).join("L") + "L" + ok.reverse().map(j => `${x(j).toFixed(1)} ${y(series.low[j]).toFixed(1)}`).join("L") + "Z"; s += `<path d="${d}" fill="var(--mut)" fill-opacity=".18"/>`; } }
+  if (extra) s += `<line x1="0" x2="${W}" y1="${y(extra[0])}" y2="${y(extra[0])}" stroke="var(--mut)" stroke-dasharray="3 3"/>`;
+  s += line(series.expected, `stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="4 3"`) + line(series.observed, `stroke="currentColor" stroke-width="2"`);
+  const ki = R.minutes.findIndex(m => m >= 0);
+  s += `<line x1="${x(ki) - W / T / 2}" x2="${x(ki) - W / T / 2}" y1="0" y2="${H}" stroke="#c9a100" stroke-width="1.5"/><line x1="${x(k)}" x2="${x(k)}" y1="0" y2="${H}" stroke="var(--a2)" stroke-width="2"/>`;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Andamento nella run">${s}</svg>`;
+}
+
+function drawSide() {
+  const rel = relations(R), o = R.outcome;
+  let h = "";
+  if (sel?.e != null) {
+    const e = R.edges[sel.e], c = e.calls[step], p = e.p50[step], [nh, nl] = e.normal || [null, null];
+    h += `<h2><span>${esc(short(e.source))} → ${esc(short(e.target))}</span><span class="mut">${e.rel === "TRACE" ? "solo nelle tracce" : e.rel === "USES" ? "uso" : "chiamata"}</span></h2>`;
+    h += `<p class="val">Chiamate: <b>${num(c)}/s</b>${nl != null ? ` (minimo sano ${num(nl)}/s)` : ""}</p>${spark({observed: e.calls, expected: e.calls.map(() => null)}, step, nl != null ? [nl] : null)}`;
+    h += `<p class="val">Latenza di rete mediana: <b>${num(p)} ms</b>${nh != null ? ` (massimo sano ${num(nh)} ms)` : ""}</p>${e.p50.some(v => v != null) ? spark({observed: e.p50, expected: e.p50.map(() => null)}, step, nh != null ? [nh] : null) : `<p class="mut">Troppe poche chiamate per una mediana.</p>`}`;
+    h += `<p class="mut">Latenza di rete = tempo della chiamata misurato dal chiamante meno quello misurato dal chiamato (per database e cache, l'intera chiamata). Range sano dalle sessioni di validazione.</p>`;
+  } else {
+    const n = sel?.n || R.targets[0], i = S(n), d = deg(n), rows = R.why[String(step)]?.[n] || [];
+    const rule = R.rule[i]?.[step] || "";
+    h += `<h2><span>${esc(n)}</span><span class="mut">${esc(rel(n))}</span></h2>`;
+    h += `<p class="val">Grado ${d >= 1 ? "<b>" : ""}×${num(d)}${d >= 1 ? "</b>" : ""} rispetto alla soglia${inAlarm(n) ? " · <b>in allarme</b>" : ""}${rule.includes("r") ? " · riavvio" : ""}${rule.includes("a") ? " · assente" : ""}</p>`;
+    if (rows.length) {
+      h += rows.map(w => `<div class="bar"><span>${esc(FL[w.feature] || w.feature)}</span><i style="width:${Math.round(w.share * 100)}%;background:${AC[R.areas.indexOf(areaOf(w.feature))]}"></i><span>${Math.round(w.share * 100)}%</span></div>
+        <p class="val">${esc(num(w.observed))} ${esc(w.unit)} contro ${esc(num(w.expected))} attesi${w.normal ? ` (normale ${esc(num(w.normal[0]))}–${esc(num(w.normal[1]))})` : ""} · ${TRACE.has(w.feature) ? "tracce" : "metriche"}</p>
+        ${R.series[n]?.[w.feature] ? spark(R.series[n][w.feature], step) : ""}`).join("");
+    } else h += `<p class="mut">Sotto metà soglia a questo step: nessuna feature anomala.${R.series[n] ? " Le serie sotto sono quelle che pesano negli altri step." : ""}</p>` +
+      Object.entries(R.series[n] || {}).slice(0, 3).map(([f, sr]) => `<p class="val">${esc(FL[f] || f)} (${esc(sr.unit)})</p>${spark(sr, step)}`).join("");
+  }
+  h += `<h3>Classifica al primo allarme</h3>`;
+  if (!o.found) h += `<p class="mut">Nessun allarme dopo l'iniezione.</p>`;
+  else h += `<p class="mut">${esc(mm(o.minutes))} min dall'iniezione · ${esc(CLS[o.class])}</p><div class="rank">` + o.ranking.map((x, j) => `<div data-n="${esc(x.service)}" tabindex="0" class="${R.targets.includes(x.service) ? "t" : ""}"><span>${j + 1}. ${esc(x.service)}${x.rules.length ? " · " + esc(x.rules.join(", ")) : ""}</span><span>×${num(x.degree)}</span></div>`).join("") + `</div>` + (o.target_rank > 5 ? `<p class="mut">Bersaglio in posizione ${o.target_rank}.</p>` : "");
+  $("side").innerHTML = h;
+}
+
+const AREA = {cpu_user:0,cpu_system:0,threads:0,mem_working_set:1,mem_rss:1,mem_cache:1,rx_bytes:2,tx_bytes:2,rx_packets:2,tx_packets:2,net_p50_ms:2,net_p95_ms:2,rps:3,calls_in:3,calls_per_request:3,self_p50_ms:3,self_p95_ms:3,no_span_share:3};
+const areaOf = f => R.areas[AREA[f] ?? 3];
+
+function story() {
+  const o = R.outcome, rel = relations(R), fa = firstAlarms();
+  let s = `<b>${esc(R.fault_type)}</b> (area: ${esc(R.family)}). `;
+  s += o.found ? `Primo allarme a <b>${esc(mm(o.minutes))}</b>; il bersaglio è <b>${o.target_rank}°</b>. ` : `<b>Nessun allarme</b> dopo l'iniezione. `;
+  const seq = Object.entries(fa).sort((a, b) => a[1] - b[1]).slice(0, 6).map(([n, k]) => `${esc(short(n))} ${esc(mm(R.minutes[k]))} (${esc(rel(n))})`);
+  if (seq.length) s += `In allarme dopo l'iniezione: ${seq.join(", ")}${Object.keys(fa).length > 6 ? ` e altri ${Object.keys(fa).length - 6}` : ""}. `;
+  const pre = Object.keys(firstAlarms(true)).map(n => esc(short(n)));
+  if (pre.length) s += `Già in allarme prima dell'iniezione: ${pre.join(", ")}. `;
+  const k = o.found ? o.step + 1 : R.minutes.findIndex(m => m > 1);
+  const hot = R.edges.filter(e => (e.degree[k] ?? 0) > 1).map(e => `${esc(short(e.source))}→${esc(short(e.target))}`);
+  s += hot.length ? `Archi fuori norma subito dopo: ${hot.slice(0, 6).join(", ")}${hot.length > 6 ? ` e altri ${hot.length - 6}` : ""}.` : `Nessun arco fuori norma subito dopo.`;
+  $("story").innerHTML = s;
+}
+
+function draw() {
+  $("tlab").textContent = `${mm(R.minutes[step])} min ${R.minutes[step] < 0 ? "(prima)" : "dall'iniezione"}`;
+  drawGraph(); drawStrip(); drawSide();
+}
+
+async function open(entry) {
+  try {
+    $("msg").hidden = true;
+    R = cache[entry.file] ||= await (await fetch(entry.file)).json();
+  } catch (err) { $("msg").hidden = false; $("msg").textContent = "Impossibile leggere " + entry.file + ": apri la pagina con python -m http.server -d results/explain."; return; }
+  L = layout(R);
+  const o = R.outcome;
+  step = o.found ? Math.min(o.step + 1, R.minutes.length - 1) : R.minutes.findIndex(m => m >= 0);
+  sel = null;
+  $("t").max = R.minutes.length - 1; $("t").value = step;
+  $("fault").textContent = `${R.fault_type}`;
+  $("pick").value = entry.file;
+  for (const b of document.querySelectorAll(".k")) b.classList.toggle("cur", b.dataset.f === entry.file);
+  history.replaceState(null, "", "#" + hashOf(entry.file));
+  story(); draw();
+}
+
+function legend() {
+  $("legend").innerHTML = ["calcolo", "memoria", "rete", "applicativo", "ciclo di vita"].map((a, i) => `<span><span class="chip" style="background:${AC[i]}"></span>${a}</span>`).join("") +
+    `<span>pieno = sopra soglia, chiaro = oltre metà</span><span>bordo spesso = in allarme</span><span>numero = ordine di allarme</span><span>spessore arco = chiamate/s</span><span><span class="chip" style="background:var(--hot)"></span>arco fuori norma</span><span>tratteggio = database e cache; puntini = solo nelle tracce</span>`;
+}
+
+async function boot() {
+  let idx;
+  try { idx = await (await fetch("index.json")).json(); }
+  catch (err) { $("sub").textContent = "index.json non trovato: genera i dati con python -m anomaly.explain e servi la cartella con python -m http.server."; return; }
+  IDX = idx.runs;
+  $("sub").textContent = `${IDX.length} run dev · modello ${idx.model} · nessun dato di test`;
+  const groups = {};
+  for (const x of IDX) (groups[`${x.app} · ${x.family}`] ||= []).push(x);
+  $("pick").innerHTML = Object.entries(groups).map(([g, xs]) => `<optgroup label="${esc(g)}">${xs.map(x => `<option value="${esc(x.file)}">${esc(x.run.replace(/_(hotel_res|social_network)_/, ""))} · ${esc(x.class)}</option>`).join("")}</optgroup>`).join("");
+  const byScen = {};
+  for (const x of IDX) (byScen[`${x.app}|${x.scenario}`] ||= []).push(x);
+  $("all").innerHTML = Object.entries(byScen).map(([k, xs]) => `<div class="sc"><span>${esc(k.replace("|", " · "))}</span><span>${xs.map(x => `<button class="k ${esc(x.class)}" data-f="${esc(x.file)}" title="${esc(x.run)}: ${esc(CLS[x.class])}">${x.class === "E" ? "E" : esc(x.target_rank)}</button>`).join("")}</span></div>`).join("");
+  legend();
+  const h = location.hash.slice(1);
+  open(IDX.find(x => hashOf(x.file) === h) || IDX[0]);
+}
+
+$("pick").addEventListener("change", e => open(IDX.find(x => x.file === e.target.value)));
+$("all").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) open(IDX.find(x => x.file === b.dataset.f)); });
+$("t").addEventListener("input", e => { step = +e.target.value; draw(); });
+$("strip").addEventListener("click", e => { const r = e.currentTarget.getBoundingClientRect(); step = Math.max(0, Math.min(R.minutes.length - 1, Math.floor((e.clientX - r.left) / r.width * R.minutes.length))); $("t").value = step; draw(); });
+const pick = e => { const g = e.target.closest("[data-n],[data-e]"); if (!g) return; sel = g.dataset.e != null ? {e: +g.dataset.e} : {n: g.dataset.n}; draw(); };
+$("g").addEventListener("click", pick);
+$("side").addEventListener("click", pick);
+$("side").addEventListener("keydown", e => { if (e.key === "Enter") pick(e); });
+$("play").addEventListener("click", () => {
+  const b = $("play");
+  if (timer) { clearInterval(timer); timer = null; b.textContent = "▶"; return; }
+  if (step >= R.minutes.length - 1) step = 0;
+  b.textContent = "❚❚";
+  timer = setInterval(() => { step++; $("t").value = step; draw(); if (step >= R.minutes.length - 1) { clearInterval(timer); timer = null; b.textContent = "▶"; } }, 600);
+});
+window.addEventListener("hashchange", () => { const x = IDX.find(x => hashOf(x.file) === location.hash.slice(1)); if (x && x.file !== $("pick").value) open(x); });
+const ro = new ResizeObserver(() => R && drawStrip());
+ro.observe($("strip"));
+boot();
+}
+</script>
+</body>
+</html>
