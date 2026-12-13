@@ -2,116 +2,128 @@
  "nginx-thrift": {
   "k": 3,
   "columns": 8,
-  "variance_kept": 0.9886,
+  "variance_kept": 0.9918,
   "left_out": [
    "mem_cache",
    "threads"
   ],
-  "threshold": 1.3230559908627038
+  "threshold": 0.481218877917702,
+  "threshold 1 step": 1.793446556957314
  },
  "compose-post-service": {
-  "k": 3,
+  "k": 2,
   "columns": 9,
-  "variance_kept": 0.9895,
+  "variance_kept": 0.9868,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 0.7955371153391377
+  "threshold": 0.6624336904013394,
+  "threshold 1 step": 2.392448269348387
  },
  "user-service": {
-  "k": 4,
+  "k": 2,
   "columns": 9,
-  "variance_kept": 0.9886,
+  "variance_kept": 0.9845,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 0.5468750395071377
+  "threshold": 0.808424082963754,
+  "threshold 1 step": 2.8315083028201258
  },
  "home-timeline-service": {
-  "k": 4,
+  "k": 3,
   "columns": 9,
-  "variance_kept": 0.9913,
+  "variance_kept": 0.9849,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 0.3557330226339148
+  "threshold": 2.976702963396064,
+  "threshold 1 step": 8.852404606261786
  },
  "user-timeline-service": {
   "k": 4,
   "columns": 9,
-  "variance_kept": 0.9708,
+  "variance_kept": 0.9843,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 2.687403479681678
+  "threshold": 2.6947808237310826,
+  "threshold 1 step": 5.416854146393524
  },
  "text-service": {
-  "k": 3,
+  "k": 2,
   "columns": 9,
-  "variance_kept": 0.9662,
+  "variance_kept": 0.9816,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 1.9575151083242568
+  "threshold": 0.821799351464468,
+  "threshold 1 step": 3.2569969523501454
  },
  "media-service": {
-  "k": 3,
+  "k": 1,
   "columns": 9,
-  "variance_kept": 0.9519,
+  "variance_kept": 0.9726,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 7.7121471323269
+  "threshold": 1.1814373765876314,
+  "threshold 1 step": 7.465953516988198
  },
  "unique-id-service": {
-  "k": 4,
+  "k": 1,
   "columns": 9,
-  "variance_kept": 0.9878,
+  "variance_kept": 0.9733,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 0.6762829109979906
+  "threshold": 0.8548260196395719,
+  "threshold 1 step": 2.127950516776372
  },
  "post-storage-service": {
-  "k": 4,
+  "k": 3,
   "columns": 9,
-  "variance_kept": 0.9879,
+  "variance_kept": 0.9838,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 0.545689684206507
+  "threshold": 1.1808055870044123,
+  "threshold 1 step": 3.532656008090576
  },
  "social-graph-service": {
-  "k": 4,
+  "k": 2,
   "columns": 9,
-  "variance_kept": 0.991,
+  "variance_kept": 0.9836,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 0.4472519379596231
+  "threshold": 2.120258435550636,
+  "threshold 1 step": 2.9407968535038767
  },
  "user-mention-service": {
-  "k": 3,
+  "k": 1,
   "columns": 9,
-  "variance_kept": 0.9604,
+  "variance_kept": 0.976,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 2.851965237513602
+  "threshold": 3.9752907262149644,
+  "threshold 1 step": 4.231152396424007
  },
  "url-shorten-service": {
-  "k": 3,
+  "k": 2,
   "columns": 9,
-  "variance_kept": 0.9622,
+  "variance_kept": 0.985,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 1.3396464012419549
+  "threshold": 0.49353001540759683,
+  "threshold 1 step": 3.1822359238168194
  },
  "media-frontend": {
   "k": 1,
   "columns": 2,
-  "variance_kept": 0.9952,
+  "variance_kept": 1.0,
   "left_out": [
    "cpu_user",
    "cpu_system",
@@ -122,65 +134,77 @@
    "rx_bytes",
    "rx_packets"
   ],
-  "threshold": 1.595990156552254e-05
+  "threshold": 1.0193828920799994e-08,
+  "threshold 1 step": 0.009996238985549969
  },
  "media-mongodb": {
-  "k": 6,
+  "k": 4,
   "columns": 7,
-  "variance_kept": 0.9991,
+  "variance_kept": 0.9939,
   "left_out": [
    "threads",
    "rx_bytes",
    "rx_packets"
   ],
-  "threshold": 6.960834995980007e-05
+  "threshold": 0.2363518831628086,
+  "threshold 1 step": 0.7992973101675106
  },
  "post-storage-mongodb": {
-  "k": 4,
+  "k": 3,
   "columns": 10,
-  "variance_kept": 0.9763,
+  "variance_kept": 0.9714,
   "left_out": [],
-  "threshold": 1.3349847686711807
+  "threshold": 4.990370447419486,
+  "threshold 1 step": 12.837758399988006
  },
  "social-graph-mongodb": {
-  "k": 6,
-  "columns": 10,
-  "variance_kept": 0.9646,
-  "left_out": [],
-  "threshold": 5.899683696357848
+  "k": 3,
+  "columns": 9,
+  "variance_kept": 0.9707,
+  "left_out": [
+   "threads"
+  ],
+  "threshold": 1.009683900023668,
+  "threshold 1 step": 2.537352989006042
  },
  "url-shorten-mongodb": {
   "k": 3,
   "columns": 10,
-  "variance_kept": 0.954,
+  "variance_kept": 0.9712,
   "left_out": [],
-  "threshold": 17.19182818339098
+  "threshold": 15.722140426564762,
+  "threshold 1 step": 17.056145060971826
  },
  "user-mongodb": {
-  "k": 7,
-  "columns": 10,
-  "variance_kept": 0.994,
-  "left_out": [],
-  "threshold": 0.23490636987595592
+  "k": 4,
+  "columns": 9,
+  "variance_kept": 0.9841,
+  "left_out": [
+   "threads"
+  ],
+  "threshold": 1.3351089478866942,
+  "threshold 1 step": 5.451964018852242
  },
  "user-timeline-mongodb": {
   "k": 4,
   "columns": 10,
-  "variance_kept": 0.9664,
+  "variance_kept": 0.9737,
   "left_out": [],
-  "threshold": 9.21609644911161
+  "threshold": 3.577395422643651,
+  "threshold 1 step": 112.10545523198942
  },
  "home-timeline-redis": {
-  "k": 4,
+  "k": 3,
   "columns": 10,
-  "variance_kept": 0.9854,
+  "variance_kept": 0.9704,
   "left_out": [],
-  "threshold": 2.563037840858358
+  "threshold": 8.473145598369422,
+  "threshold 1 step": 11.324648255009526
  },
  "media-memcached": {
   "k": 2,
   "columns": 4,
-  "variance_kept": 0.965,
+  "variance_kept": 0.9968,
   "left_out": [
    "mem_working_set",
    "mem_rss",
@@ -189,31 +213,35 @@
    "rx_bytes",
    "rx_packets"
   ],
-  "threshold": 1.9860294698540903
+  "threshold": 0.02175598003389053,
+  "threshold 1 step": 0.024689443369419254
  },
  "post-storage-memcached": {
-  "k": 2,
+  "k": 3,
   "columns": 8,
-  "variance_kept": 0.9519,
+  "variance_kept": 0.9939,
   "left_out": [
    "mem_cache",
    "threads"
   ],
-  "threshold": 3.6281083520818114
+  "threshold": 0.391247230294686,
+  "threshold 1 step": 1.1465587171487417
  },
  "social-graph-redis": {
-  "k": 4,
-  "columns": 9,
-  "variance_kept": 0.9789,
+  "k": 2,
+  "columns": 8,
+  "variance_kept": 0.974,
   "left_out": [
-   "mem_cache"
+   "mem_cache",
+   "threads"
   ],
-  "threshold": 0.9236645449195259
+  "threshold": 0.7312465070250929,
+  "threshold 1 step": 1.8627552775643483
  },
  "url-shorten-memcached": {
   "k": 2,
   "columns": 4,
-  "variance_kept": 0.9666,
+  "variance_kept": 0.9965,
   "left_out": [
    "mem_working_set",
    "mem_rss",
@@ -222,23 +250,26 @@
    "rx_bytes",
    "rx_packets"
   ],
-  "threshold": 2.138670998523148
+  "threshold": 0.012212716175839444,
+  "threshold 1 step": 0.022226061071378825
  },
  "user-memcached": {
-  "k": 3,
+  "k": 2,
   "columns": 8,
-  "variance_kept": 0.9915,
+  "variance_kept": 0.9901,
   "left_out": [
    "mem_cache",
    "threads"
   ],
-  "threshold": 0.460291448849737
+  "threshold": 0.38568862894699857,
+  "threshold 1 step": 4.615983887230678
  },
  "user-timeline-redis": {
   "k": 5,
   "columns": 10,
-  "variance_kept": 0.968,
+  "variance_kept": 0.9774,
   "left_out": [],
-  "threshold": 1.7377959544953236
+  "threshold": 1.9282862670689498,
+  "threshold 1 step": 5.348928387870662
  }
 }

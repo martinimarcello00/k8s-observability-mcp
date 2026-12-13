@@ -1,152 +1,169 @@
 {
  "frontend": {
-  "k": 4,
+  "k": 3,
   "columns": 9,
-  "variance_kept": 0.9962,
+  "variance_kept": 0.9746,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 0.22770081901619402
+  "threshold": 11.334118055801419,
+  "threshold 1 step": 11.334118055801419
  },
  "user": {
-  "k": 3,
+  "k": 4,
   "columns": 9,
-  "variance_kept": 0.9607,
+  "variance_kept": 0.9811,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 4.51713569172152
+  "threshold": 8.454692911529937,
+  "threshold 1 step": 8.882524029439429
  },
  "recommendation": {
-  "k": 3,
+  "k": 4,
   "columns": 9,
-  "variance_kept": 0.9513,
+  "variance_kept": 0.9918,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 5.568699215841175
+  "threshold": 0.530069195525393,
+  "threshold 1 step": 1.6240518016943435
  },
  "profile": {
   "k": 4,
   "columns": 9,
-  "variance_kept": 0.9926,
+  "variance_kept": 0.992,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 0.3035172544187112
+  "threshold": 0.6229039015476827,
+  "threshold 1 step": 3.7407610999307783
  },
  "search": {
   "k": 4,
   "columns": 9,
-  "variance_kept": 0.9969,
+  "variance_kept": 0.9955,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 0.4709822802988233
+  "threshold": 0.4662706454574807,
+  "threshold 1 step": 3.890426186399194
  },
  "reservation": {
   "k": 4,
   "columns": 9,
-  "variance_kept": 0.9735,
+  "variance_kept": 0.9736,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 1.6733769872242998
+  "threshold": 1.3316714800173701,
+  "threshold 1 step": 2.857233644450957
  },
  "geo": {
   "k": 4,
   "columns": 9,
-  "variance_kept": 0.995,
+  "variance_kept": 0.9945,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 0.36670321152311464
+  "threshold": 0.4014837197439833,
+  "threshold 1 step": 1.6607460517654469
  },
  "rate": {
   "k": 4,
   "columns": 9,
-  "variance_kept": 0.9947,
+  "variance_kept": 0.9935,
   "left_out": [
    "mem_cache"
   ],
-  "threshold": 0.5981782439912944
+  "threshold": 0.4117652684157331,
+  "threshold 1 step": 6.738525904866455
  },
  "mongodb-geo": {
-  "k": 6,
+  "k": 5,
   "columns": 9,
-  "variance_kept": 0.9592,
+  "variance_kept": 0.9805,
   "left_out": [
    "threads"
   ],
-  "threshold": 2.134996432222646
+  "threshold": 2.494903187614834,
+  "threshold 1 step": 8.060313714334539
  },
  "mongodb-profile": {
-  "k": 7,
+  "k": 5,
   "columns": 10,
-  "variance_kept": 0.9727,
+  "variance_kept": 0.9755,
   "left_out": [],
-  "threshold": 2.703869276317833
+  "threshold": 1.3827975644329895,
+  "threshold 1 step": 18.34619716445966
  },
  "mongodb-rate": {
-  "k": 7,
+  "k": 5,
   "columns": 10,
-  "variance_kept": 0.9699,
+  "variance_kept": 0.9778,
   "left_out": [],
-  "threshold": 1.4149386852330808
+  "threshold": 3.8506902245815278,
+  "threshold 1 step": 22.065030726307178
  },
  "mongodb-recommendation": {
-  "k": 6,
+  "k": 5,
   "columns": 9,
-  "variance_kept": 0.9632,
+  "variance_kept": 0.979,
   "left_out": [
    "threads"
   ],
-  "threshold": 3.272919235597966
+  "threshold": 1.2649673666486598,
+  "threshold 1 step": 8.226553997511239
  },
  "mongodb-reservation": {
   "k": 5,
   "columns": 10,
-  "variance_kept": 0.9647,
+  "variance_kept": 0.9831,
   "left_out": [],
-  "threshold": 3.1586915167868663
+  "threshold": 4.935599285135479,
+  "threshold 1 step": 5.1082913183966365
  },
  "mongodb-user": {
-  "k": 6,
+  "k": 5,
   "columns": 9,
-  "variance_kept": 0.9596,
+  "variance_kept": 0.9819,
   "left_out": [
    "threads"
   ],
-  "threshold": 1.7284284247425672
+  "threshold": 1.7475579517962192,
+  "threshold 1 step": 6.842846791216703
  },
  "memcached-profile": {
-  "k": 3,
+  "k": 2,
   "columns": 8,
-  "variance_kept": 0.98,
+  "variance_kept": 0.9766,
   "left_out": [
    "mem_cache",
    "threads"
   ],
-  "threshold": 0.969964714527038
+  "threshold": 1.3087919613614825,
+  "threshold 1 step": 2.111581483652874
  },
  "memcached-rate": {
-  "k": 3,
+  "k": 2,
   "columns": 8,
-  "variance_kept": 0.9844,
+  "variance_kept": 0.9801,
   "left_out": [
    "mem_cache",
    "threads"
   ],
-  "threshold": 1.0769557537529932
+  "threshold": 0.8785517803094097,
+  "threshold 1 step": 3.7384203147646278
  },
  "memcached-reserve": {
   "k": 3,
   "columns": 8,
-  "variance_kept": 0.9753,
+  "variance_kept": 0.9867,
   "left_out": [
    "mem_cache",
    "threads"
   ],
-  "threshold": 1.3212727547720973
+  "threshold": 0.7685873946736113,
+  "threshold 1 step": 0.8382822649046984
  }
 }
