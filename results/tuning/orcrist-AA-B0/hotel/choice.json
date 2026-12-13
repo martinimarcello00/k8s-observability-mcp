@@ -1,0 +1,206 @@
+{
+ "model": "orcrist-AA",
+ "app": "hotel",
+ "study": "orcrist-AA-hotel",
+ "trials": 109,
+ "hp": {
+  "D": 4,
+  "H": 128,
+  "K": 8,
+  "LAYERS": 1,
+  "SIGMA_MIN": 0.03301585253999726,
+  "INSTANCE_DROPOUT": 0.2,
+  "BETA": 0.48928536920235743,
+  "DROPOUT": 0.011701372181222684,
+  "NORM": "none",
+  "BATCH": 512,
+  "LR": 0.0026096737952868683,
+  "WEIGHT_DECAY": 0.0001,
+  "MAX_EPOCHS": 300,
+  "PATIENCE": 20,
+  "KL_WARMUP": 20,
+  "MIN_FINITE": 0.95,
+  "MIN_SD": 1e-06,
+  "DEVICE": "cuda",
+  "SEEDS": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "trial": 77,
+ "is_reference": false,
+ "figures": {
+  "chosen": {
+   "F1": 0.8241,
+   "precision": 0.8852,
+   "recall": 0.7709,
+   "healthy in alarm %": 3.5266,
+   "faults found %": 93.7931,
+   "top@1 %": 74.4828,
+   "top@3 %": 83.4483,
+   "top@5 %": 87.5862
+  },
+  "chosen, scenario left out": {
+   "F1": 0.8241,
+   "precision": 0.8852,
+   "recall": 0.7709,
+   "healthy in alarm %": 3.5266,
+   "faults found %": 93.7931,
+   "top@1 %": 74.4828,
+   "top@3 %": 83.4483,
+   "top@5 %": 87.5862
+  },
+  "reference": {
+   "F1": 0.6998,
+   "precision": 0.9296,
+   "recall": 0.5612,
+   "healthy in alarm %": 1.4998,
+   "faults found %": 80.6897,
+   "top@1 %": 59.3103,
+   "top@3 %": 71.7241,
+   "top@5 %": 73.1034
+  }
+ },
+ "chosen_without": {
+  "cache_port_misconfig_reserve": 77,
+  "consul_misconfig_recommendation": 77,
+  "io_latency_mongodb_profile": 77,
+  "mem_stress_reservation": 77,
+  "net_bandwidth_mongodb_reservation": 77,
+  "net_corrupt_recommendation": 77,
+  "net_delay_search": 77,
+  "pod_kill_frontend": 77,
+  "stress_cpu_search_20": 77,
+  "stress_cpu_search_5": 77,
+  "stress_cpu_search_80": 77
+ },
+ "rule": "model+restart+absence: among the candidates not worse than the reference (the default parameters) by 0.02 of F1 or 4 points of top@3, the largest F1 within 4 points of the best top@3; the reference unless it is beaten by as much on one of the two",
+ "confirmed_with_seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "written_utc": "2026-12-05T05:50:29+00:00",
+ "code": {
+  "commit": "d7428f873b52d0de4d64b966ac84b178512783fd",
+  "uncommitted_changes": false
+ },
+ "space": "{'D': [2, 4, 8], 'H': [16, 32, 64, 128, 256], 'K': [2, 3, 4, 6, 8], 'LAYERS': [1, 2, 3], 'SIGMA_MIN': (0.02, 0.4, 'log'), 'INSTANCE_DROPOUT': 0.2, 'BETA': (0.1, 2.0, 'log'), 'DROPOUT': (0.0, 0.3), 'NORM': ['none', 'layer', 'batch'], 'BATCH': [256, 512, 1024, 2048], 'LR': (0.0003, 0.01, 'log'), 'WEIGHT_DECAY': [0.0, 1e-05, 0.0001, 0.001, 0.01, 0.1], 'MAX_EPOCHS': 300, 'PATIENCE': 20, 'KL_WARMUP': 20, 'MIN_FINITE': 0.95, 'MIN_SD': 1e-06, 'SEED': 0, 'DEVICE': 'cuda'}",
+ "sampler": "tpe",
+ "folds": [
+  [
+   [
+    "clean/noop_hotel_res__r1",
+    181
+   ],
+   [
+    "clean/noop_hotel_res__r7",
+    180
+   ],
+   [
+    "clean/noop_hotel_res__r15",
+    90
+   ],
+   [
+    "clean/noop_hotel_res__r17",
+    90
+   ]
+  ],
+  [
+   [
+    "clean/noop_hotel_res__r3",
+    181
+   ],
+   [
+    "clean/noop_hotel_res__r8",
+    180
+   ],
+   [
+    "clean/noop_hotel_res__r16",
+    90
+   ],
+   [
+    "clean/noop_hotel_res__r13",
+    67
+   ]
+  ],
+  [
+   [
+    "clean/noop_hotel_res__r19",
+    180
+   ],
+   [
+    "clean/noop_hotel_res__r21",
+    180
+   ],
+   [
+    "clean/noop_hotel_res__r5",
+    146
+   ]
+  ],
+  [
+   [
+    "clean/noop_hotel_res__r2",
+    180
+   ],
+   [
+    "clean/noop_hotel_res__r4",
+    180
+   ],
+   [
+    "clean/noop_hotel_res__r14",
+    91
+   ]
+  ],
+  [
+   [
+    "clean/noop_hotel_res__r20",
+    180
+   ],
+   [
+    "clean/noop_hotel_res__r6",
+    180
+   ],
+   [
+    "clean/noop_hotel_res__r18",
+    91
+   ]
+  ]
+ ],
+ "dev": [
+  "dev/cache_port_misconfig_reserve_hotel_res__r1",
+  "dev/cache_port_misconfig_reserve_hotel_res__r2",
+  "dev/cache_port_misconfig_reserve_hotel_res__r3",
+  "dev/consul_misconfig_recommendation_hotel_res__r1",
+  "dev/consul_misconfig_recommendation_hotel_res__r2",
+  "dev/consul_misconfig_recommendation_hotel_res__r3",
+  "dev/io_latency_mongodb_profile_hotel_res__r1",
+  "dev/io_latency_mongodb_profile_hotel_res__r2",
+  "dev/io_latency_mongodb_profile_hotel_res__r3",
+  "dev/mem_stress_reservation_hotel_res__r1",
+  "dev/mem_stress_reservation_hotel_res__r2",
+  "dev/mem_stress_reservation_hotel_res__r3",
+  "dev/net_bandwidth_mongodb_reservation_hotel_res__r1",
+  "dev/net_bandwidth_mongodb_reservation_hotel_res__r2",
+  "dev/net_bandwidth_mongodb_reservation_hotel_res__r3",
+  "dev/net_corrupt_recommendation_hotel_res__r1",
+  "dev/net_corrupt_recommendation_hotel_res__r2",
+  "dev/net_corrupt_recommendation_hotel_res__r3",
+  "dev/net_delay_search_hotel_res__r1",
+  "dev/net_delay_search_hotel_res__r2",
+  "dev/pod_kill_frontend_hotel_res__r1",
+  "dev/pod_kill_frontend_hotel_res__r2",
+  "dev/pod_kill_frontend_hotel_res__r3",
+  "dev/stress_cpu_search_20_hotel_res__r1",
+  "dev/stress_cpu_search_20_hotel_res__r2",
+  "dev/stress_cpu_search_5_hotel_res__r1",
+  "dev/stress_cpu_search_5_hotel_res__r2",
+  "dev/stress_cpu_search_80_hotel_res__r1",
+  "dev/stress_cpu_search_80_hotel_res__r2"
+ ]
+}

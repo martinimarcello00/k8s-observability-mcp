@@ -1,0 +1,201 @@
+{
+ "model": "orcrist-AC",
+ "app": "social",
+ "study": "orcrist-AC-social",
+ "trials": 105,
+ "hp": {
+  "D": 8,
+  "H": 256,
+  "K": 4,
+  "LAYERS": 3,
+  "SIGMA_MIN": 0.1226324923320659,
+  "INSTANCE_DROPOUT": 0.22567706373830748,
+  "BETA": 0.14088086540521083,
+  "DROPOUT": 0.2562949211278834,
+  "NORM": "batch",
+  "BATCH": 1024,
+  "LR": 0.0011712486667530245,
+  "WEIGHT_DECAY": 1e-05,
+  "MAX_EPOCHS": 300,
+  "PATIENCE": 20,
+  "KL_WARMUP": 20,
+  "MIN_FINITE": 0.95,
+  "MIN_SD": 1e-06,
+  "DEVICE": "cuda",
+  "SEEDS": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "trial": 83,
+ "is_reference": false,
+ "figures": {
+  "chosen": {
+   "F1": 0.7224,
+   "precision": 0.9306,
+   "recall": 0.5903,
+   "healthy in alarm %": 2.1123,
+   "faults found %": 89.6774,
+   "top@1 %": 68.3871,
+   "top@3 %": 74.8387,
+   "top@5 %": 77.4194
+  },
+  "chosen, scenario left out": {
+   "F1": 0.7224,
+   "precision": 0.9306,
+   "recall": 0.5903,
+   "healthy in alarm %": 2.1123,
+   "faults found %": 89.6774,
+   "top@1 %": 68.3871,
+   "top@3 %": 74.8387,
+   "top@5 %": 77.4194
+  },
+  "reference": {
+   "F1": 0.6721,
+   "precision": 0.7356,
+   "recall": 0.6187,
+   "healthy in alarm %": 10.6646,
+   "faults found %": 89.0323,
+   "top@1 %": 62.5806,
+   "top@3 %": 74.1935,
+   "top@5 %": 74.8387
+  }
+ },
+ "chosen_without": {
+  "mem_stress_graph": 83,
+  "net_bandwidth_home_timeline_redis": 83,
+  "net_corrupt_media": 83,
+  "net_delay_home_timeline": 83,
+  "net_loss_graph_mongodb": 83,
+  "pod_failure_user_timeline_mongodb": 83,
+  "pod_kill_unique_id": 83,
+  "redis_misconfig_graph": 83,
+  "stress_cpu_compose_post_20": 83,
+  "stress_cpu_compose_post_5": 83,
+  "stress_cpu_compose_post_80": 83,
+  "wrong_bin_user_mention": 83
+ },
+ "rule": "model+restart+absence: among the candidates not worse than the reference (the default parameters) by 0.02 of F1 or 4 points of top@3, the largest F1 within 4 points of the best top@3; the reference unless it is beaten by as much on one of the two",
+ "confirmed_with_seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "written_utc": "2026-12-05T04:46:12+00:00",
+ "code": {
+  "commit": "d7428f873b52d0de4d64b966ac84b178512783fd",
+  "uncommitted_changes": false
+ },
+ "space": "{'D': [2, 4, 8], 'H': [16, 32, 64, 128, 256], 'K': [2, 3, 4, 6, 8], 'LAYERS': [1, 2, 3], 'SIGMA_MIN': (0.02, 0.4, 'log'), 'INSTANCE_DROPOUT': (0.0, 0.5), 'BETA': (0.1, 2.0, 'log'), 'DROPOUT': (0.0, 0.3), 'NORM': ['none', 'layer', 'batch'], 'BATCH': [256, 512, 1024, 2048], 'LR': (0.0003, 0.01, 'log'), 'WEIGHT_DECAY': [0.0, 1e-05, 0.0001, 0.001, 0.01, 0.1], 'MAX_EPOCHS': 300, 'PATIENCE': 20, 'KL_WARMUP': 20, 'MIN_FINITE': 0.95, 'MIN_SD': 1e-06, 'SEED': 0, 'DEVICE': 'cuda'}",
+ "sampler": "tpe",
+ "folds": [
+  [
+   [
+    "clean/noop_social_network__r3",
+    181
+   ],
+   [
+    "clean/noop_social_network__r14",
+    90
+   ],
+   [
+    "clean/noop_social_network__r16",
+    90
+   ]
+  ],
+  [
+   [
+    "clean/noop_social_network__r6",
+    181
+   ],
+   [
+    "clean/noop_social_network__r15",
+    90
+   ],
+   [
+    "clean/noop_social_network__r18",
+    90
+   ]
+  ],
+  [
+   [
+    "clean/noop_social_network__r2",
+    180
+   ],
+   [
+    "clean/noop_social_network__r7",
+    179
+   ],
+   [
+    "clean/noop_social_network__r13",
+    12
+   ]
+  ],
+  [
+   [
+    "clean/noop_social_network__r5",
+    180
+   ],
+   [
+    "clean/noop_social_network__r4",
+    161
+   ],
+   [
+    "clean/noop_social_network__r17",
+    89
+   ]
+  ],
+  [
+   [
+    "clean/noop_social_network__r8",
+    180
+   ],
+   [
+    "clean/noop_social_network__r1",
+    148
+   ],
+   [
+    "clean/noop_social_network__r19",
+    90
+   ]
+  ]
+ ],
+ "dev": [
+  "dev/mem_stress_graph_social_network__r1",
+  "dev/mem_stress_graph_social_network__r2",
+  "dev/mem_stress_graph_social_network__r3",
+  "dev/net_bandwidth_home_timeline_redis_social_network__r1",
+  "dev/net_bandwidth_home_timeline_redis_social_network__r2",
+  "dev/net_bandwidth_home_timeline_redis_social_network__r3",
+  "dev/net_corrupt_media_social_network__r1",
+  "dev/net_corrupt_media_social_network__r2",
+  "dev/net_corrupt_media_social_network__r3",
+  "dev/net_delay_home_timeline_social_network__r1",
+  "dev/net_delay_home_timeline_social_network__r2",
+  "dev/net_loss_graph_mongodb_social_network__r1",
+  "dev/net_loss_graph_mongodb_social_network__r2",
+  "dev/net_loss_graph_mongodb_social_network__r3",
+  "dev/pod_failure_user_timeline_mongodb_social_network__r1",
+  "dev/pod_failure_user_timeline_mongodb_social_network__r2",
+  "dev/pod_kill_unique_id_social_network__r1",
+  "dev/pod_kill_unique_id_social_network__r2",
+  "dev/pod_kill_unique_id_social_network__r3",
+  "dev/redis_misconfig_graph_social_network__r1",
+  "dev/redis_misconfig_graph_social_network__r2",
+  "dev/redis_misconfig_graph_social_network__r3",
+  "dev/stress_cpu_compose_post_20_social_network__r1",
+  "dev/stress_cpu_compose_post_20_social_network__r2",
+  "dev/stress_cpu_compose_post_5_social_network__r1",
+  "dev/stress_cpu_compose_post_5_social_network__r2",
+  "dev/stress_cpu_compose_post_80_social_network__r1",
+  "dev/stress_cpu_compose_post_80_social_network__r2",
+  "dev/wrong_bin_user_mention_social_network__r1",
+  "dev/wrong_bin_user_mention_social_network__r2",
+  "dev/wrong_bin_user_mention_social_network__r3"
+ ]
+}

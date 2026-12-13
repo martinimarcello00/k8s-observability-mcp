@@ -1,0 +1,174 @@
+{
+ "model": "pca-TM",
+ "app": "social",
+ "study": "pca-TM-social",
+ "trials": 30,
+ "hp": {
+  "VAR": 0.99,
+  "SD_FLOOR": 0.1,
+  "MIN_FINITE": 0.95,
+  "MIN_SD": 1e-06
+ },
+ "trial": 8,
+ "is_reference": false,
+ "figures": {
+  "chosen": {
+   "F1": 0.7586,
+   "precision": 0.9271,
+   "recall": 0.6419,
+   "healthy in alarm %": 2.4214,
+   "faults found %": 87.7419,
+   "top@1 %": 71.6129,
+   "top@3 %": 77.4194,
+   "top@5 %": 80.0
+  },
+  "chosen, scenario left out": {
+   "F1": 0.744,
+   "precision": 0.9267,
+   "recall": 0.6215,
+   "healthy in alarm %": 2.357,
+   "faults found %": 86.4516,
+   "top@1 %": 65.1613,
+   "top@3 %": 69.6774,
+   "top@5 %": 72.2581
+  },
+  "reference": {
+   "F1": 0.7199,
+   "precision": 0.9198,
+   "recall": 0.5914,
+   "healthy in alarm %": 2.473,
+   "faults found %": 82.5806,
+   "top@1 %": 56.7742,
+   "top@3 %": 68.3871,
+   "top@5 %": 73.5484
+  }
+ },
+ "chosen_without": {
+  "mem_stress_graph": 8,
+  "net_bandwidth_home_timeline_redis": 8,
+  "net_corrupt_media": 8,
+  "net_delay_home_timeline": 8,
+  "net_loss_graph_mongodb": 1,
+  "pod_failure_user_timeline_mongodb": 8,
+  "pod_kill_unique_id": 10,
+  "redis_misconfig_graph": 8,
+  "stress_cpu_compose_post_20": 8,
+  "stress_cpu_compose_post_5": 1,
+  "stress_cpu_compose_post_80": 8,
+  "wrong_bin_user_mention": 8
+ },
+ "rule": "model+restart+absence: among the candidates not worse than the reference (the default parameters) by 0.02 of F1 or 4 points of top@3, the largest F1 within 4 points of the best top@3; the reference unless it is beaten by as much on one of the two",
+ "confirmed_with_seeds": null,
+ "written_utc": "2026-12-05T16:55:17+00:00",
+ "code": {
+  "commit": "cb1622ff521a62e92584c356dd5fa17f604b49f0",
+  "uncommitted_changes": false
+ },
+ "space": "{'VAR': [0.8, 0.85, 0.9, 0.95, 0.97, 0.99], 'SD_FLOOR': [0.0, 0.05, 0.1, 0.2, 0.3], 'MIN_FINITE': 0.95, 'MIN_SD': 1e-06}",
+ "sampler": "grid",
+ "folds": [
+  [
+   [
+    "clean/noop_social_network__r3",
+    181
+   ],
+   [
+    "clean/noop_social_network__r14",
+    90
+   ],
+   [
+    "clean/noop_social_network__r16",
+    90
+   ]
+  ],
+  [
+   [
+    "clean/noop_social_network__r6",
+    181
+   ],
+   [
+    "clean/noop_social_network__r15",
+    90
+   ],
+   [
+    "clean/noop_social_network__r18",
+    90
+   ]
+  ],
+  [
+   [
+    "clean/noop_social_network__r2",
+    180
+   ],
+   [
+    "clean/noop_social_network__r7",
+    179
+   ],
+   [
+    "clean/noop_social_network__r13",
+    12
+   ]
+  ],
+  [
+   [
+    "clean/noop_social_network__r5",
+    180
+   ],
+   [
+    "clean/noop_social_network__r4",
+    161
+   ],
+   [
+    "clean/noop_social_network__r17",
+    89
+   ]
+  ],
+  [
+   [
+    "clean/noop_social_network__r8",
+    180
+   ],
+   [
+    "clean/noop_social_network__r1",
+    148
+   ],
+   [
+    "clean/noop_social_network__r19",
+    90
+   ]
+  ]
+ ],
+ "dev": [
+  "dev/mem_stress_graph_social_network__r1",
+  "dev/mem_stress_graph_social_network__r2",
+  "dev/mem_stress_graph_social_network__r3",
+  "dev/net_bandwidth_home_timeline_redis_social_network__r1",
+  "dev/net_bandwidth_home_timeline_redis_social_network__r2",
+  "dev/net_bandwidth_home_timeline_redis_social_network__r3",
+  "dev/net_corrupt_media_social_network__r1",
+  "dev/net_corrupt_media_social_network__r2",
+  "dev/net_corrupt_media_social_network__r3",
+  "dev/net_delay_home_timeline_social_network__r1",
+  "dev/net_delay_home_timeline_social_network__r2",
+  "dev/net_loss_graph_mongodb_social_network__r1",
+  "dev/net_loss_graph_mongodb_social_network__r2",
+  "dev/net_loss_graph_mongodb_social_network__r3",
+  "dev/pod_failure_user_timeline_mongodb_social_network__r1",
+  "dev/pod_failure_user_timeline_mongodb_social_network__r2",
+  "dev/pod_kill_unique_id_social_network__r1",
+  "dev/pod_kill_unique_id_social_network__r2",
+  "dev/pod_kill_unique_id_social_network__r3",
+  "dev/redis_misconfig_graph_social_network__r1",
+  "dev/redis_misconfig_graph_social_network__r2",
+  "dev/redis_misconfig_graph_social_network__r3",
+  "dev/stress_cpu_compose_post_20_social_network__r1",
+  "dev/stress_cpu_compose_post_20_social_network__r2",
+  "dev/stress_cpu_compose_post_5_social_network__r1",
+  "dev/stress_cpu_compose_post_5_social_network__r2",
+  "dev/stress_cpu_compose_post_80_social_network__r1",
+  "dev/stress_cpu_compose_post_80_social_network__r2",
+  "dev/wrong_bin_user_mention_social_network__r1",
+  "dev/wrong_bin_user_mention_social_network__r2",
+  "dev/wrong_bin_user_mention_social_network__r3"
+ ]
+}
