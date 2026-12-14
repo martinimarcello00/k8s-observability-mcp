@@ -124,6 +124,13 @@ def absent(x, features, exists):
     return ~inputs.fill_misses(x, features, exists)[1].all(2)
 
 
+def loaded(z, L):
+    """The steps of a run (npz z, labels L) that count: loaded, past the warm-up, host not slow (V6; a build without the
+    check: none)."""
+    suspect = z["suspect"] if "suspect" in z else np.zeros(len(z["t"]), bool)
+    return (z["rate"] >= 0) & (z["t"] > L["t_workload"] + WARMUP_S) & ~suspect
+
+
 def load(app, data, store_delta=None, test=True, train="base"):
     """The runs of app under data/app, inputs prepared: X is inputs.B0 and, when anomaly/trace_channels.py was run on the
     build, inputs.TRACE after it. test False: only the runs a choice may see, the clean train and val sessions and the dev
@@ -151,8 +158,7 @@ def load(app, data, store_delta=None, test=True, train="base"):
     for x, z, L, folder, role, tr in raw:
         t = z["t"]
         S = [str(s) for s in z["services"]]
-        suspect = z["suspect"] if "suspect" in z else np.zeros(len(t), bool)  # V6, a build without it: none
-        on = (z["rate"] >= 0) & (t > L["t_workload"] + WARMUP_S) & ~suspect  # loaded, past the warm-up, host not slow
+        on = loaded(z, L)
         ti = None if folder == "clean" else L["t_inject"]
         fault = t > ti if role.startswith("fault") else np.zeros(len(t), bool)
         names = [n for n in (L.get("accepted_targets") or [L.get("target")]) if n]
