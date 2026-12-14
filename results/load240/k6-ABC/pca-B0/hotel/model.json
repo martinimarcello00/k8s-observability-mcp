@@ -1,0 +1,169 @@
+{
+ "frontend": {
+  "k": 3,
+  "columns": 9,
+  "variance_kept": 0.9753,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 11.466363965346094,
+  "threshold 1 step": 11.586672901769962
+ },
+ "user": {
+  "k": 4,
+  "columns": 9,
+  "variance_kept": 0.9813,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 8.64846821917526,
+  "threshold 1 step": 9.029453370999368
+ },
+ "recommendation": {
+  "k": 4,
+  "columns": 9,
+  "variance_kept": 0.9923,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 0.5612457577633707,
+  "threshold 1 step": 5.010636790192472
+ },
+ "profile": {
+  "k": 4,
+  "columns": 9,
+  "variance_kept": 0.9932,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 0.6106812775871587,
+  "threshold 1 step": 3.1738797062494184
+ },
+ "search": {
+  "k": 4,
+  "columns": 9,
+  "variance_kept": 0.996,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 0.3826022849278211,
+  "threshold 1 step": 5.652954728003873
+ },
+ "reservation": {
+  "k": 4,
+  "columns": 9,
+  "variance_kept": 0.9734,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 1.9629820065657508,
+  "threshold 1 step": 2.4364254000773506
+ },
+ "geo": {
+  "k": 4,
+  "columns": 9,
+  "variance_kept": 0.9952,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 0.4063083266623661,
+  "threshold 1 step": 2.0846838834299724
+ },
+ "rate": {
+  "k": 4,
+  "columns": 9,
+  "variance_kept": 0.9944,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 0.40130966104550264,
+  "threshold 1 step": 6.309427189914909
+ },
+ "mongodb-geo": {
+  "k": 5,
+  "columns": 9,
+  "variance_kept": 0.9815,
+  "left_out": [
+   "threads"
+  ],
+  "threshold": 3.5625760859613766,
+  "threshold 1 step": 8.750377961995323
+ },
+ "mongodb-profile": {
+  "k": 5,
+  "columns": 10,
+  "variance_kept": 0.9771,
+  "left_out": [],
+  "threshold": 1.2630666437258884,
+  "threshold 1 step": 20.05524520773069
+ },
+ "mongodb-rate": {
+  "k": 5,
+  "columns": 10,
+  "variance_kept": 0.9781,
+  "left_out": [],
+  "threshold": 5.532715835871589,
+  "threshold 1 step": 24.476587288080648
+ },
+ "mongodb-recommendation": {
+  "k": 5,
+  "columns": 9,
+  "variance_kept": 0.98,
+  "left_out": [
+   "threads"
+  ],
+  "threshold": 2.466216206825216,
+  "threshold 1 step": 8.551592566402054
+ },
+ "mongodb-reservation": {
+  "k": 5,
+  "columns": 10,
+  "variance_kept": 0.9819,
+  "left_out": [],
+  "threshold": 5.235219440705389,
+  "threshold 1 step": 5.265587488116183
+ },
+ "mongodb-user": {
+  "k": 5,
+  "columns": 9,
+  "variance_kept": 0.9821,
+  "left_out": [
+   "threads"
+  ],
+  "threshold": 1.631770389306983,
+  "threshold 1 step": 6.23836070620508
+ },
+ "memcached-profile": {
+  "k": 2,
+  "columns": 8,
+  "variance_kept": 0.9797,
+  "left_out": [
+   "mem_cache",
+   "threads"
+  ],
+  "threshold": 1.3480500640583817,
+  "threshold 1 step": 2.010295969046034
+ },
+ "memcached-rate": {
+  "k": 2,
+  "columns": 8,
+  "variance_kept": 0.9814,
+  "left_out": [
+   "mem_cache",
+   "threads"
+  ],
+  "threshold": 0.897374761118489,
+  "threshold 1 step": 3.2921204497180927
+ },
+ "memcached-reserve": {
+  "k": 3,
+  "columns": 8,
+  "variance_kept": 0.9882,
+  "left_out": [
+   "mem_cache",
+   "threads"
+  ],
+  "threshold": 1.05062989726356,
+  "threshold 1 step": 1.4510294081931188
+ }
+}

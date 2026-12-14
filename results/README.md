@@ -1,40 +1,94 @@
 # Results
 
-Written by `python -m anomaly.models.overview` from the files of this folder: do not edit by hand. The test reads are also in `overview.csv`, with the training sets, the code commit (+: uncommitted changes) and the time.
+Written by `python -m anomaly.models.overview` from the files of this folder: do not edit by hand. The test reads are also in `overview.csv`, with the sessions of each training, its minutes at 240 req/s, the code commit (+: uncommitted changes) and the time.
 
 ## Test reads
 
-Test fold, variant model + restart + absence. *first read*: trained on the base sessions, load up to 160 req/s. *kN-X*: experiment 2, the base sessions plus the first N new sessions (load up to 240) of orders X. *alarm %*: healthy steps in alarm, on the clean test sessions, on the sessions loaded at 30-240 req/s, on these split in three stretches (at 160 or less before the first step above 160, at 160 or less after it, above 160), on the noop runs. *F1 cut*: F1 counting, in the 30-240 sessions, only the steps before the first one above 160.
+Test fold, variant model + restart + absence. *base*: the train sessions of the first test read, load up to 160 req/s. *base + N new (X)*: experiment 2, base plus the first N new sessions (load up to 240) in order X, fixed before their collection; orders that give the same sessions share a row. *alarm %*: healthy steps in alarm, on the clean test sessions, on the sessions loaded at 30-240 req/s, on these split in three stretches (at 160 or less before the first step above 160, at 160 or less after it, above 160), on the noop runs. *F1 cut*: F1 counting, in the 30-240 sessions, only the steps before the first one above 160.
 
 ### hotel
 
-| set | model | new sessions | minutes at 240 | F1 | F1 cut | top@1 % | top@3 % | alarm % test | alarm % 30-240 | alarm % before 240 | alarm % after 240 | alarm % at 240 | alarm % noop |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| first read | pca | 0 | 0 | 0.832 | 0.834 | 70 | 80 | 0.3 | 0.4 | 0.5 | 0.5 | 0 | 0.8 |
-| first read | pca-TM | 0 | 0 | 0.855 | 0.857 | 90 | 94 | 0.1 | 0.3 | 0 | 0.5 | 0 | 0.6 |
-| first read | AA | 0 | 0 | 0.688 | 0.918 | 92 | 100 | 5.5 | 55.3 | 1 | 56.8 | 75 | 6.2 |
-| first read | AB | 0 | 0 | 0.813 | 0.909 | 88 | 98 | 2.3 | 19.2 | 2.1 | 3.7 | 66.7 | 6.6 |
-| first read | AC | 0 | 0 | 0.833 | 0.917 | 88 | 96 | 1.2 | 16.3 | 1 | 4.3 | 54 | 6.6 |
-| first read | AD | 0 | 0 | 0.715 | 0.913 | 88 | 100 | 5.4 | 45.6 | 0.5 | 35.8 | 90.4 | 9.4 |
-| first read | AE | 0 | 0 | 0.723 | 0.902 | 82 | 96 | 3 | 39.6 | 1 | 27.9 | 86.8 | 8.2 |
-| first read | AC-TM | 0 | 0 | 0.756 | 0.917 | 92 | 96 | 2.9 | 34.2 | 0 | 19.6 | 86.8 | 5.3 |
-| first read | AC-TM-HEL | 0 | 0 | 0.807 | 0.929 | 90 | 96 | 1.8 | 24.5 | 1.5 | 4.1 | 87.3 | 3.1 |
-| first read | AC-TM-PoE | 0 | 0 | 0.81 | 0.934 | 98 | 100 | 1.4 | 24.7 | 1 | 4.9 | 86.2 | 2.9 |
+| trained on | model | F1 | F1 cut | top@1 % | top@3 % | alarm % test | alarm % 30-240 | alarm % before 240 | alarm % after 240 | alarm % at 240 | alarm % noop |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | pca | 0.832 | 0.834 | 70 | 80 | 0.3 | 0.4 | 0.5 | 0.5 | 0 | 0.8 |
+| base + 6 new (A, B, C) | pca | 0.823 | 0.825 | 70 | 82 | 0.1 | 0.3 | 0.5 | 0.4 | 0 | 0.2 |
+| base | pca-TM | 0.855 | 0.857 | 90 | 94 | 0.1 | 0.3 | 0 | 0.5 | 0 | 0.6 |
+| base + 1 new (A) | pca-TM | 0.855 | 0.857 | 90 | 94 | 0.1 | 0.2 | 0 | 0.3 | 0 | 0.8 |
+| base + 1 new (B) | pca-TM | 0.855 | 0.857 | 90 | 94 | 0.1 | 0.3 | 0 | 0.5 | 0 | 0.6 |
+| base + 1 new (C) | pca-TM | 0.855 | 0.856 | 90 | 94 | 0.2 | 0.3 | 0 | 0.4 | 0 | 0.8 |
+| base + 2 new (A) | pca-TM | 0.856 | 0.857 | 90 | 94 | 0.1 | 0.2 | 0 | 0.3 | 0 | 0.6 |
+| base + 2 new (B) | pca-TM | 0.855 | 0.857 | 90 | 94 | 0.2 | 0.2 | 0 | 0.3 | 0 | 0.6 |
+| base + 2 new (C) | pca-TM | 0.856 | 0.857 | 90 | 94 | 0.1 | 0.2 | 0 | 0.3 | 0 | 0.6 |
+| base + 4 new (A) | pca-TM | 0.848 | 0.849 | 90 | 94 | 0.2 | 0.2 | 0 | 0.3 | 0 | 0 |
+| base + 4 new (B) | pca-TM | 0.846 | 0.847 | 92 | 94 | 0.1 | 0.2 | 0 | 0.3 | 0 | 0.2 |
+| base + 4 new (C) | pca-TM | 0.856 | 0.857 | 90 | 94 | 0.1 | 0.2 | 0 | 0.3 | 0 | 0.6 |
+| base + 6 new (A, B, C) | pca-TM | 0.846 | 0.847 | 92 | 94 | 0.2 | 0.2 | 0 | 0.3 | 0 | 0.2 |
+| base | AA | 0.688 | 0.918 | 92 | 100 | 5.5 | 55.3 | 1 | 56.8 | 75 | 6.2 |
+| base + 6 new (A, B, C) | AA | 0.924 | 0.935 | 92 | 98 | 0.6 | 2.2 | 1 | 2.2 | 2.7 | 1.4 |
+| base | AB | 0.813 | 0.909 | 88 | 98 | 2.3 | 19.2 | 2.1 | 3.7 | 66.7 | 6.6 |
+| base + 6 new (A, B, C) | AB | 0.903 | 0.912 | 94 | 100 | 1.2 | 1.6 | 1 | 0.8 | 3.8 | 1.9 |
+| base | AC | 0.833 | 0.917 | 88 | 96 | 1.2 | 16.3 | 1 | 4.3 | 54 | 6.6 |
+| base + 6 new (A, B, C) | AC | 0.909 | 0.919 | 96 | 100 | 0.9 | 1.9 | 0.5 | 1.2 | 4.5 | 2.7 |
+| base | AD | 0.715 | 0.913 | 88 | 100 | 5.4 | 45.6 | 0.5 | 35.8 | 90.4 | 9.4 |
+| base + 6 new (A, B, C) | AD | 0.906 | 0.933 | 92 | 100 | 1.3 | 5 | 1 | 3.4 | 10.9 | 3.1 |
+| base | AE | 0.723 | 0.902 | 82 | 96 | 3 | 39.6 | 1 | 27.9 | 86.8 | 8.2 |
+| base + 6 new (A, B, C) | AE | 0.888 | 0.897 | 82 | 96 | 1.3 | 1.4 | 0 | 0.5 | 4.5 | 1.6 |
+| base | AC-TM | 0.756 | 0.917 | 92 | 96 | 2.9 | 34.2 | 0 | 19.6 | 86.8 | 5.3 |
+| base + 1 new (A) | AC-TM | 0.83 | 0.92 | 96 | 100 | 2 | 17.2 | 1 | 15.4 | 28.8 | 3.1 |
+| base + 1 new (B) | AC-TM | 0.819 | 0.915 | 94 | 96 | 2.9 | 19.1 | 1 | 5.8 | 61.6 | 6 |
+| base + 1 new (C) | AC-TM | 0.821 | 0.915 | 88 | 94 | 1.8 | 18.1 | 0 | 6.6 | 56 | 4.5 |
+| base + 2 new (A) | AC-TM | 0.91 | 0.924 | 92 | 98 | 2.2 | 2.5 | 0 | 2.3 | 4 | 4.9 |
+| base + 2 new (B) | AC-TM | 0.871 | 0.926 | 94 | 100 | 2.2 | 10.4 | 1.5 | 1.7 | 36.8 | 7.8 |
+| base + 2 new (C) | AC-TM | 0.892 | 0.927 | 92 | 100 | 2.5 | 6.4 | 0.5 | 1.8 | 21 | 6.6 |
+| base + 4 new (A) | AC-TM | 0.909 | 0.927 | 90 | 98 | 1.4 | 3.1 | 1 | 2.1 | 6.7 | 2.7 |
+| base + 4 new (B) | AC-TM | 0.916 | 0.924 | 90 | 100 | 1.4 | 1.6 | 1.5 | 0.9 | 3.3 | 2.7 |
+| base + 4 new (C) | AC-TM | 0.916 | 0.924 | 88 | 92 | 1.8 | 1.4 | 0 | 0.9 | 3.1 | 4.7 |
+| base + 6 new (A, B, C) | AC-TM | 0.912 | 0.918 | 88 | 94 | 1.3 | 1.1 | 0.5 | 0.7 | 2.2 | 3.7 |
+| base | AC-TM-HEL | 0.807 | 0.929 | 90 | 96 | 1.8 | 24.5 | 1.5 | 4.1 | 87.3 | 3.1 |
+| base + 6 new (A, B, C) | AC-TM-HEL | 0.917 | 0.928 | 92 | 98 | 0.9 | 2.1 | 1 | 0.9 | 5.6 | 1.2 |
+| base | AC-TM-PoE | 0.81 | 0.934 | 98 | 100 | 1.4 | 24.7 | 1 | 4.9 | 86.2 | 2.9 |
+| base + 6 new (A, B, C) | AC-TM-PoE | 0.929 | 0.937 | 98 | 100 | 0.8 | 1.2 | 0 | 0.6 | 3.3 | 2.7 |
 
 ### social
 
-| set | model | new sessions | minutes at 240 | F1 | F1 cut | top@1 % | top@3 % | alarm % test | alarm % 30-240 | alarm % before 240 | alarm % after 240 | alarm % at 240 | alarm % noop |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| first read | pca | 0 | 0 | 0.846 | 0.952 | 43.3 | 50 | 0.9 | 12.8 | 2.9 | 10.9 | 20.7 | 1.6 |
-| first read | pca-TM | 0 | 0 | 0.89 | 0.959 | 96.7 | 96.7 | 1.9 | 8.1 | 2.9 | 4.5 | 19 | 1.4 |
-| first read | AA | 0 | 0 | 0.723 | 0.929 | 50 | 56.7 | 0.6 | 30.2 | 13 | 32.1 | 30.7 | 7.3 |
-| first read | AB | 0 | 0 | 0.757 | 0.926 | 50 | 53.3 | 0.9 | 24 | 13.8 | 23.6 | 28.1 | 6.9 |
-| first read | AC | 0 | 0 | 0.789 | 0.926 | 53.3 | 90 | 0.8 | 18.5 | 11.6 | 19.2 | 18.8 | 6.7 |
-| first read | AD | 0 | 0 | 0.73 | 0.93 | 50 | 60 | 0.7 | 29 | 13 | 30.9 | 28.7 | 6.9 |
-| first read | AE | 0 | 0 | 0.667 | 0.927 | 46.7 | 56.7 | 1 | 41.1 | 12.3 | 32.2 | 72.6 | 7.3 |
-| first read | AC-TM | 0 | 0 | 0.712 | 0.943 | 76.7 | 100 | 0.6 | 34.4 | 11.6 | 22.2 | 72.8 | 6.9 |
-| first read | AC-TM-HEL | 0 | 0 | 0.678 | 0.934 | 80 | 100 | 1.2 | 39.9 | 11.6 | 30 | 74.1 | 7.1 |
-| first read | AC-TM-PoE | 0 | 0 | 0.664 | 0.934 | 73.3 | 100 | 1.2 | 42.8 | 10.9 | 30.8 | 83.4 | 7.3 |
+| trained on | model | F1 | F1 cut | top@1 % | top@3 % | alarm % test | alarm % 30-240 | alarm % before 240 | alarm % after 240 | alarm % at 240 | alarm % noop |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | pca | 0.846 | 0.952 | 43.3 | 50 | 0.9 | 12.8 | 2.9 | 10.9 | 20.7 | 1.6 |
+| base + 6 new (A, B, C) | pca | 0.946 | 0.955 | 43.3 | 56.7 | 0.7 | 1.1 | 2.2 | 0.6 | 1.9 | 1.4 |
+| base | pca-TM | 0.89 | 0.959 | 96.7 | 96.7 | 1.9 | 8.1 | 2.9 | 4.5 | 19 | 1.4 |
+| base + 1 new (A) | pca-TM | 0.892 | 0.961 | 100 | 100 | 1.5 | 8.2 | 3.6 | 4.3 | 19.4 | 1.2 |
+| base + 1 new (B) | pca-TM | 0.886 | 0.961 | 100 | 100 | 1.1 | 8.8 | 2.9 | 5.7 | 18.8 | 1.2 |
+| base + 1 new (C) | pca-TM | 0.954 | 0.967 | 100 | 100 | 0.6 | 1.4 | 2.2 | 0.5 | 3.7 | 1.2 |
+| base + 2 new (A, B) | pca-TM | 0.883 | 0.961 | 100 | 100 | 1.1 | 9.2 | 3.6 | 5.4 | 20.5 | 1.2 |
+| base + 2 new (C) | pca-TM | 0.96 | 0.965 | 100 | 100 | 0.6 | 0.8 | 2.9 | 0.3 | 1.5 | 0.8 |
+| base + 4 new (A) | pca-TM | 0.956 | 0.965 | 100 | 100 | 0.5 | 1.1 | 2.2 | 0.2 | 2.8 | 0.8 |
+| base + 4 new (B) | pca-TM | 0.96 | 0.965 | 100 | 100 | 0.6 | 0.8 | 2.9 | 0.2 | 1.7 | 1.4 |
+| base + 4 new (C) | pca-TM | 0.964 | 0.967 | 100 | 100 | 0.4 | 0.5 | 2.2 | 0.1 | 1.1 | 0.6 |
+| base + 6 new (A, B, C) | pca-TM | 0.963 | 0.968 | 100 | 100 | 0.3 | 0.7 | 2.2 | 0.1 | 1.7 | 0.6 |
+| base | AA | 0.723 | 0.929 | 50 | 56.7 | 0.6 | 30.2 | 13 | 32.1 | 30.7 | 7.3 |
+| base + 6 new (A, B, C) | AA | 0.84 | 0.928 | 50 | 53.3 | 0.5 | 11.5 | 11.6 | 11 | 13 | 6.9 |
+| base | AB | 0.757 | 0.926 | 50 | 53.3 | 0.9 | 24 | 13.8 | 23.6 | 28.1 | 6.9 |
+| base + 6 new (A, B, C) | AB | 0.842 | 0.929 | 50 | 53.3 | 0.6 | 11.4 | 12.3 | 11.1 | 11.9 | 6.7 |
+| base | AC | 0.789 | 0.926 | 53.3 | 90 | 0.8 | 18.5 | 11.6 | 19.2 | 18.8 | 6.7 |
+| base + 6 new (A, B, C) | AC | 0.935 | 0.951 | 43.3 | 66.7 | 0.6 | 1.9 | 1.4 | 1.1 | 4.1 | 0.8 |
+| base | AD | 0.73 | 0.93 | 50 | 60 | 0.7 | 29 | 13 | 30.9 | 28.7 | 6.9 |
+| base + 6 new (A, B, C) | AD | 0.843 | 0.929 | 50 | 53.3 | 0.5 | 11.3 | 10.9 | 11.1 | 11.9 | 6.9 |
+| base | AE | 0.667 | 0.927 | 46.7 | 56.7 | 1 | 41.1 | 12.3 | 32.2 | 72.6 | 7.3 |
+| base + 6 new (A, B, C) | AE | 0.838 | 0.925 | 50 | 56.7 | 0.9 | 11.6 | 11.6 | 11.2 | 12.5 | 8.1 |
+| base | AC-TM | 0.712 | 0.943 | 76.7 | 100 | 0.6 | 34.4 | 11.6 | 22.2 | 72.8 | 6.9 |
+| base + 1 new (A) | AC-TM | 0.751 | 0.941 | 73.3 | 100 | 0.6 | 27.1 | 11.6 | 28.8 | 27.2 | 6.9 |
+| base + 1 new (B) | AC-TM | 0.708 | 0.942 | 80 | 100 | 0.6 | 35.1 | 11.6 | 28.6 | 58.7 | 6.7 |
+| base + 1 new (C) | AC-TM | 0.739 | 0.94 | 86.7 | 100 | 0.7 | 29 | 10.9 | 26.6 | 40.6 | 7.1 |
+| base + 2 new (A, B) | AC-TM | 0.791 | 0.942 | 66.7 | 100 | 0.6 | 20.5 | 11.6 | 19.2 | 26.3 | 6.7 |
+| base + 2 new (C) | AC-TM | 0.857 | 0.942 | 80 | 100 | 0.6 | 11.1 | 10.9 | 11.1 | 11.2 | 6.5 |
+| base + 4 new (A) | AC-TM | 0.857 | 0.944 | 76.7 | 100 | 0.6 | 11.2 | 10.9 | 11.2 | 11.2 | 6.7 |
+| base + 4 new (B) | AC-TM | 0.756 | 0.942 | 80 | 100 | 0.7 | 26.2 | 10.9 | 28.6 | 24.4 | 6.5 |
+| base + 4 new (C) | AC-TM | 0.859 | 0.943 | 76.7 | 100 | 0.5 | 10.8 | 10.1 | 11 | 10.6 | 6.5 |
+| base + 6 new (A, B, C) | AC-TM | 0.859 | 0.944 | 70 | 100 | 0.6 | 11 | 10.1 | 11.1 | 11 | 6.3 |
+| base | AC-TM-HEL | 0.678 | 0.934 | 80 | 100 | 1.2 | 39.9 | 11.6 | 30 | 74.1 | 7.1 |
+| base + 6 new (A, B, C) | AC-TM-HEL | 0.862 | 0.938 | 66.7 | 93.3 | 0.8 | 9.8 | 10.1 | 9.5 | 10.6 | 4.6 |
+| base | AC-TM-PoE | 0.664 | 0.934 | 73.3 | 100 | 1.2 | 42.8 | 10.9 | 30.8 | 83.4 | 7.3 |
+| base + 6 new (A, B, C) | AC-TM-PoE | 0.907 | 0.951 | 66.7 | 100 | 0.7 | 5.7 | 10.1 | 3.4 | 10.2 | 1 |
 
 ## Cross-validation of the tuning
 
@@ -42,30 +96,30 @@ What the tuning chose, on the train and val sessions and the dev faults; the tes
 
 ### hotel
 
-| model | F1 | F1, scenario left out | alarm % | top@1 % | top@3 % | code |
-|---|---|---|---|---|---|---|
-| pca | 0.671 | 0.66 | 2.7 | 62.8 | 74.5 | cb1622f |
-| pca-TM | 0.757 | 0.705 | 1.3 | 69 | 73.1 | cb1622f |
-| AA | 0.824 | 0.824 | 3.5 | 74.5 | 83.4 | d7428f8 |
-| AB | 0.788 | 0.788 | 2.4 | 69 | 75.2 | d7428f8 |
-| AC | 0.794 | 0.785 | 2.4 | 66.2 | 77.9 | d7428f8 |
-| AD | 0.818 | 0.818 | 2.9 | 71 | 84.1 | d7428f8 |
-| AE | 0.803 | 0.802 | 2.1 | 68.3 | 72.4 | d7428f8 |
-| AC-TM | 0.812 | 0.801 | 1.8 | 71 | 80.7 | d7428f8 |
-| AC-TM-HEL | 0.802 | 0.783 | 2.7 | 77.9 | 89.7 | e39e077 |
-| AC-TM-PoE | 0.848 | 0.842 | 1.5 | 73.8 | 82.8 | e39e077 |
+| model | F1 | F1, scenario left out | alarm % | top@1 % | top@3 % |
+|---|---|---|---|---|---|
+| pca | 0.671 | 0.66 | 2.7 | 62.8 | 74.5 |
+| pca-TM | 0.757 | 0.705 | 1.3 | 69 | 73.1 |
+| AA | 0.824 | 0.824 | 3.5 | 74.5 | 83.4 |
+| AB | 0.788 | 0.788 | 2.4 | 69 | 75.2 |
+| AC | 0.794 | 0.785 | 2.4 | 66.2 | 77.9 |
+| AD | 0.818 | 0.818 | 2.9 | 71 | 84.1 |
+| AE | 0.803 | 0.802 | 2.1 | 68.3 | 72.4 |
+| AC-TM | 0.812 | 0.801 | 1.8 | 71 | 80.7 |
+| AC-TM-HEL | 0.802 | 0.783 | 2.7 | 77.9 | 89.7 |
+| AC-TM-PoE | 0.848 | 0.842 | 1.5 | 73.8 | 82.8 |
 
 ### social
 
-| model | F1 | F1, scenario left out | alarm % | top@1 % | top@3 % | code |
-|---|---|---|---|---|---|---|
-| pca | 0.728 | 0.684 | 1.9 | 55.5 | 67.7 | cb1622f |
-| pca-TM | 0.759 | 0.744 | 2.4 | 71.6 | 77.4 | cb1622f |
-| AA | 0.704 | 0.725 | 6.3 | 63.2 | 75.5 | d7428f8 |
-| AB | 0.721 | 0.721 | 4.4 | 63.9 | 74.2 | d7428f8 |
-| AC | 0.722 | 0.722 | 2.1 | 68.4 | 74.8 | d7428f8 |
-| AD | 0.736 | 0.736 | 2.3 | 63.2 | 73.5 | cb1622f |
-| AE | 0.717 | 0.719 | 2.5 | 65.2 | 72.9 | d7428f8 |
-| AC-TM | 0.745 | 0.745 | 2.1 | 76.1 | 82.6 | d7428f8 |
-| AC-TM-HEL | 0.754 | 0.754 | 2.1 | 67.7 | 83.9 | e39e077 |
-| AC-TM-PoE | 0.757 | 0.757 | 2 | 66.5 | 83.9 | e39e077 |
+| model | F1 | F1, scenario left out | alarm % | top@1 % | top@3 % |
+|---|---|---|---|---|---|
+| pca | 0.728 | 0.684 | 1.9 | 55.5 | 67.7 |
+| pca-TM | 0.759 | 0.744 | 2.4 | 71.6 | 77.4 |
+| AA | 0.704 | 0.725 | 6.3 | 63.2 | 75.5 |
+| AB | 0.721 | 0.721 | 4.4 | 63.9 | 74.2 |
+| AC | 0.722 | 0.722 | 2.1 | 68.4 | 74.8 |
+| AD | 0.736 | 0.736 | 2.3 | 63.2 | 73.5 |
+| AE | 0.717 | 0.719 | 2.5 | 65.2 | 72.9 |
+| AC-TM | 0.745 | 0.745 | 2.1 | 76.1 | 82.6 |
+| AC-TM-HEL | 0.754 | 0.754 | 2.1 | 67.7 | 83.9 |
+| AC-TM-PoE | 0.757 | 0.757 | 2 | 66.5 | 83.9 |

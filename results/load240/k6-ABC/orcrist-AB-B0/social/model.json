@@ -1,0 +1,829 @@
+{
+ "nginx-thrift": {
+  "type": "service",
+  "columns": 8,
+  "left_out": [
+   "mem_cache",
+   "threads"
+  ],
+  "condition": [
+   -4.02,
+   -0.563,
+   -2.213,
+   -1.289
+  ],
+  "sigma": {
+   "cpu_user": 0.1481,
+   "cpu_system": 0.1138,
+   "mem_working_set": 0.2671,
+   "mem_rss": 0.2242,
+   "rx_bytes": 0.1854,
+   "tx_bytes": 0.1846,
+   "rx_packets": 0.1002,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   2.983,
+   0.0,
+   0.0,
+   1.307
+  ],
+  "threshold": 100.31624603271484,
+  "threshold 1 step": 110.28430938720703
+ },
+ "compose-post-service": {
+  "type": "service",
+  "columns": 9,
+  "left_out": [
+   "mem_cache"
+  ],
+  "condition": [
+   -0.418,
+   4.109,
+   -3.216,
+   -3.909
+  ],
+  "sigma": {
+   "cpu_user": 0.1008,
+   "cpu_system": 0.1001,
+   "mem_working_set": 0.2387,
+   "mem_rss": 0.1,
+   "threads": 0.1022,
+   "rx_bytes": 0.1,
+   "tx_bytes": 0.1,
+   "rx_packets": 0.1,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.304,
+   0.0,
+   0.0,
+   0.035
+  ],
+  "threshold": 28.13685417175293,
+  "threshold 1 step": 250.15452575683594
+ },
+ "user-service": {
+  "type": "service",
+  "columns": 9,
+  "left_out": [
+   "mem_cache"
+  ],
+  "condition": [
+   0.552,
+   1.315,
+   -1.566,
+   -4.054
+  ],
+  "sigma": {
+   "cpu_user": 0.1063,
+   "cpu_system": 0.1002,
+   "mem_working_set": 0.1029,
+   "mem_rss": 0.1,
+   "threads": 0.1599,
+   "rx_bytes": 0.1003,
+   "tx_bytes": 0.1,
+   "rx_packets": 0.1,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.113,
+   0.0,
+   0.0,
+   0.055
+  ],
+  "threshold": 18.242509841918945,
+  "threshold 1 step": 163.29713439941406
+ },
+ "home-timeline-service": {
+  "type": "service",
+  "columns": 9,
+  "left_out": [
+   "mem_cache"
+  ],
+  "condition": [
+   -3.081,
+   2.572,
+   -1.461,
+   -3.745
+  ],
+  "sigma": {
+   "cpu_user": 0.1073,
+   "cpu_system": 0.1101,
+   "mem_working_set": 0.1955,
+   "mem_rss": 0.1001,
+   "threads": 0.1285,
+   "rx_bytes": 0.1957,
+   "tx_bytes": 0.1185,
+   "rx_packets": 0.1003,
+   "tx_packets": 0.1003
+  },
+  "kl_per_dim": [
+   3.059,
+   0.0,
+   0.0,
+   2.07
+  ],
+  "threshold": 52.642581939697266,
+  "threshold 1 step": 205.96202087402344
+ },
+ "user-timeline-service": {
+  "type": "service",
+  "columns": 9,
+  "left_out": [
+   "mem_cache"
+  ],
+  "condition": [
+   -2.675,
+   0.982,
+   -2.695,
+   -3.131
+  ],
+  "sigma": {
+   "cpu_user": 0.1032,
+   "cpu_system": 0.1101,
+   "mem_working_set": 0.2163,
+   "mem_rss": 0.1,
+   "threads": 0.1552,
+   "rx_bytes": 0.7038,
+   "tx_bytes": 0.316,
+   "rx_packets": 0.1006,
+   "tx_packets": 0.1005
+  },
+  "kl_per_dim": [
+   2.859,
+   0.0,
+   0.0,
+   1.486
+  ],
+  "threshold": 36.42308044433594,
+  "threshold 1 step": 103.37897491455078
+ },
+ "text-service": {
+  "type": "service",
+  "columns": 9,
+  "left_out": [
+   "mem_cache"
+  ],
+  "condition": [
+   -0.096,
+   1.903,
+   -3.129,
+   -1.627
+  ],
+  "sigma": {
+   "cpu_user": 0.1092,
+   "cpu_system": 0.1007,
+   "mem_working_set": 0.155,
+   "mem_rss": 0.1,
+   "threads": 0.1004,
+   "rx_bytes": 0.1,
+   "tx_bytes": 0.1,
+   "rx_packets": 0.1,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.117,
+   0.0,
+   0.0,
+   0.06
+  ],
+  "threshold": 63.682899475097656,
+  "threshold 1 step": 272.18035888671875
+ },
+ "media-service": {
+  "type": "service",
+  "columns": 9,
+  "left_out": [
+   "mem_cache"
+  ],
+  "condition": [
+   1.038,
+   0.806,
+   -2.16,
+   -2.304
+  ],
+  "sigma": {
+   "cpu_user": 0.1142,
+   "cpu_system": 0.1,
+   "mem_working_set": 0.1015,
+   "mem_rss": 0.1,
+   "threads": 0.1011,
+   "rx_bytes": 0.1001,
+   "tx_bytes": 0.1,
+   "rx_packets": 0.1,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.118,
+   0.0,
+   0.0,
+   0.015
+  ],
+  "threshold": 14.818902015686035,
+  "threshold 1 step": 240.06051635742188
+ },
+ "unique-id-service": {
+  "type": "service",
+  "columns": 9,
+  "left_out": [
+   "mem_cache"
+  ],
+  "condition": [
+   1.414,
+   0.843,
+   -2.055,
+   -2.557
+  ],
+  "sigma": {
+   "cpu_user": 0.1094,
+   "cpu_system": 0.1,
+   "mem_working_set": 0.1005,
+   "mem_rss": 0.1,
+   "threads": 0.1004,
+   "rx_bytes": 0.1,
+   "tx_bytes": 0.1,
+   "rx_packets": 0.1,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.118,
+   0.0,
+   0.0,
+   0.02
+  ],
+  "threshold": 14.650006294250488,
+  "threshold 1 step": 92.9861831665039
+ },
+ "post-storage-service": {
+  "type": "service",
+  "columns": 9,
+  "left_out": [
+   "mem_cache"
+  ],
+  "condition": [
+   -3.566,
+   1.751,
+   -1.761,
+   -3.353
+  ],
+  "sigma": {
+   "cpu_user": 0.1029,
+   "cpu_system": 0.1083,
+   "mem_working_set": 0.1907,
+   "mem_rss": 0.1,
+   "threads": 0.1036,
+   "rx_bytes": 0.2323,
+   "tx_bytes": 0.1379,
+   "rx_packets": 0.1003,
+   "tx_packets": 0.1001
+  },
+  "kl_per_dim": [
+   2.947,
+   0.0,
+   0.0,
+   1.313
+  ],
+  "threshold": 42.5515251159668,
+  "threshold 1 step": 193.86166381835938
+ },
+ "social-graph-service": {
+  "type": "service",
+  "columns": 9,
+  "left_out": [
+   "mem_cache"
+  ],
+  "condition": [
+   -0.249,
+   3.806,
+   -0.433,
+   -2.848
+  ],
+  "sigma": {
+   "cpu_user": 0.1221,
+   "cpu_system": 0.1255,
+   "mem_working_set": 0.1001,
+   "mem_rss": 0.1,
+   "threads": 0.1974,
+   "rx_bytes": 0.1003,
+   "tx_bytes": 0.1001,
+   "rx_packets": 0.1001,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.085,
+   0.0,
+   0.0,
+   0.271
+  ],
+  "threshold": 18.187849044799805,
+  "threshold 1 step": 278.7413024902344
+ },
+ "user-mention-service": {
+  "type": "service",
+  "columns": 9,
+  "left_out": [
+   "mem_cache"
+  ],
+  "condition": [
+   0.647,
+   4.405,
+   -0.971,
+   -1.711
+  ],
+  "sigma": {
+   "cpu_user": 0.1051,
+   "cpu_system": 0.1026,
+   "mem_working_set": 0.1,
+   "mem_rss": 0.1,
+   "threads": 0.1006,
+   "rx_bytes": 0.1,
+   "tx_bytes": 0.1,
+   "rx_packets": 0.1,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.138,
+   0.0,
+   0.0,
+   0.024
+  ],
+  "threshold": 36.65623474121094,
+  "threshold 1 step": 130.41915893554688
+ },
+ "url-shorten-service": {
+  "type": "service",
+  "columns": 9,
+  "left_out": [
+   "mem_cache"
+  ],
+  "condition": [
+   0.332,
+   2.254,
+   -2.633,
+   -1.728
+  ],
+  "sigma": {
+   "cpu_user": 0.1078,
+   "cpu_system": 0.1006,
+   "mem_working_set": 0.1208,
+   "mem_rss": 0.1,
+   "threads": 0.1005,
+   "rx_bytes": 0.1,
+   "tx_bytes": 0.1,
+   "rx_packets": 0.1,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.14,
+   0.0,
+   0.0,
+   0.012
+  ],
+  "threshold": 22.57359504699707,
+  "threshold 1 step": 230.48878479003906
+ },
+ "media-frontend": {
+  "type": "service",
+  "columns": 2,
+  "left_out": [
+   "cpu_user",
+   "cpu_system",
+   "mem_working_set",
+   "mem_rss",
+   "mem_cache",
+   "threads",
+   "rx_bytes",
+   "rx_packets"
+  ],
+  "condition": [
+   -0.003,
+   0.627,
+   2.873,
+   -3.09
+  ],
+  "sigma": {
+   "tx_bytes": 0.125,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   0.313,
+   0.0,
+   0.0,
+   0.017
+  ],
+  "threshold": 0.08748140931129456,
+  "threshold 1 step": 31.03707504272461
+ },
+ "media-mongodb": {
+  "type": "mongodb",
+  "columns": 7,
+  "left_out": [
+   "threads",
+   "rx_bytes",
+   "rx_packets"
+  ],
+  "condition": [
+   0.484,
+   -0.391,
+   2.715,
+   -3.158
+  ],
+  "sigma": {
+   "cpu_user": 0.102,
+   "cpu_system": 0.1777,
+   "mem_working_set": 0.1,
+   "mem_rss": 0.1,
+   "mem_cache": 0.1,
+   "tx_bytes": 0.1209,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   0.316,
+   0.0,
+   0.0,
+   0.041
+  ],
+  "threshold": 25.57805824279785,
+  "threshold 1 step": 29.09918212890625
+ },
+ "post-storage-mongodb": {
+  "type": "mongodb",
+  "columns": 10,
+  "left_out": [],
+  "condition": [
+   -0.769,
+   -0.387,
+   2.243,
+   1.848
+  ],
+  "sigma": {
+   "cpu_user": 0.1554,
+   "cpu_system": 0.1208,
+   "mem_working_set": 0.1495,
+   "mem_rss": 0.1306,
+   "mem_cache": 0.4629,
+   "threads": 0.1089,
+   "rx_bytes": 0.1363,
+   "tx_bytes": 1.3263,
+   "rx_packets": 0.116,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.029,
+   0.0,
+   0.0,
+   1.323
+  ],
+  "threshold": 71.60954284667969,
+  "threshold 1 step": 114.60952758789062
+ },
+ "social-graph-mongodb": {
+  "type": "mongodb",
+  "columns": 9,
+  "left_out": [
+   "threads"
+  ],
+  "condition": [
+   -0.625,
+   -1.283,
+   2.866,
+   -1.023
+  ],
+  "sigma": {
+   "cpu_user": 0.1126,
+   "cpu_system": 0.1612,
+   "mem_working_set": 0.1001,
+   "mem_rss": 0.1,
+   "mem_cache": 0.1003,
+   "rx_bytes": 0.1031,
+   "tx_bytes": 0.1178,
+   "rx_packets": 0.1004,
+   "tx_packets": 0.1019
+  },
+  "kl_per_dim": [
+   2.472,
+   0.0,
+   0.0,
+   0.072
+  ],
+  "threshold": 78.03800964355469,
+  "threshold 1 step": 172.13771057128906
+ },
+ "url-shorten-mongodb": {
+  "type": "mongodb",
+  "columns": 10,
+  "left_out": [],
+  "condition": [
+   -1.361,
+   0.891,
+   2.199,
+   2.468
+  ],
+  "sigma": {
+   "cpu_user": 0.3511,
+   "cpu_system": 0.1187,
+   "mem_working_set": 0.1109,
+   "mem_rss": 0.1128,
+   "mem_cache": 0.3261,
+   "threads": 0.108,
+   "rx_bytes": 0.1002,
+   "tx_bytes": 0.1024,
+   "rx_packets": 0.1005,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.273,
+   0.0,
+   0.0,
+   1.494
+  ],
+  "threshold": 41.98081970214844,
+  "threshold 1 step": 105.13044738769531
+ },
+ "user-mongodb": {
+  "type": "mongodb",
+  "columns": 9,
+  "left_out": [
+   "threads"
+  ],
+  "condition": [
+   -1.29,
+   -0.239,
+   3.225,
+   -1.015
+  ],
+  "sigma": {
+   "cpu_user": 0.1092,
+   "cpu_system": 0.187,
+   "mem_working_set": 0.1,
+   "mem_rss": 0.1,
+   "mem_cache": 0.1,
+   "rx_bytes": 0.1007,
+   "tx_bytes": 0.1019,
+   "rx_packets": 0.1001,
+   "tx_packets": 0.1001
+  },
+  "kl_per_dim": [
+   2.537,
+   0.0,
+   0.0,
+   0.025
+  ],
+  "threshold": 37.8565559387207,
+  "threshold 1 step": 134.03408813476562
+ },
+ "user-timeline-mongodb": {
+  "type": "mongodb",
+  "columns": 10,
+  "left_out": [],
+  "condition": [
+   -3.02,
+   -2.291,
+   1.271,
+   -0.181
+  ],
+  "sigma": {
+   "cpu_user": 0.1136,
+   "cpu_system": 0.1002,
+   "mem_working_set": 0.2327,
+   "mem_rss": 0.1809,
+   "mem_cache": 0.6756,
+   "threads": 0.1082,
+   "rx_bytes": 0.1065,
+   "tx_bytes": 0.8317,
+   "rx_packets": 0.1009,
+   "tx_packets": 0.1006
+  },
+  "kl_per_dim": [
+   3.098,
+   0.0,
+   0.0,
+   0.777
+  ],
+  "threshold": 44.559268951416016,
+  "threshold 1 step": 91.2414779663086
+ },
+ "home-timeline-redis": {
+  "type": "redis",
+  "columns": 10,
+  "left_out": [],
+  "condition": [
+   0.054,
+   0.695,
+   -1.379,
+   2.255
+  ],
+  "sigma": {
+   "cpu_user": 1.0218,
+   "cpu_system": 0.6437,
+   "mem_working_set": 0.8711,
+   "mem_rss": 0.8565,
+   "mem_cache": 1.3818,
+   "threads": 0.2557,
+   "rx_bytes": 0.124,
+   "tx_bytes": 0.1082,
+   "rx_packets": 0.1299,
+   "tx_packets": 0.1002
+  },
+  "kl_per_dim": [
+   3.009,
+   0.0,
+   0.0,
+   1.846
+  ],
+  "threshold": 29.397830963134766,
+  "threshold 1 step": 163.4412841796875
+ },
+ "media-memcached": {
+  "type": "memcached",
+  "columns": 4,
+  "left_out": [
+   "mem_working_set",
+   "mem_rss",
+   "mem_cache",
+   "threads",
+   "rx_bytes",
+   "rx_packets"
+  ],
+  "condition": [
+   1.314,
+   -0.957,
+   1.016,
+   -3.875
+  ],
+  "sigma": {
+   "cpu_user": 0.1003,
+   "cpu_system": 0.1006,
+   "tx_bytes": 0.1237,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   0.284,
+   0.0,
+   0.0,
+   0.085
+  ],
+  "threshold": 1.8897813558578491,
+  "threshold 1 step": 18.107833862304688
+ },
+ "post-storage-memcached": {
+  "type": "memcached",
+  "columns": 8,
+  "left_out": [
+   "mem_cache",
+   "threads"
+  ],
+  "condition": [
+   1.326,
+   1.532,
+   0.925,
+   -0.298
+  ],
+  "sigma": {
+   "cpu_user": 0.1426,
+   "cpu_system": 0.1434,
+   "mem_working_set": 0.1011,
+   "mem_rss": 0.1026,
+   "rx_bytes": 0.1523,
+   "tx_bytes": 0.2601,
+   "rx_packets": 0.1053,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.539,
+   0.0,
+   0.0,
+   1.118
+  ],
+  "threshold": 29.97966957092285,
+  "threshold 1 step": 296.498779296875
+ },
+ "social-graph-redis": {
+  "type": "redis",
+  "columns": 9,
+  "left_out": [
+   "threads"
+  ],
+  "condition": [
+   1.776,
+   1.22,
+   -1.304,
+   -0.68
+  ],
+  "sigma": {
+   "cpu_user": 0.1298,
+   "cpu_system": 0.1003,
+   "mem_working_set": 0.1004,
+   "mem_rss": 0.1,
+   "mem_cache": 0.1,
+   "rx_bytes": 0.1001,
+   "tx_bytes": 0.1001,
+   "rx_packets": 0.1,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.15,
+   0.0,
+   0.0,
+   0.037
+  ],
+  "threshold": 33.95726776123047,
+  "threshold 1 step": 61.299251556396484
+ },
+ "url-shorten-memcached": {
+  "type": "memcached",
+  "columns": 4,
+  "left_out": [
+   "mem_working_set",
+   "mem_rss",
+   "mem_cache",
+   "threads",
+   "rx_bytes",
+   "rx_packets"
+  ],
+  "condition": [
+   1.312,
+   -0.972,
+   1.021,
+   -3.889
+  ],
+  "sigma": {
+   "cpu_user": 0.1003,
+   "cpu_system": 0.1006,
+   "tx_bytes": 0.1213,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   0.278,
+   0.0,
+   0.0,
+   0.079
+  ],
+  "threshold": 9.712115287780762,
+  "threshold 1 step": 16.662445068359375
+ },
+ "user-memcached": {
+  "type": "memcached",
+  "columns": 8,
+  "left_out": [
+   "mem_cache",
+   "threads"
+  ],
+  "condition": [
+   2.311,
+   0.623,
+   -1.044,
+   -1.256
+  ],
+  "sigma": {
+   "cpu_user": 0.1127,
+   "cpu_system": 0.1,
+   "mem_working_set": 0.1003,
+   "mem_rss": 0.1,
+   "rx_bytes": 0.1004,
+   "tx_bytes": 0.1001,
+   "rx_packets": 0.1,
+   "tx_packets": 0.1
+  },
+  "kl_per_dim": [
+   3.695,
+   0.0,
+   0.0,
+   0.014
+  ],
+  "threshold": 24.426738739013672,
+  "threshold 1 step": 193.42515563964844
+ },
+ "user-timeline-redis": {
+  "type": "redis",
+  "columns": 10,
+  "left_out": [],
+  "condition": [
+   1.033,
+   -0.701,
+   -1.298,
+   -0.579
+  ],
+  "sigma": {
+   "cpu_user": 0.1687,
+   "cpu_system": 0.101,
+   "mem_working_set": 0.1089,
+   "mem_rss": 0.1026,
+   "mem_cache": 0.1042,
+   "threads": 0.1005,
+   "rx_bytes": 0.3185,
+   "tx_bytes": 0.2289,
+   "rx_packets": 0.1007,
+   "tx_packets": 0.1003
+  },
+  "kl_per_dim": [
+   2.867,
+   0.0,
+   0.0,
+   0.701
+  ],
+  "threshold": 25.88933753967285,
+  "threshold 1 step": 109.17182922363281
+ }
+}

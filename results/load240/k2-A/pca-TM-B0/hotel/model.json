@@ -1,0 +1,242 @@
+{
+ "frontend": {
+  "k": 4,
+  "columns": 15,
+  "variance_kept": 0.9848,
+  "left_out": [
+   "mem_cache",
+   "calls_in",
+   "no_span_share"
+  ],
+  "threshold": 1.4908316113502602,
+  "threshold 1 step": 4.490386130018989
+ },
+ "user": {
+  "k": 4,
+  "columns": 12,
+  "variance_kept": 0.9809,
+  "left_out": [
+   "mem_cache",
+   "calls_per_request",
+   "self_p50_ms",
+   "self_p95_ms",
+   "net_p50_ms",
+   "net_p95_ms"
+  ],
+  "threshold": 8.588262680853687,
+  "threshold 1 step": 9.000685460326828
+ },
+ "recommendation": {
+  "k": 4,
+  "columns": 16,
+  "variance_kept": 0.9884,
+  "left_out": [
+   "mem_cache",
+   "calls_per_request"
+  ],
+  "threshold": 1.0717901167106636,
+  "threshold 1 step": 4.113614313415724
+ },
+ "profile": {
+  "k": 4,
+  "columns": 17,
+  "variance_kept": 0.9863,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 1.1263751126743302,
+  "threshold 1 step": 6.540061637058484
+ },
+ "search": {
+  "k": 4,
+  "columns": 17,
+  "variance_kept": 0.9917,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 0.8597463879300778,
+  "threshold 1 step": 6.514387766739865
+ },
+ "reservation": {
+  "k": 5,
+  "columns": 17,
+  "variance_kept": 0.9876,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 1.0110420378092322,
+  "threshold 1 step": 7.308822145499484
+ },
+ "geo": {
+  "k": 4,
+  "columns": 16,
+  "variance_kept": 0.9896,
+  "left_out": [
+   "mem_cache",
+   "calls_per_request"
+  ],
+  "threshold": 1.1867328523492902,
+  "threshold 1 step": 3.306439886710378
+ },
+ "rate": {
+  "k": 4,
+  "columns": 17,
+  "variance_kept": 0.9878,
+  "left_out": [
+   "mem_cache"
+  ],
+  "threshold": 1.1339784252383058,
+  "threshold 1 step": 10.012597389209903
+ },
+ "mongodb-geo": {
+  "k": 5,
+  "columns": 9,
+  "variance_kept": 0.9802,
+  "left_out": [
+   "threads",
+   "rps",
+   "calls_in",
+   "calls_per_request",
+   "self_p50_ms",
+   "self_p95_ms",
+   "net_p50_ms",
+   "net_p95_ms",
+   "no_span_share"
+  ],
+  "threshold": 3.0768794165139703,
+  "threshold 1 step": 8.397593274610685
+ },
+ "mongodb-profile": {
+  "k": 5,
+  "columns": 11,
+  "variance_kept": 0.976,
+  "left_out": [
+   "rps",
+   "calls_per_request",
+   "self_p50_ms",
+   "self_p95_ms",
+   "net_p50_ms",
+   "net_p95_ms",
+   "no_span_share"
+  ],
+  "threshold": 1.262594233488617,
+  "threshold 1 step": 18.60520388853737
+ },
+ "mongodb-rate": {
+  "k": 5,
+  "columns": 11,
+  "variance_kept": 0.9777,
+  "left_out": [
+   "rps",
+   "calls_per_request",
+   "self_p50_ms",
+   "self_p95_ms",
+   "net_p50_ms",
+   "net_p95_ms",
+   "no_span_share"
+  ],
+  "threshold": 5.986561620968252,
+  "threshold 1 step": 22.88638395772046
+ },
+ "mongodb-recommendation": {
+  "k": 5,
+  "columns": 9,
+  "variance_kept": 0.9791,
+  "left_out": [
+   "threads",
+   "rps",
+   "calls_in",
+   "calls_per_request",
+   "self_p50_ms",
+   "self_p95_ms",
+   "net_p50_ms",
+   "net_p95_ms",
+   "no_span_share"
+  ],
+  "threshold": 1.3365720602676079,
+  "threshold 1 step": 8.370779025562594
+ },
+ "mongodb-reservation": {
+  "k": 5,
+  "columns": 10,
+  "variance_kept": 0.9822,
+  "left_out": [
+   "rps",
+   "calls_in",
+   "calls_per_request",
+   "self_p50_ms",
+   "self_p95_ms",
+   "net_p50_ms",
+   "net_p95_ms",
+   "no_span_share"
+  ],
+  "threshold": 5.170527798727163,
+  "threshold 1 step": 5.195051001921215
+ },
+ "mongodb-user": {
+  "k": 5,
+  "columns": 9,
+  "variance_kept": 0.982,
+  "left_out": [
+   "threads",
+   "rps",
+   "calls_in",
+   "calls_per_request",
+   "self_p50_ms",
+   "self_p95_ms",
+   "net_p50_ms",
+   "net_p95_ms",
+   "no_span_share"
+  ],
+  "threshold": 1.5531134166345875,
+  "threshold 1 step": 5.947270441067076
+ },
+ "memcached-profile": {
+  "k": 3,
+  "columns": 11,
+  "variance_kept": 0.9807,
+  "left_out": [
+   "mem_cache",
+   "threads",
+   "rps",
+   "calls_per_request",
+   "self_p50_ms",
+   "self_p95_ms",
+   "no_span_share"
+  ],
+  "threshold": 1.3514913431069213,
+  "threshold 1 step": 3.5799999142381522
+ },
+ "memcached-rate": {
+  "k": 2,
+  "columns": 11,
+  "variance_kept": 0.9807,
+  "left_out": [
+   "mem_cache",
+   "threads",
+   "rps",
+   "calls_per_request",
+   "self_p50_ms",
+   "self_p95_ms",
+   "no_span_share"
+  ],
+  "threshold": 1.0379751498020784,
+  "threshold 1 step": 3.9350837777461205
+ },
+ "memcached-reserve": {
+  "k": 3,
+  "columns": 11,
+  "variance_kept": 0.9825,
+  "left_out": [
+   "mem_cache",
+   "threads",
+   "rps",
+   "calls_per_request",
+   "self_p50_ms",
+   "self_p95_ms",
+   "no_span_share"
+  ],
+  "threshold": 0.8291680726832575,
+  "threshold 1 step": 3.669586934789495
+ }
+}

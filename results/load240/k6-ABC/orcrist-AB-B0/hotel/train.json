@@ -1,0 +1,163 @@
+{
+ "model": "orcrist-AB",
+ "app": "hotel",
+ "hp": {
+  "D": 4,
+  "H": 256,
+  "K": 6,
+  "LAYERS": 1,
+  "SIGMA_MIN": 0.04387447024602741,
+  "INSTANCE_DROPOUT": 0.4115457939358801,
+  "BETA": 0.13214382888172502,
+  "DROPOUT": 0.00496832967154272,
+  "NORM": "layer",
+  "BATCH": 1024,
+  "LR": 0.0006999526773448602,
+  "WEIGHT_DECAY": 0.01,
+  "MAX_EPOCHS": 300,
+  "PATIENCE": 20,
+  "KL_WARMUP": 20,
+  "MIN_FINITE": 0.95,
+  "MIN_SD": 1e-06,
+  "DEVICE": "cuda",
+  "SEEDS": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "features": [
+  "cpu_user",
+  "cpu_system",
+  "mem_working_set",
+  "mem_rss",
+  "mem_cache",
+  "threads",
+  "rx_bytes",
+  "tx_bytes",
+  "rx_packets",
+  "tx_packets"
+ ],
+ "data": "/home/tecnico/datasets/AIOpsLab-app-collection-Hotel-Social/built",
+ "written_utc": "2026-12-14T18:49:23+00:00",
+ "code": {
+  "commit": "911f6f9157bb37d892f79d07c88f52f785370192",
+  "uncommitted_changes": true
+ },
+ "training set": "base+load240[34,35,36,37,38,39]",
+ "train": [
+  "clean/noop_hotel_res__r1",
+  "clean/noop_hotel_res__r13",
+  "clean/noop_hotel_res__r14",
+  "clean/noop_hotel_res__r15",
+  "clean/noop_hotel_res__r16",
+  "clean/noop_hotel_res__r17",
+  "clean/noop_hotel_res__r18",
+  "clean/noop_hotel_res__r19",
+  "clean/noop_hotel_res__r2",
+  "clean/noop_hotel_res__r20",
+  "clean/noop_hotel_res__r21",
+  "clean/noop_hotel_res__r3",
+  "clean/noop_hotel_res__r34",
+  "clean/noop_hotel_res__r35",
+  "clean/noop_hotel_res__r36",
+  "clean/noop_hotel_res__r37",
+  "clean/noop_hotel_res__r38",
+  "clean/noop_hotel_res__r39",
+  "clean/noop_hotel_res__r4",
+  "clean/noop_hotel_res__r5",
+  "clean/noop_hotel_res__r6"
+ ],
+ "val": [
+  "clean/noop_hotel_res__r7",
+  "clean/noop_hotel_res__r8"
+ ],
+ "steps": 3546,
+ "networks": [
+  {
+   "SEED": 0,
+   "epochs": 241,
+   "best_epoch": 221,
+   "train_loss": -22.9622,
+   "val_loss": -22.8956,
+   "active_dims": 6,
+   "seconds": 44.7
+  },
+  {
+   "SEED": 1,
+   "epochs": 300,
+   "best_epoch": 299,
+   "train_loss": -23.3215,
+   "val_loss": -23.2569,
+   "active_dims": 6,
+   "seconds": 57.2
+  },
+  {
+   "SEED": 2,
+   "epochs": 300,
+   "best_epoch": 293,
+   "train_loss": -23.1602,
+   "val_loss": -23.1221,
+   "active_dims": 6,
+   "seconds": 53.8
+  },
+  {
+   "SEED": 3,
+   "epochs": 300,
+   "best_epoch": 300,
+   "train_loss": -23.2583,
+   "val_loss": -23.1863,
+   "active_dims": 6,
+   "seconds": 53.3
+  },
+  {
+   "SEED": 4,
+   "epochs": 300,
+   "best_epoch": 292,
+   "train_loss": -23.252,
+   "val_loss": -23.2653,
+   "active_dims": 6,
+   "seconds": 53.6
+  }
+ ],
+ "thresholds": {
+  "frontend": 23.16925621032715,
+  "user": 38.59067153930664,
+  "recommendation": 21.190265655517578,
+  "profile": 12.582658767700195,
+  "search": 11.354464530944824,
+  "reservation": 35.54894256591797,
+  "geo": 6.516566276550293,
+  "rate": 5.913567543029785,
+  "mongodb-geo": 7.1098504066467285,
+  "mongodb-profile": 14.671874046325684,
+  "mongodb-rate": 20.404375076293945,
+  "mongodb-recommendation": 24.9588680267334,
+  "mongodb-reservation": 15.69127368927002,
+  "mongodb-user": 11.784891128540039,
+  "memcached-profile": 7.254648208618164,
+  "memcached-rate": 6.8934245109558105,
+  "memcached-reserve": 16.482759475708008
+ },
+ "thresholds 1 step": {
+  "frontend": 42.829830169677734,
+  "user": 51.8403205871582,
+  "recommendation": 35.44354248046875,
+  "profile": 37.19215393066406,
+  "search": 46.06098556518555,
+  "reservation": 42.96712112426758,
+  "geo": 15.380252838134766,
+  "rate": 48.96285629272461,
+  "mongodb-geo": 57.765281677246094,
+  "mongodb-profile": 30.72848892211914,
+  "mongodb-rate": 20.696121215820312,
+  "mongodb-recommendation": 100.31703186035156,
+  "mongodb-reservation": 28.428377151489258,
+  "mongodb-user": 20.879892349243164,
+  "memcached-profile": 19.991270065307617,
+  "memcached-rate": 32.1296272277832,
+  "memcached-reserve": 32.85537338256836
+ }
+}

@@ -56,10 +56,10 @@ def read_row(d):
     alarm, n = sum(v[0] for v in c.values()), sum(v[1] for v in c.values())
     assert abs(100 * alarm / max(n, 1) - s["healthy in alarm % test-unseen"]) < .06, f"{d}: stretches do not add up"
     fp, tn = s["FP"] - alarm + c[STRETCHES[0]][0], s["TN"] - (n - alarm) + c[STRETCHES[0]][1] - c[STRETCHES[0]][0]
-    new = sorted(ev.train_reps(app, spec) - set(ev.TRAIN_GROUPS[app]["base"]))
-    return {"app": app, "set": "first read" if d.parent.parent == RES else d.parent.parent.name,
+    new, orders = sorted(ev.train_reps(app, spec) - set(ev.TRAIN_GROUPS[app]["base"])), d.parent.parent.name[3:]  # k2-AB
+    return {"app": app, "trained on": f"base + {len(new)} new ({', '.join(orders)})" if new else "base",
             "model": cfg["model"].removeprefix("orcrist-"), "new sessions": len(new),
-            "minutes at 240": sum(int((on & (rate > 160)).sum()) for _, rate, on in
+            "minutes at 240": sum(int((on & (rate == 240)).sum()) for _, rate, on in
                                   (steps(cfg["data"], app, r) for r in cfg["runs"]["train"])) / 2,
             "F1": s["F1"], "F1 cut": round(ev.fbeta(*ev.precision_recall(s["TP"], s["FN"], fp, tn), 1), 3),
             "top@1 %": s["top@1 %"], "top@3 %": s["top@3 %"], "alarm % test": s["healthy in alarm % test"],
@@ -72,9 +72,8 @@ def read_row(d):
 def reads():
     dirs = [d for d in sorted(RES.glob("*-B0/*")) + sorted(RES.glob("load240/*/*-B0/*")) if (d / "summary.csv").exists()]
     df = pd.DataFrame([read_row(d) for d in dirs])
-    key = df["set"].str.extract(r"k(\d+)")[0].fillna(0).astype(int)
-    return df.assign(_m=df.model.map(lambda m: ORDER.get(m, ORDER.get(f"orcrist-{m}"))), _k=key) \
-        .sort_values(["app", "_m", "_k", "set"]).drop(columns=["_m", "_k"]).reset_index(drop=True)
+    return df.assign(_m=df.model.map(lambda m: ORDER.get(m, ORDER.get(f"orcrist-{m}")))) \
+        .sort_values(["app", "_m", "new sessions", "trained on"]).drop(columns="_m").reset_index(drop=True)
 
 
 def tuning():
@@ -84,7 +83,7 @@ def tuning():
         f, out = c["figures"]["chosen"], c["figures"].get("chosen, scenario left out", {})
         rows.append({"app": c["app"], "model": c["model"].removeprefix("orcrist-"), "F1": f["F1"],
                      "F1, scenario left out": out.get("F1"), "alarm %": f["healthy in alarm %"], "top@1 %": f["top@1 %"],
-                     "top@3 %": f["top@3 %"], "code": c["code"]["commit"][:7] if isinstance(c["code"], dict) else c["code"]})
+                     "top@3 %": f["top@3 %"]})
     df = pd.DataFrame(rows)
     return df.assign(_m=df.model.map(lambda m: ORDER.get(m, ORDER.get(f"orcrist-{m}")))).sort_values(["app", "_m"]) \
         .drop(columns="_m").round({"F1": 3, "F1, scenario left out": 3, "alarm %": 1, "top@1 %": 1, "top@3 %": 1})
@@ -98,14 +97,16 @@ def table(df):
 def main():
     r, t = reads(), tuning()
     r.to_csv(RES / "overview.csv", index=False)
-    show = ["set", "model", "new sessions", "minutes at 240", "F1", "F1 cut", "top@1 %", "top@3 %", "alarm % test",
-            "alarm % 30-240", *(f"alarm % {s}" for s in STRETCHES), "alarm % noop"]
+    show = ["trained on", "model", "F1", "F1 cut", "top@1 %", "top@3 %", "alarm % test", "alarm % 30-240",
+            *(f"alarm % {s}" for s in STRETCHES), "alarm % noop"]
     text = ["# Results", "",
             "Written by `python -m anomaly.models.overview` from the files of this folder: do not edit by hand. The test "
-            "reads are also in `overview.csv`, with the training sets, the code commit (+: uncommitted changes) and the time.",
+            "reads are also in `overview.csv`, with the sessions of each training, its minutes at 240 req/s, the code "
+            "commit (+: uncommitted changes) and the time.",
             "", "## Test reads", "",
-            "Test fold, variant model + restart + absence. *first read*: trained on the base sessions, load up to 160 "
-            "req/s. *kN-X*: experiment 2, the base sessions plus the first N new sessions (load up to 240) of orders X. "
+            "Test fold, variant model + restart + absence. *base*: the train sessions of the first test read, load up to "
+            "160 req/s. *base + N new (X)*: experiment 2, base plus the first N new sessions (load up to 240) in order X, "
+            "fixed before their collection; orders that give the same sessions share a row. "
             "*alarm %*: healthy steps in alarm, on the clean test sessions, on the sessions loaded at 30-240 req/s, on "
             "these split in three stretches (at 160 or less before the first step above 160, at 160 or less after it, "
             "above 160), on the noop runs. *F1 cut*: F1 counting, in the 30-240 sessions, only the steps before the first "

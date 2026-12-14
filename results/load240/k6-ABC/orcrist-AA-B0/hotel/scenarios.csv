@@ -1,0 +1,22 @@
+fold,scenario,runs,model found,model recall,model top@1,model top@3,model top@5,model+restart found,model+restart recall,model+restart top@1,model+restart top@3,model+restart top@5,model+restart+absence found,model+restart+absence recall,model+restart+absence top@1,model+restart+absence top@3,model+restart+absence top@5,model minutes,model+restart minutes,model+restart+absence minutes
+dev,cache_port_misconfig_reserve,3,100,94,67,100,100,100,97,100,100,100,100,98,100,100,100,1.2,0.7,0.6
+dev,consul_misconfig_recommendation,3,100,100,0,100,100,100,100,100,100,100,100,100,100,100,100,0.5,0.5,0.5
+dev,mem_stress_reservation,3,100,29,67,100,100,100,29,67,100,100,100,29,67,100,100,0.8,0.8,0.8
+dev,net_bandwidth_mongodb_reservation,3,67,37,67,67,67,67,37,67,67,67,67,37,67,67,67,4.05,4.05,4.05
+dev,net_corrupt_recommendation,3,100,98,100,100,100,100,98,100,100,100,100,98,100,100,100,0.5,0.5,0.5
+dev,net_delay_memcached_reserve,3,100,71,0,0,0,100,71,0,0,0,100,71,0,0,0,1.0,1.0,1.0
+dev,net_delay_search,2,100,98,0,50,100,100,98,0,50,100,100,98,0,50,100,0.5,0.5,0.5
+dev,pod_kill_frontend,3,100,27,67,100,100,100,27,67,100,100,100,27,67,100,100,0.5,0.5,0.5
+dev,stress_cpu_search_20,2,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,0.44999999999999996,0.44999999999999996,0.44999999999999996
+dev,stress_cpu_search_5,2,100,97,100,100,100,100,97,100,100,100,100,97,100,100,100,0.65,0.65,0.65
+dev,stress_cpu_search_80,2,100,97,100,100,100,100,97,100,100,100,100,97,100,100,100,0.6499999999999999,0.6499999999999999,0.6499999999999999
+test,container_kill,5,100,7,0,100,100,100,7,100,100,100,100,7,100,100,100,0.6,0.6,0.6
+test,misconfig_app,5,100,98,40,80,100,100,98,100,100,100,100,98,100,100,100,0.5,0.5,0.5
+test,network_delay,5,100,95,80,100,100,100,95,80,100,100,100,95,80,100,100,1.0,1.0,1.0
+test,network_loss,5,100,97,80,80,100,100,97,80,80,100,100,97,80,80,100,0.8,0.8,0.8
+test,pod_failure,5,80,6,0,20,20,100,24,100,100,100,100,97,100,100,100,6.0,0.6,0.6
+test,revoke_auth_mongoDB_geo,5,100,99,0,60,100,100,99,100,100,100,100,99,100,100,100,0.5,0.4,0.4
+test,revoke_auth_mongoDB_rate,5,100,97,0,40,80,100,97,100,100,100,100,97,100,100,100,0.6,0.6,0.6
+test,user_unregistered_mongodb_geo,5,100,99,0,40,60,100,99,100,100,100,100,99,100,100,100,0.4,0.4,0.4
+test,user_unregistered_mongodb_rate,5,100,97,0,100,100,100,99,100,100,100,100,99,100,100,100,0.8,0.5,0.5
+test,wrong_bin_usage,5,100,99,60,100,100,100,99,60,100,100,100,99,60,100,100,0.4,0.4,0.4

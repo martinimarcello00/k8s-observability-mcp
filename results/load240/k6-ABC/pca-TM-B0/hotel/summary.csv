@@ -1,0 +1,7 @@
+fold,variant,fault inferences,healthy inferences,TP,FN,FP,TN,precision,recall,F1,F0.5,F2,healthy in alarm % test,healthy in alarm % test-unseen,healthy in alarm % noop,faults found %,"minutes to alarm, median",top@1 %,top@3 %,top@5 %
+test,model,1511,3397,1105,406,6,3391,0.995,0.731,0.843,0.928,0.772,0.2,0.2,0.2,98.0,0.3,92.0,94.0,94.0
+test,model+restart,1511,3397,1107,404,6,3391,0.995,0.733,0.844,0.928,0.773,0.2,0.2,0.2,98.0,0.3,92.0,94.0,94.0
+test,model+restart+absence,1511,3397,1112,399,7,3390,0.994,0.736,0.846,0.929,0.776,0.2,0.2,0.2,98.0,0.3,92.0,94.0,94.0
+dev,model,870,0,607,263,0,0,,0.698,,,,,,,89.7,0.5,75.9,75.9,82.8
+dev,model+restart,870,0,607,263,0,0,,0.698,,,,,,,89.7,0.5,75.9,75.9,82.8
+dev,model+restart+absence,870,0,607,263,0,0,,0.698,,,,,,,89.7,0.5,75.9,75.9,82.8
