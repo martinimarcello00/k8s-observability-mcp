@@ -6,8 +6,7 @@ model on an app.
 Test reads: the first one (results/<model>-B0/<app>/) and experiment 2, one per training set
 (results/load240/<set>/<model>-B0/<app>/, written by load240.py); test fold, variant model + restart + absence. The
 healthy steps in alarm on the sessions loaded at 30-240 req/s (split test-unseen) are also split in three stretches:
-at 160 req/s or less before the first step above 160, at 160 or less after it, above 160. F1 cut: F1 counting, in those
-sessions, only the steps before the first one above 160 (the envelope cut of the first read, declared afterwards).
+at 160 req/s or less before the first step above 160, at 160 or less after it, above 160.
 Cross-validation: what the tuning chose (results/tuning/<model>-B0/<app>/choice.json). It only reads: run it again after
 every evaluation.
 """
@@ -55,13 +54,12 @@ def read_row(d):
     c = stretches(d, cfg)
     alarm, n = sum(v[0] for v in c.values()), sum(v[1] for v in c.values())
     assert abs(100 * alarm / max(n, 1) - s["healthy in alarm % test-unseen"]) < .06, f"{d}: stretches do not add up"
-    fp, tn = s["FP"] - alarm + c[STRETCHES[0]][0], s["TN"] - (n - alarm) + c[STRETCHES[0]][1] - c[STRETCHES[0]][0]
     new, orders = sorted(ev.train_reps(app, spec) - set(ev.TRAIN_GROUPS[app]["base"])), d.parent.parent.name[3:]  # k2-AB
     return {"app": app, "trained on": f"base + {len(new)} new ({', '.join(orders)})" if new else "base",
             "model": cfg["model"].removeprefix("orcrist-"), "new sessions": len(new),
             "minutes at 240": sum(int((on & (rate == 240)).sum()) for _, rate, on in
                                   (steps(cfg["data"], app, r) for r in cfg["runs"]["train"])) / 2,
-            "F1": s["F1"], "F1 cut": round(ev.fbeta(*ev.precision_recall(s["TP"], s["FN"], fp, tn), 1), 3),
+            "F1": s["F1"], "faults found %": s["faults found %"],
             "top@1 %": s["top@1 %"], "top@3 %": s["top@3 %"], "alarm % test": s["healthy in alarm % test"],
             "alarm % 30-240": s["healthy in alarm % test-unseen"],
             **{f"alarm % {k}": round(100 * a / max(m, 1), 1) for k, (a, m) in c.items()},
@@ -97,7 +95,7 @@ def table(df):
 def main():
     r, t = reads(), tuning()
     r.to_csv(RES / "overview.csv", index=False)
-    show = ["trained on", "model", "F1", "F1 cut", "top@1 %", "top@3 %", "alarm % test", "alarm % 30-240",
+    show = ["trained on", "model", "F1", "faults found %", "top@1 %", "top@3 %", "alarm % test", "alarm % 30-240",
             *(f"alarm % {s}" for s in STRETCHES), "alarm % noop"]
     text = ["# Results", "",
             "Written by `python -m anomaly.models.overview` from the files of this folder: do not edit by hand. The test "
@@ -109,8 +107,7 @@ def main():
             "fixed before their collection; orders that give the same sessions share a row. "
             "*alarm %*: healthy steps in alarm, on the clean test sessions, on the sessions loaded at 30-240 req/s, on "
             "these split in three stretches (at 160 or less before the first step above 160, at 160 or less after it, "
-            "above 160), on the noop runs. *F1 cut*: F1 counting, in the 30-240 sessions, only the steps before the first "
-            "one above 160.", ""]
+            "above 160), on the noop runs. *faults found %*: test faults with at least one alarm.", ""]
     for app, g in r.groupby("app"):
         text += [f"### {app}", "", table(g[show]), ""]
     text += ["## Cross-validation of the tuning", "",
