@@ -1,6 +1,7 @@
 """Evaluate a model on one app of the built dataset with the protocol below, and write down what it did.
 
     PYTHONPATH=. python -m anomaly.models.evaluate pca|orcrist-AA|... hotel [--data <build.DATASET>/built] [--out results]
+        [--train base]
 
 It reads the test: run it once, on frozen models. It does not train Orcrist: it loads the network and the thresholds
 written by anomaly/models/train.py; the PCA is refitted in seconds with the parameters of its tuning.
@@ -17,7 +18,8 @@ The protocol is the same for every model: only fitting and scoring belong to the
   expected +- 2 sd) and a state score [T, S] (how unusual the step's latent state is), kept apart from the alarm score.
 
 Protocol
-- Roles from the labels: a clean session carries its split (train, val, test, test-unseen); a run of the fault folders
+- Roles from the labels: a clean session carries its split (train, val, test, test-unseen); of the train sessions, only
+  those of the training set (TRAIN_GROUPS, base by default) are loaded; a run of the fault folders
   is noop (No fault) or a fault (fault-dev, fault-test). Folds: dev = the dev faults, used only to tune choices; test =
   the test faults, noop runs and clean test and test-unseen sessions, used only to report. Fit on train.
 - Warm-up: the first WARMUP_S seconds after the load starts (the collector's settle) are left out of fitting, threshold
@@ -96,6 +98,25 @@ TIE = 1e-3  # a score alarms when it is above the healthy maximum by more than t
 SPIKE_K = 5  # a single step this many times above its healthy maximum alarms at once (Spike above); None: 2 steps only
 VARIANTS = ("model", "model+restart", "model+restart+absence")
 RANK_STEPS = 2  # the ranking is read this many steps into an alarm, each service by its largest degree over them; 1: at the alarm step
+# The clean train sessions in groups, by collection. A training set names groups: "base", "base+load240", or
+# "base+load240[36,38]" for only those sessions of a group. A train session in no group stops the loading, so a new
+# session never enters a training unasked. base: the train of the first test read, load up to 160 req/s; load240:
+# experiment 2 (docs/plan.md F5b), load up to 240.
+TRAIN_GROUPS = {"hotel": {"base": [*range(1, 7), *range(13, 22)], "load240": [*range(34, 40)]},
+                "social": {"base": [*range(1, 7), *range(13, 20)], "load240": [*range(32, 38)]}}
+
+
+def train_reps(app, train):
+    """The session numbers of a training set (TRAIN_GROUPS)."""
+    reps = set()
+    for part in train.split("+"):
+        group, _, only = part.partition("[")
+        members = TRAIN_GROUPS[app][group]
+        pick = {int(r) for r in only.rstrip("]").split(",")} if only else set(members)
+        if not pick <= set(members):
+            raise ValueError(f"{part}: sessions {sorted(pick - set(members))} are not in {group}")
+        reps |= pick
+    return reps
 
 
 def absent(x, features, exists):
@@ -103,17 +124,21 @@ def absent(x, features, exists):
     return ~inputs.fill_misses(x, features, exists)[1].all(2)
 
 
-def load(app, data, store_delta=None, test=True):
+def load(app, data, store_delta=None, test=True, train="base"):
     """The runs of app under data/app, inputs prepared: X is inputs.B0 and, when anomaly/trace_channels.py was run on the
     build, inputs.TRACE after it. test False: only the runs a choice may see, the clean train and val sessions and the dev
-    faults; the test is not even read. store_delta: the store lags (inputs.STORE_DELTA[app] by default)."""
+    faults; the test is not even read. store_delta: the store lags (inputs.STORE_DELTA[app] by default). train: the
+    training set (TRAIN_GROUPS), the only train sessions loaded."""
     store_delta = inputs.STORE_DELTA[app] if store_delta is None else store_delta
+    keep, grouped = train_reps(app, train), {r for g in TRAIN_GROUPS[app].values() for r in g}
     raw = []
     for p in sorted(Path(data, app).glob("*/*.npz")):
         z, L = np.load(p), json.loads(p.with_suffix(".json").read_text())
         folder = p.parent.name
         role = L["split"] if folder == "clean" else "noop" if L["fault_type"] == "No fault" else f"fault-{folder}"
-        if not test and role not in ("train", "val", "fault-dev"):
+        if role == "train" and L["rep"] not in grouped:
+            raise ValueError(f"{L['id']}: a train session in no group of TRAIN_GROUPS, add it to one")
+        if role == "train" and L["rep"] not in keep or not test and role not in ("train", "val", "fault-dev"):
             continue
         tr = p.parent / "traces" / p.name
         raw.append((z["x"], z, L, folder, role, np.load(tr) if tr.exists() else None))
@@ -351,30 +376,33 @@ def set_alarms(runs, thr, thr1, k=SPIKE_K):
 
 
 def tuned(name, app, out=REPO / "results"):
-    """The parameters the tuning of the model chose (anomaly/models/cv.py tune)."""
+    """The parameters the tuning of the model chose (anomaly/models/cv.py tune). Training and evaluation read them from
+    the default out, wherever they write: the tuning is one (b7c5e72)."""
     p = Path(out, "tuning", f"{name}-B0", app, "choice.json")
     if not p.exists():
         raise FileNotFoundError(f"{p}: tune the model first (python -m anomaly.models.cv tune {name} {app})")
     return json.loads(p.read_text())["hp"]
 
 
-def compute(name, app, data, out=REPO / "results"):
+def compute(name, app, data, out=REPO / "results", train="base"):
     """Everything evaluate writes, kept in memory: the runs (with scores, rules and alarms), the model, the thresholds
     and the tables. The notebooks draw from it, so their figures follow the same protocol. It reads the test."""
-    runs = load(app, data)
+    runs = load(app, data, train=train)
     by = lambda *roles: [r for r in runs if r.role in roles]
     if name.startswith("orcrist"):
         from anomaly.models.orcrist.model import load as load_net
         p = Path(out, f"{name}-B0", app, "model.pt")
         if not p.exists():
             raise FileNotFoundError(f"{p}: train the model first (python -m anomaly.models.train {name} {app})")
+        trained_on = json.loads(p.with_name("train.json").read_text())["train"]
+        assert trained_on == [r.id for r in by("train")], f"{p} was trained on other sessions than the training set {train}"
         model, services, thr = load_net(p)
         assert services == runs[0].services, f"{p} was trained on other services"
         assert thr is not None and thr.ndim == 2, f"{p} has no single-step thresholds: train it again"
         thr, thr1 = thr
         score_runs(model, runs)
     else:
-        model = MODELS[name](**tuned(name, app, out))
+        model = MODELS[name](**tuned(name, app))
         fit(model, by("train"), by("val"))
         score_runs(model, runs)
         thr, thr1 = healthy_max(by("train", "val"), "score"), healthy_max(by("train", "val"), "score1")
@@ -403,8 +431,8 @@ def compute(name, app, data, out=REPO / "results"):
                            alarms=alarms, localization=localization, card=card)
 
 
-def evaluate(name, app, data, out):
-    res = compute(name, app, data, out)
+def evaluate(name, app, data, out, train="base"):
+    res = compute(name, app, data, out, train)
     runs, model = res.runs, res.model
     by = lambda *roles: [r for r in runs if r.role in roles]
     d = Path(out, f"{name}-B0", app)
@@ -430,6 +458,7 @@ def evaluate(name, app, data, out):
                   "localization": f"services ranked over the first {RANK_STEPS} steps of the first alarm (a rule met "
                                   "at any of them first, then the largest degree over them); top@k hits when an "
                                   "accepted target is in the first k; a fault not found is a miss"},
+              "training set": train,
               "runs": {role: [r.id for r in by(role)] for role in sorted({r.role for r in runs})}}
     (d / "config.json").write_text(json.dumps(config, indent=1))
     (d / "model.json").write_text(json.dumps(res.card, indent=1))
@@ -447,8 +476,9 @@ if __name__ == "__main__":
     ap.add_argument("app", choices=("hotel", "social"))
     ap.add_argument("--data", default=build.DATASET / "built")
     ap.add_argument("--out", default=REPO / "results")
+    ap.add_argument("--train", default="base", help="training set: groups of TRAIN_GROUPS, e.g. base+load240[36,38]")
     a = ap.parse_args()
-    summary, scen, d = evaluate(a.model, a.app, a.data, a.out)
+    summary, scen, d = evaluate(a.model, a.app, a.data, a.out, a.train)
     pd.set_option("display.width", 250, "display.max_columns", 40)
     print(f"{a.app}, {a.model}\n{summary.T}\n\nper scenario (% runs; recall = % of fault inferences in alarm; minutes = median)\n{scen}")
     print(f"written to {d}")
