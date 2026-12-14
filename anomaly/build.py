@@ -332,8 +332,11 @@ def main(argv=None):
     # cAdvisor samples every 16 s on average, with gaps up to 40 s: 15 s steps leave 10-16% of the cells empty, 30 s under 1%
     p.add_argument("--step", type=int, default=30, help="grid step in seconds")
     p.add_argument("--datagraph", type=Path, default=Path(__file__).resolve().parents[1] / "service-graph")
+    p.add_argument("--only", nargs="+", metavar="KIND/RUN", help="build only these runs, e.g. clean/noop_hotel_res__r34")
     args = p.parse_args(argv)
     for run_dir in sorted(d for d in args.raw.glob("*/*") if d.is_dir()):
+        if args.only and f"{run_dir.parent.name}/{run_dir.name}" not in args.only:
+            continue
         attempt = last_valid_attempt(run_dir)
         if attempt is None:
             print(f"{run_dir.parent.name}/{run_dir.name}: no valid attempt, skipped")
