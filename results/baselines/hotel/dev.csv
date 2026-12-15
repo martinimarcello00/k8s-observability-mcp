@@ -1,0 +1,786 @@
+training,window,method,run,scenario,targets,top 5,top@1,top@3,top@5
+base,injection,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,profile frontend reservation recommendation user,0,1,1
+base,injection,baro,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-profile recommendation rate frontend,1,1,1
+base,injection,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend profile,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation profile frontend,1,1,1
+base,injection,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve profile frontend,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend profile recommendation memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-rate user mongodb-reservation frontend,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend search mongodb-geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend profile recommendation memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-rate user mongodb-reservation frontend,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-geo frontend mongodb-reservation,1,1,1
+base,alarm of pca-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend profile recommendation memcached-profile,1,1,1
+base,alarm of pca-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-rate user mongodb-reservation frontend,1,1,1
+base,alarm of pca-TM,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend profile recommendation,1,1,1
+base,injection,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,frontend profile reservation recommendation user,0,1,1
+base,injection,baro,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation mongodb-rate frontend memcached-rate recommendation,1,1,1
+base,injection,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend profile,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend profile,1,1,1
+base,injection,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,frontend reservation profile memcached-profile recommendation,0,1,1
+base,alarm of orcrist-AC-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend memcached-rate profile recommendation,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend memcached-profile mongodb-reservation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,frontend reservation profile memcached-profile recommendation,0,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend memcached-rate profile recommendation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend memcached-profile,1,1,1
+base,alarm of pca-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,frontend reservation profile memcached-profile recommendation,0,1,1
+base,alarm of pca-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend memcached-rate profile recommendation,1,1,1
+base,alarm of pca-TM,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve recommendation frontend search,1,1,1
+base,injection,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,profile frontend reservation recommendation user,0,1,1
+base,injection,baro,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-rate recommendation mongodb-rate frontend,1,1,1
+base,injection,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend search,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend,1,1,1
+base,injection,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation mongodb-rate frontend profile rate,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-rate mongodb-rate frontend recommendation,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve geo frontend profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation mongodb-rate frontend profile rate,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-rate mongodb-rate frontend recommendation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve geo profile memcached-profile,1,1,1
+base,alarm of pca-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation mongodb-rate frontend profile rate,1,1,1
+base,alarm of pca-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-rate mongodb-rate frontend recommendation,1,1,1
+base,alarm of pca-TM,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve memcached-profile frontend memcached-rate,1,1,1
+base,injection,simplerca,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-reserve memcached-rate rate,1,1,1
+base,injection,baro,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate memcached-reserve user,0,1,1
+base,injection,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile frontend profile,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile frontend profile,1,1,1
+base,injection,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile frontend profile,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-reservation mongodb-geo mongodb-profile,0,1,1
+base,alarm of orcrist-AC-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation user mongodb-reservation mongodb-geo,0,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation reservation frontend rate,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-reservation mongodb-geo mongodb-profile,0,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation user mongodb-reservation mongodb-geo,0,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation mongodb-reservation profile reservation,1,1,1
+base,alarm of pca-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-reservation mongodb-geo mongodb-profile,0,1,1
+base,alarm of pca-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation user mongodb-reservation mongodb-geo,0,1,1
+base,alarm of pca-TM,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation reservation memcached-reserve frontend,1,1,1
+base,injection,simplerca,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-geo mongodb-rate recommendation mongodb-recommendation mongodb-profile,0,1,1
+base,injection,baro,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate mongodb-geo memcached-reserve,0,1,1
+base,injection,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile,1,1,1
+base,injection,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation mongodb-rate mongodb-geo recommendation mongodb-profile,0,0,1
+base,alarm of orcrist-AC-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-geo mongodb-rate mongodb-profile,0,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation frontend memcached-profile mongodb-profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation mongodb-rate mongodb-geo recommendation mongodb-profile,0,0,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-geo mongodb-rate mongodb-profile,0,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation frontend memcached-profile profile,1,1,1
+base,alarm of pca-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation mongodb-rate mongodb-geo recommendation mongodb-profile,0,0,1
+base,alarm of pca-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-geo mongodb-rate mongodb-profile,0,1,1
+base,alarm of pca-TM,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation frontend memcached-profile profile,1,1,1
+base,injection,simplerca,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation mongodb-rate memcached-rate mongodb-geo,1,1,1
+base,injection,baro,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate mongodb-rate memcached-reserve,0,1,1
+base,injection,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile profile frontend,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile profile frontend,1,1,1
+base,injection,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile profile,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate mongodb-rate memcached-reserve,0,1,1
+base,alarm of orcrist-AC-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate memcached-reserve mongodb-geo,0,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation frontend memcached-reserve memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate mongodb-rate memcached-reserve,0,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate memcached-reserve mongodb-geo,0,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation frontend memcached-profile memcached-reserve,1,1,1
+base,alarm of pca-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate mongodb-rate memcached-reserve,0,1,1
+base,alarm of pca-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate memcached-reserve mongodb-geo,0,1,1
+base,alarm of pca-TM,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-reserve memcached-profile memcached-rate,1,1,1
+base,injection,simplerca,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation memcached-profile mongodb-profile mongodb-geo mongodb-user,1,1,1
+base,injection,baro,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation memcached-rate mongodb-user rate mongodb-geo,1,1,1
+base,injection,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation frontend memcached-reserve search,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,memcached-reserve reservation,0,1,1
+base,injection,pca-TM,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation memcached-profile profile rate mongodb-user,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation mongodb-geo rate profile search,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation frontend memcached-reserve memcached-profile user,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation memcached-profile rate profile mongodb-recommendation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation rate mongodb-geo memcached-profile profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,memcached-reserve reservation memcached-profile mongodb-reservation rate,0,1,1
+base,alarm of pca-TM,simplerca,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation search memcached-profile recommendation profile,1,1,1
+base,alarm of pca-TM,baro,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation memcached-rate mongodb-geo search profile,1,1,1
+base,alarm of pca-TM,pca-TM,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation memcached-reserve search rate recommendation,1,1,1
+base,injection,simplerca,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation memcached-reserve search mongodb-user memcached-profile,1,1,1
+base,injection,baro,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation memcached-reserve memcached-rate mongodb-geo memcached-profile,1,1,1
+base,injection,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation,1,1,1
+base,injection,pca-TM,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,,0,0,0
+base,alarm of orcrist-AC-TM,simplerca,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation mongodb-profile mongodb-geo rate user,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation mongodb-geo user mongodb-profile mongodb-reservation,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation search geo frontend profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation search mongodb-profile mongodb-geo user,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation mongodb-geo user mongodb-profile mongodb-reservation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation memcached-reserve frontend mongodb-reservation rate,1,1,1
+base,injection,simplerca,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation user mongodb-reservation mongodb-rate memcached-profile,1,1,1
+base,injection,baro,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation mongodb-reservation user mongodb-rate memcached-reserve,1,1,1
+base,injection,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation frontend,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation memcached-profile memcached-reserve,1,1,1
+base,injection,pca-TM,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation memcached-profile profile mongodb-profile recommendation,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation mongodb-geo rate search recommendation,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation frontend memcached-profile memcached-reserve geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation memcached-profile recommendation profile search,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation mongodb-geo rate search recommendation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation memcached-reserve memcached-profile mongodb-reservation frontend,1,1,1
+base,alarm of pca-TM,simplerca,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation mongodb-rate rate user memcached-profile,1,1,1
+base,alarm of pca-TM,baro,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation mongodb-rate mongodb-geo mongodb-reservation user,1,1,1
+base,alarm of pca-TM,pca-TM,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation memcached-reserve memcached-profile mongodb-profile mongodb-recommendation,1,1,1
+base,injection,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation profile memcached-profile search,0,1,1
+base,injection,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation frontend user recommendation mongodb-reservation,0,0,1
+base,injection,orcrist-AC-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation frontend recommendation search,0,1,1
+base,injection,orcrist-AC-TM-PoE,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation frontend search geo,0,1,1
+base,injection,pca-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation search frontend recommendation mongodb-reservation,0,0,1
+base,alarm of orcrist-AC-TM,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation recommendation search geo,0,1,1
+base,alarm of orcrist-AC-TM,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation user memcached-rate mongodb-geo,0,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation search geo recommendation,0,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation recommendation search geo,0,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation user memcached-rate mongodb-geo,0,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation search geo reservation recommendation,1,1,1
+base,alarm of pca-TM,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation recommendation geo search,0,1,1
+base,alarm of pca-TM,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation memcached-rate user memcached-reserve,0,1,1
+base,alarm of pca-TM,pca-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation search recommendation geo mongodb-reservation,0,0,1
+base,injection,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation rate memcached-profile search mongodb-recommendation,1,1,1
+base,injection,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,memcached-rate memcached-reserve mongodb-reservation rate mongodb-recommendation,0,1,1
+base,injection,orcrist-AC-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation search,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation,1,1,1
+base,injection,pca-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,,0,0,0
+base,alarm of orcrist-AC-TM,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation memcached-profile profile reservation rate,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation mongodb-geo rate reservation profile,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation search frontend profile geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation rate search recommendation geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation memcached-rate mongodb-geo rate recommendation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation memcached-profile memcached-reserve frontend rate,1,1,1
+base,injection,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,search memcached-profile mongodb-recommendation recommendation memcached-rate,0,0,0
+base,injection,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,memcached-rate memcached-reserve mongodb-recommendation rate recommendation,0,0,0
+base,injection,orcrist-AC-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,,0,0,0
+base,injection,orcrist-AC-TM-PoE,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,memcached-profile,0,0,0
+base,injection,pca-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,,0,0,0
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,memcached-profile search profile recommendation mongodb-user,0,0,0
+base,alarm of orcrist-AC-TM-PoE,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,search mongodb-user profile recommendation rate,0,0,0
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,memcached-profile frontend memcached-reserve mongodb-reservation mongodb-geo,0,0,1
+base,injection,simplerca,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation profile memcached-reserve mongodb-recommendation frontend,1,1,1
+base,injection,baro,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation frontend profile memcached-rate memcached-reserve,1,1,1
+base,injection,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation profile frontend search rate,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation profile frontend memcached-reserve search,1,1,1
+base,injection,pca-TM,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation profile frontend search memcached-reserve,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo memcached-reserve,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo mongodb-rate,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation reservation rate search geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo memcached-reserve,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo mongodb-rate,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation reservation memcached-reserve frontend memcached-profile,1,1,1
+base,alarm of pca-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo memcached-reserve,1,1,1
+base,alarm of pca-TM,baro,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo mongodb-rate,1,1,1
+base,alarm of pca-TM,pca-TM,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation memcached-reserve reservation profile search,1,1,1
+base,injection,simplerca,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation profile memcached-reserve mongodb-rate search,1,1,1
+base,injection,baro,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation profile frontend memcached-reserve geo,1,1,1
+base,injection,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation profile frontend search geo,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation profile frontend memcached-reserve search,1,1,1
+base,injection,pca-TM,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation profile frontend memcached-reserve search,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate rate profile frontend,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate memcached-rate frontend geo,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation memcached-profile search rate frontend,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate rate profile frontend,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate memcached-rate frontend geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation memcached-profile frontend memcached-reserve mongodb-reservation,1,1,1
+base,alarm of pca-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate rate profile frontend,1,1,1
+base,alarm of pca-TM,baro,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate memcached-rate frontend geo,1,1,1
+base,alarm of pca-TM,pca-TM,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation memcached-reserve rate frontend profile,1,1,1
+base,injection,simplerca,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,profile recommendation frontend search memcached-reserve,0,1,1
+base,injection,baro,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend profile search reservation,1,1,1
+base,injection,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend search profile reservation,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend search profile reservation,1,1,1
+base,injection,pca-TM,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend search profile reservation,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation memcached-reserve profile mongodb-profile frontend,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend memcached-reserve profile geo,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation profile memcached-reserve geo reservation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation memcached-reserve profile mongodb-profile frontend,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend memcached-reserve profile geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation memcached-reserve profile frontend reservation,1,1,1
+base,alarm of pca-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation memcached-reserve profile mongodb-profile frontend,1,1,1
+base,alarm of pca-TM,baro,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend memcached-reserve profile geo,1,1,1
+base,alarm of pca-TM,pca-TM,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation profile memcached-reserve frontend reservation,1,1,1
+base,injection,simplerca,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,user memcached-reserve mongodb-reservation memcached-rate reservation,0,1,1
+base,injection,baro,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation mongodb-reservation user memcached-rate,1,1,1
+base,injection,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation mongodb-reservation memcached-profile memcached-rate,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve mongodb-reservation reservation memcached-profile memcached-rate,1,1,1
+base,injection,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation mongodb-geo,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-profile mongodb-reservation search,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation mongodb-geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve mongodb-reservation reservation memcached-profile frontend,1,1,1
+base,alarm of pca-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base,alarm of pca-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation mongodb-geo,1,1,1
+base,alarm of pca-TM,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-profile memcached-rate frontend,1,1,1
+base,injection,simplerca,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve mongodb-reservation memcached-rate reservation memcached-profile,1,1,1
+base,injection,baro,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve mongodb-rate memcached-rate reservation user,1,1,1
+base,injection,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve search memcached-profile geo reservation,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve mongodb-reservation reservation memcached-profile memcached-rate,1,1,1
+base,injection,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate reservation rate user,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate user reservation rate,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-profile memcached-rate reservation search,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate reservation rate user,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate user reservation rate,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-profile reservation memcached-rate search,1,1,1
+base,alarm of pca-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate reservation rate user,1,1,1
+base,alarm of pca-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate user reservation rate,1,1,1
+base,alarm of pca-TM,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation search geo profile,1,1,1
+base,injection,simplerca,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve user mongodb-reservation memcached-rate reservation,1,1,1
+base,injection,baro,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation mongodb-reservation user memcached-rate,1,1,1
+base,injection,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation mongodb-reservation memcached-profile memcached-rate,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve mongodb-reservation reservation memcached-rate memcached-profile,1,1,1
+base,injection,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-geo mongodb-reservation,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-profile memcached-rate frontend,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-geo mongodb-reservation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-profile memcached-rate mongodb-reservation,1,1,1
+base,alarm of pca-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base,alarm of pca-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-geo mongodb-reservation,1,1,1
+base,alarm of pca-TM,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation rate frontend geo,1,1,1
+base,injection,simplerca,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search geo mongodb-rate frontend recommendation,1,1,1
+base,injection,baro,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search mongodb-rate memcached-rate user mongodb-reservation,1,1,1
+base,injection,orcrist-AC-TM,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search geo rate memcached-reserve,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search rate geo memcached-profile,1,1,1
+base,injection,pca-TM,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search geo,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile geo mongodb-rate rate,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search mongodb-rate memcached-profile mongodb-geo geo,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-reserve memcached-profile geo reservation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile geo mongodb-rate rate,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search mongodb-rate memcached-profile mongodb-geo geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile memcached-reserve reservation geo,1,1,1
+base,alarm of pca-TM,simplerca,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile geo mongodb-rate rate,1,1,1
+base,alarm of pca-TM,baro,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search mongodb-rate memcached-profile mongodb-geo geo,1,1,1
+base,alarm of pca-TM,pca-TM,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-reserve memcached-profile memcached-rate reservation,1,1,1
+base,injection,simplerca,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search recommendation geo memcached-rate frontend,1,1,1
+base,injection,baro,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search memcached-rate geo mongodb-reservation user,1,1,1
+base,injection,orcrist-AC-TM,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search geo rate,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search geo rate mongodb-reservation memcached-reserve,1,1,1
+base,injection,pca-TM,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search geo,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search memcached-profile geo user mongodb-reservation,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search mongodb-reservation user memcached-rate memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search rate reservation memcached-reserve geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search memcached-profile geo user mongodb-reservation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search mongodb-reservation user memcached-rate memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search mongodb-reservation memcached-reserve rate geo,1,1,1
+base,alarm of pca-TM,simplerca,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search memcached-profile geo user mongodb-reservation,1,1,1
+base,alarm of pca-TM,baro,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search mongodb-reservation user memcached-rate memcached-profile,1,1,1
+base,alarm of pca-TM,pca-TM,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search memcached-reserve reservation memcached-rate rate,1,1,1
+base,injection,simplerca,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,memcached-profile rate mongodb-rate mongodb-profile profile,0,0,0
+base,injection,baro,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,memcached-rate rate mongodb-rate geo profile,0,0,0
+base,injection,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,search frontend profile geo rate,0,1,1
+base,injection,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,search profile geo frontend reservation,0,0,1
+base,injection,pca-TM,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,search memcached-profile memcached-reserve profile reservation,0,0,0
+base,alarm of orcrist-AC-TM,simplerca,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,memcached-profile profile geo frontend search,0,0,1
+base,alarm of orcrist-AC-TM,baro,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,rate geo profile frontend search,0,0,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,frontend geo search profile memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,memcached-profile profile geo frontend search,0,0,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,rate geo profile frontend search,0,0,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,frontend memcached-profile search memcached-reserve reservation,1,1,1
+base,alarm of pca-TM,simplerca,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,mongodb-recommendation mongodb-profile mongodb-user mongodb-geo mongodb-rate,0,0,0
+base,alarm of pca-TM,baro,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,rate geo profile frontend search,0,0,1
+base,alarm of pca-TM,pca-TM,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,search memcached-profile memcached-reserve profile memcached-rate,0,0,0
+base,injection,simplerca,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,mongodb-user profile memcached-profile recommendation search,0,0,0
+base,injection,baro,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,memcached-rate rate mongodb-user mongodb-recommendation profile,0,0,0
+base,injection,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,frontend rate memcached-rate memcached-reserve reservation,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,rate memcached-reserve memcached-rate frontend reservation,0,0,1
+base,injection,pca-TM,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,memcached-reserve rate memcached-rate reservation memcached-profile,0,0,0
+base,alarm of orcrist-AC-TM,simplerca,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,mongodb-user profile memcached-profile frontend memcached-reserve,0,0,1
+base,alarm of orcrist-AC-TM,baro,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,frontend profile memcached-reserve mongodb-rate recommendation,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,frontend rate memcached-rate memcached-reserve reservation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,mongodb-user profile memcached-profile frontend memcached-reserve,0,0,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,frontend profile memcached-reserve mongodb-rate recommendation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,rate memcached-reserve memcached-rate frontend reservation,0,0,1
+base,alarm of pca-TM,simplerca,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,mongodb-user memcached-profile profile frontend search,0,0,1
+base,alarm of pca-TM,baro,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,memcached-profile profile frontend mongodb-user search,0,1,1
+base,alarm of pca-TM,pca-TM,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,memcached-reserve rate memcached-rate reservation memcached-profile,0,0,0
+base,injection,simplerca,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,mongodb-rate mongodb-profile memcached-rate reservation memcached-reserve,0,0,0
+base,injection,baro,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve user memcached-rate rate mongodb-reservation,0,0,0
+base,injection,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,frontend search profile geo rate,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,profile search frontend memcached-rate geo,0,1,1
+base,injection,pca-TM,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-rate,0,0,0
+base,alarm of orcrist-AC-TM,simplerca,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,reservation memcached-reserve rate geo recommendation,0,0,0
+base,alarm of orcrist-AC-TM,baro,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve rate reservation mongodb-geo geo,0,0,0
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,frontend search rate memcached-rate geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,reservation memcached-reserve rate geo recommendation,0,0,0
+base,alarm of orcrist-AC-TM-PoE,baro,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve rate reservation mongodb-geo geo,0,0,0
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,frontend memcached-rate geo search profile,1,1,1
+base,alarm of pca-TM,simplerca,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve reservation rate mongodb-rate profile,0,0,0
+base,alarm of pca-TM,baro,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve rate reservation mongodb-geo profile,0,0,0
+base,alarm of pca-TM,pca-TM,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-rate geo recommendation rate search,0,0,0
+base,injection,simplerca,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search mongodb-user user mongodb-reservation rate,1,1,1
+base,injection,baro,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,user search mongodb-reservation memcached-rate memcached-reserve,0,1,1
+base,injection,orcrist-AC-TM,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search geo rate frontend memcached-reserve,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search geo frontend reservation mongodb-geo,1,1,1
+base,injection,pca-TM,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search memcached-reserve,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search mongodb-user memcached-profile profile reservation,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search memcached-rate profile rate reservation,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search geo rate frontend memcached-reserve,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search mongodb-user memcached-profile profile reservation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search memcached-rate profile rate reservation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search geo frontend reservation memcached-reserve,1,1,1
+base,alarm of pca-TM,simplerca,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search mongodb-user memcached-profile profile reservation,1,1,1
+base,alarm of pca-TM,baro,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search memcached-rate profile rate reservation,1,1,1
+base,alarm of pca-TM,pca-TM,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search memcached-reserve reservation rate memcached-profile,1,1,1
+base,injection,simplerca,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search mongodb-geo mongodb-rate mongodb-profile rate,1,1,1
+base,injection,baro,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search mongodb-geo user mongodb-rate memcached-rate,1,1,1
+base,injection,orcrist-AC-TM,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search frontend geo,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search,1,1,1
+base,injection,pca-TM,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search memcached-reserve,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search mongodb-geo mongodb-rate rate profile,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,mongodb-geo search mongodb-rate profile reservation,0,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search frontend memcached-reserve memcached-profile rate,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search mongodb-geo memcached-profile profile reservation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,mongodb-geo search memcached-rate memcached-profile profile,0,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search memcached-reserve frontend geo mongodb-reservation,1,1,1
+base,alarm of pca-TM,simplerca,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search mongodb-geo mongodb-rate rate profile,1,1,1
+base,alarm of pca-TM,baro,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,mongodb-geo search mongodb-rate profile reservation,0,1,1
+base,alarm of pca-TM,pca-TM,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search memcached-reserve rate recommendation frontend,1,1,1
+base,injection,simplerca,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search mongodb-profile mongodb-rate memcached-profile memcached-rate,1,1,1
+base,injection,baro,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search mongodb-rate memcached-rate memcached-reserve mongodb-profile,1,1,1
+base,injection,orcrist-AC-TM,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search geo memcached-reserve reservation rate,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search memcached-reserve memcached-rate,1,1,1
+base,injection,pca-TM,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search geo mongodb-user profile mongodb-profile,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search mongodb-user mongodb-geo geo profile,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search memcached-reserve reservation rate geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search geo profile memcached-reserve memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search memcached-reserve mongodb-geo rate geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search memcached-reserve reservation geo rate,1,1,1
+base,alarm of pca-TM,simplerca,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search memcached-reserve geo profile memcached-profile,1,1,1
+base,alarm of pca-TM,baro,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search memcached-reserve mongodb-geo rate geo,1,1,1
+base,alarm of pca-TM,pca-TM,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search memcached-reserve memcached-rate recommendation memcached-profile,1,1,1
+base,injection,simplerca,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile profile mongodb-rate recommendation,1,1,1
+base,injection,baro,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search memcached-rate mongodb-reservation user mongodb-rate,1,1,1
+base,injection,orcrist-AC-TM,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search,1,1,1
+base,injection,pca-TM,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile profile recommendation memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile recommendation mongodb-rate frontend,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search memcached-reserve frontend memcached-profile mongodb-profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile profile recommendation memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile recommendation mongodb-rate frontend,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search frontend memcached-reserve mongodb-reservation memcached-profile,1,1,1
+base,alarm of pca-TM,simplerca,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile profile recommendation memcached-profile,1,1,1
+base,alarm of pca-TM,baro,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile recommendation mongodb-rate frontend,1,1,1
+base,alarm of pca-TM,pca-TM,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search memcached-reserve recommendation memcached-profile reservation,1,1,1
+base,injection,simplerca,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search mongodb-rate geo mongodb-profile mongodb-reservation,1,1,1
+base,injection,baro,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search user mongodb-reservation memcached-reserve mongodb-rate,1,1,1
+base,injection,orcrist-AC-TM,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search,1,1,1
+base,injection,pca-TM,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search geo rate memcached-rate memcached-reserve,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search mongodb-geo mongodb-rate geo rate,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search mongodb-profile user memcached-rate memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search rate memcached-reserve geo memcached-rate,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search mongodb-geo rate geo memcached-rate,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search mongodb-profile memcached-profile mongodb-reservation user,1,1,1
+base,alarm of pca-TM,simplerca,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search rate memcached-reserve geo memcached-rate,1,1,1
+base,alarm of pca-TM,baro,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search mongodb-geo rate geo memcached-rate,1,1,1
+base,alarm of pca-TM,pca-TM,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search memcached-reserve frontend memcached-rate profile,1,1,1
+base,injection,simplerca,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate memcached-profile recommendation profile,1,1,1
+base,injection,baro,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate memcached-rate mongodb-geo recommendation,1,1,1
+base,injection,orcrist-AC-TM,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search memcached-reserve,1,1,1
+base,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search,1,1,1
+base,injection,pca-TM,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search,1,1,1
+base,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate profile memcached-profile mongodb-geo,1,1,1
+base,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate memcached-rate mongodb-geo memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search memcached-reserve frontend profile reservation,1,1,1
+base,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate profile memcached-profile mongodb-geo,1,1,1
+base,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate memcached-rate mongodb-geo memcached-profile,1,1,1
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search memcached-reserve frontend mongodb-reservation reservation,1,1,1
+base,alarm of pca-TM,simplerca,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate recommendation profile mongodb-geo,1,1,1
+base,alarm of pca-TM,baro,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate mongodb-geo recommendation profile,1,1,1
+base,alarm of pca-TM,pca-TM,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search memcached-reserve memcached-profile rate geo,1,1,1
+base+load240,injection,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,profile frontend reservation recommendation user,0,1,1
+base+load240,injection,baro,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-profile recommendation frontend search,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend profile,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend profile,1,1,1
+base+load240,injection,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve profile frontend,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend profile recommendation memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-rate user frontend memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend search mongodb-geo,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend profile recommendation memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-rate user frontend memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend mongodb-reservation mongodb-geo,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend profile recommendation memcached-profile,1,1,1
+base+load240,alarm of pca-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-rate user frontend memcached-profile,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r1,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend profile recommendation,1,1,1
+base+load240,injection,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,profile frontend reservation recommendation user,0,1,1
+base+load240,injection,baro,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend mongodb-rate profile recommendation,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend geo,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend profile,1,1,1
+base+load240,injection,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,frontend reservation profile memcached-profile recommendation,0,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend profile recommendation memcached-rate,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend mongodb-reservation memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,frontend reservation profile memcached-profile recommendation,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend profile recommendation memcached-rate,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend mongodb-reservation memcached-profile,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,frontend reservation profile memcached-profile recommendation,0,1,1
+base+load240,alarm of pca-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend profile recommendation memcached-rate,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r2,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend memcached-reserve recommendation memcached-profile,1,1,1
+base+load240,injection,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,profile frontend reservation recommendation user,0,1,1
+base+load240,injection,baro,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-rate recommendation frontend mongodb-rate,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend search,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve mongodb-reservation frontend,1,1,1
+base+load240,injection,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,frontend reservation mongodb-rate profile rate,0,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend recommendation mongodb-rate profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve geo frontend memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,frontend reservation mongodb-rate profile rate,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend recommendation mongodb-rate profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend memcached-profile profile,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,frontend reservation mongodb-rate profile rate,0,1,1
+base+load240,alarm of pca-TM,baro,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation frontend recommendation mongodb-rate profile,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/cache_port_misconfig_reserve_hotel_res__r3,cache_port_misconfig_reserve,memcached-reserve reservation,reservation memcached-reserve frontend memcached-profile profile,1,1,1
+base+load240,injection,simplerca,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-reserve memcached-rate rate,1,1,1
+base+load240,injection,baro,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate memcached-reserve frontend,0,1,1
+base+load240,injection,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile frontend profile,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile frontend profile,1,1,1
+base+load240,injection,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile frontend profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-reservation mongodb-geo mongodb-profile,0,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation user mongodb-reservation mongodb-geo,0,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation reservation frontend mongodb-reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-reservation mongodb-geo mongodb-profile,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation user mongodb-reservation mongodb-geo,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation reservation frontend profile,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-reservation mongodb-geo mongodb-profile,0,1,1
+base+load240,alarm of pca-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation user mongodb-reservation mongodb-geo,0,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r1,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation reservation frontend profile,1,1,1
+base+load240,injection,simplerca,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-geo recommendation mongodb-recommendation mongodb-rate mongodb-profile,0,1,1
+base+load240,injection,baro,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate mongodb-geo mongodb-rate,0,1,1
+base+load240,injection,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile frontend,1,1,1
+base+load240,injection,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation mongodb-geo recommendation mongodb-profile mongodb-rate,0,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-geo mongodb-rate mongodb-profile,0,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation frontend memcached-profile user,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation mongodb-geo recommendation mongodb-profile mongodb-rate,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-geo mongodb-rate mongodb-profile,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation frontend memcached-profile profile,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation mongodb-geo recommendation mongodb-profile mongodb-rate,0,1,1
+base+load240,alarm of pca-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation mongodb-geo mongodb-rate mongodb-profile,0,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r2,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation profile memcached-profile frontend,1,1,1
+base+load240,injection,simplerca,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation mongodb-rate memcached-rate mongodb-geo,1,1,1
+base+load240,injection,baro,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate mongodb-rate memcached-reserve,0,1,1
+base+load240,injection,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile profile frontend,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile frontend profile,1,1,1
+base+load240,injection,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate mongodb-rate memcached-reserve,0,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate memcached-reserve mongodb-geo,0,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation search memcached-profile geo,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate mongodb-rate memcached-reserve,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate memcached-reserve mongodb-geo,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation frontend memcached-profile search,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate mongodb-rate memcached-reserve,0,1,1
+base+load240,alarm of pca-TM,baro,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,mongodb-recommendation recommendation memcached-rate memcached-reserve mongodb-geo,0,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/consul_misconfig_recommendation_hotel_res__r3,consul_misconfig_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile memcached-reserve memcached-rate,1,1,1
+base+load240,injection,simplerca,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation memcached-profile profile mongodb-profile mongodb-geo,1,1,1
+base+load240,injection,baro,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation mongodb-user mongodb-geo mongodb-rate user,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation frontend,1,1,1
+base+load240,injection,pca-TM,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation search recommendation memcached-profile profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation search memcached-rate mongodb-geo frontend,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation search rate frontend geo,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation memcached-profile rate profile frontend,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation rate memcached-profile profile mongodb-geo,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation memcached-profile frontend mongodb-reservation memcached-reserve,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation search recommendation memcached-profile profile,1,1,1
+base+load240,alarm of pca-TM,baro,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation search memcached-rate mongodb-geo frontend,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/mem_stress_reservation_hotel_res__r1,mem_stress_reservation,reservation,reservation memcached-reserve search rate profile,1,1,1
+base+load240,injection,simplerca,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation memcached-reserve search mongodb-user memcached-profile,1,1,1
+base+load240,injection,baro,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation memcached-reserve memcached-profile memcached-rate mongodb-user,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation,1,1,1
+base+load240,injection,pca-TM,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,,0,0,0
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation search mongodb-profile mongodb-geo user,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation mongodb-geo user mongodb-profile mongodb-reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation rate search geo user,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation search mongodb-profile mongodb-geo user,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation mongodb-geo user mongodb-profile mongodb-reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r2,mem_stress_reservation,reservation,reservation frontend rate profile search,1,1,1
+base+load240,injection,simplerca,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation user mongodb-rate memcached-profile rate,1,1,1
+base+load240,injection,baro,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation user mongodb-reservation memcached-reserve mongodb-rate,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation frontend memcached-profile,1,1,1
+base+load240,injection,pca-TM,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation memcached-profile recommendation profile search,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation mongodb-geo rate search recommendation,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation user memcached-profile frontend rate,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation memcached-profile profile mongodb-profile recommendation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation mongodb-geo search rate recommendation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation frontend memcached-profile mongodb-reservation rate,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation mongodb-rate rate user memcached-profile,1,1,1
+base+load240,alarm of pca-TM,baro,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation mongodb-rate mongodb-geo user mongodb-reservation,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/mem_stress_reservation_hotel_res__r3,mem_stress_reservation,reservation,reservation memcached-reserve memcached-profile mongodb-profile profile,1,1,1
+base+load240,injection,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation profile search memcached-profile,0,1,1
+base+load240,injection,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation frontend user recommendation mongodb-reservation,0,0,1
+base+load240,injection,orcrist-AC-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation search frontend recommendation,0,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation frontend search recommendation,0,1,1
+base+load240,injection,pca-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation frontend search recommendation mongodb-reservation,0,0,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation recommendation search geo,0,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation user memcached-rate mongodb-geo,0,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation search reservation geo recommendation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation recommendation search geo,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation user memcached-rate mongodb-geo,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation search reservation geo recommendation,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation recommendation geo search,0,1,1
+base+load240,alarm of pca-TM,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation mongodb-reservation memcached-rate user mongodb-geo,0,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r1,net_bandwidth_mongodb_reservation,mongodb-reservation,reservation search recommendation geo mongodb-reservation,0,0,1
+base+load240,injection,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation memcached-profile mongodb-recommendation profile search,1,1,1
+base+load240,injection,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,memcached-rate memcached-reserve mongodb-reservation reservation mongodb-recommendation,0,1,1
+base+load240,injection,orcrist-AC-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,,0,0,0
+base+load240,injection,orcrist-AC-TM-PoE,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation,1,1,1
+base+load240,injection,pca-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,,0,0,0
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation recommendation memcached-reserve rate search,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation memcached-rate recommendation mongodb-geo memcached-reserve,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_bandwidth_mongodb_reservation_hotel_res__r2,net_bandwidth_mongodb_reservation,mongodb-reservation,mongodb-reservation memcached-profile frontend reservation search,1,1,1
+base+load240,injection,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,recommendation search memcached-profile mongodb-recommendation mongodb-geo,0,0,0
+base+load240,injection,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,memcached-rate memcached-reserve mongodb-recommendation frontend recommendation,0,0,0
+base+load240,injection,orcrist-AC-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,recommendation,0,0,0
+base+load240,injection,orcrist-AC-TM-PoE,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,frontend,0,0,0
+base+load240,injection,pca-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,,0,0,0
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,search recommendation geo mongodb-user mongodb-rate,0,0,0
+base+load240,alarm of orcrist-AC-TM,baro,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,memcached-rate recommendation mongodb-recommendation rate mongodb-user,0,0,0
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_bandwidth_mongodb_reservation_hotel_res__r3,net_bandwidth_mongodb_reservation,mongodb-reservation,recommendation search mongodb-geo rate reservation,0,0,0
+base+load240,injection,simplerca,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation profile memcached-reserve mongodb-recommendation frontend,1,1,1
+base+load240,injection,baro,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation frontend profile memcached-rate memcached-reserve,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation profile search frontend geo,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation profile frontend search reservation,1,1,1
+base+load240,injection,pca-TM,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation profile frontend search reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo memcached-reserve,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo frontend,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation reservation rate search frontend,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo memcached-reserve,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo frontend,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation reservation frontend memcached-profile rate,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo memcached-reserve,1,1,1
+base+load240,alarm of pca-TM,baro,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation mongodb-recommendation memcached-profile geo frontend,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/net_corrupt_recommendation_hotel_res__r1,net_corrupt_recommendation,recommendation,recommendation reservation profile memcached-reserve search,1,1,1
+base+load240,injection,simplerca,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation profile memcached-reserve mongodb-rate search,1,1,1
+base+load240,injection,baro,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation profile frontend memcached-reserve geo,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation profile frontend search geo,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation profile frontend search geo,1,1,1
+base+load240,injection,pca-TM,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation profile frontend search,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate rate frontend geo,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate frontend geo rate,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation rate geo memcached-profile user,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate rate frontend geo,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate frontend geo rate,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation frontend memcached-profile mongodb-reservation user,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate rate frontend geo,1,1,1
+base+load240,alarm of pca-TM,baro,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation mongodb-rate frontend geo rate,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/net_corrupt_recommendation_hotel_res__r2,net_corrupt_recommendation,recommendation,recommendation frontend memcached-reserve profile rate,1,1,1
+base+load240,injection,simplerca,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,profile recommendation frontend memcached-reserve reservation,0,1,1
+base+load240,injection,baro,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend profile search reservation,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend search profile rate,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend search profile reservation,1,1,1
+base+load240,injection,pca-TM,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend search profile reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation memcached-reserve mongodb-profile frontend profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend memcached-reserve profile geo,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation profile frontend geo reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation memcached-reserve mongodb-profile frontend profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend memcached-reserve profile geo,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend profile reservation memcached-reserve,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation memcached-reserve mongodb-profile frontend profile,1,1,1
+base+load240,alarm of pca-TM,baro,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation frontend memcached-reserve profile geo,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/net_corrupt_recommendation_hotel_res__r3,net_corrupt_recommendation,recommendation,recommendation profile frontend reservation memcached-reserve,1,1,1
+base+load240,injection,simplerca,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate reservation mongodb-reservation user,1,1,1
+base+load240,injection,baro,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation mongodb-reservation user memcached-rate,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation mongodb-reservation memcached-rate search,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve mongodb-reservation reservation frontend memcached-profile,1,1,1
+base+load240,injection,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation mongodb-reservation search memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation mongodb-reservation memcached-profile frontend,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base+load240,alarm of pca-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r1,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation rate memcached-profile memcached-rate,1,1,1
+base+load240,injection,simplerca,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve mongodb-reservation memcached-rate reservation frontend,1,1,1
+base+load240,injection,baro,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate mongodb-rate reservation user,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve search geo reservation memcached-rate,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve mongodb-reservation memcached-profile reservation frontend,1,1,1
+base+load240,injection,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate reservation user rate,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate user reservation rate,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate reservation search memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate reservation user rate,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate user reservation rate,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-profile memcached-rate reservation frontend,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate reservation user rate,1,1,1
+base+load240,alarm of pca-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve memcached-rate user reservation rate,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r2,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation search profile memcached-rate,1,1,1
+base+load240,injection,simplerca,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve mongodb-reservation memcached-rate reservation user,1,1,1
+base+load240,injection,baro,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation mongodb-reservation user memcached-rate,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation mongodb-reservation memcached-rate geo,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve mongodb-reservation reservation memcached-profile memcached-rate,1,1,1
+base+load240,injection,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate profile mongodb-reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate geo memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate profile mongodb-reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-profile mongodb-reservation memcached-rate,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate mongodb-reservation profile,1,1,1
+base+load240,alarm of pca-TM,baro,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation memcached-rate profile mongodb-reservation,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/net_delay_memcached_reserve_hotel_res__r3,net_delay_memcached_reserve,memcached-reserve,memcached-reserve reservation geo rate recommendation,1,1,1
+base+load240,injection,simplerca,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search mongodb-rate geo frontend memcached-profile,1,1,1
+base+load240,injection,baro,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search mongodb-rate memcached-rate user mongodb-reservation,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search geo rate,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search rate geo memcached-profile,1,1,1
+base+load240,injection,pca-TM,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search geo,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile geo rate mongodb-rate,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile mongodb-rate geo mongodb-geo,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile geo reservation memcached-reserve,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile geo rate mongodb-rate,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile mongodb-rate geo mongodb-geo,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile frontend reservation geo,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile geo rate mongodb-rate,1,1,1
+base+load240,alarm of pca-TM,baro,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-profile mongodb-rate geo mongodb-geo,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/net_delay_search_hotel_res__r1,net_delay_search,search,search memcached-reserve memcached-profile memcached-rate reservation,1,1,1
+base+load240,injection,simplerca,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search geo recommendation memcached-rate profile,1,1,1
+base+load240,injection,baro,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search memcached-rate geo rate memcached-profile,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search geo rate,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search geo rate,1,1,1
+base+load240,injection,pca-TM,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search memcached-profile geo rate memcached-rate,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search mongodb-reservation user memcached-rate memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search rate reservation geo mongodb-reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search memcached-profile geo rate memcached-rate,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search mongodb-reservation user memcached-rate memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search rate mongodb-reservation frontend reservation,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search memcached-profile geo rate memcached-rate,1,1,1
+base+load240,alarm of pca-TM,baro,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search mongodb-reservation user memcached-rate memcached-profile,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/net_delay_search_hotel_res__r2,net_delay_search,search,search memcached-reserve reservation rate memcached-rate,1,1,1
+base+load240,injection,simplerca,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,memcached-profile profile mongodb-rate mongodb-profile rate,0,0,0
+base+load240,injection,baro,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,memcached-rate mongodb-rate frontend rate profile,0,1,1
+base+load240,injection,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,search frontend profile geo rate,0,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,frontend profile geo rate search,1,1,1
+base+load240,injection,pca-TM,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,search memcached-profile profile reservation memcached-rate,0,0,0
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,memcached-profile profile frontend rate geo,0,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,frontend profile rate geo search,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,frontend profile geo search rate,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,memcached-profile profile frontend rate geo,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,frontend profile rate geo search,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,frontend memcached-profile geo reservation search,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,mongodb-recommendation mongodb-profile mongodb-user mongodb-geo mongodb-rate,0,0,0
+base+load240,alarm of pca-TM,baro,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,frontend profile rate geo search,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/pod_kill_frontend_hotel_res__r1,pod_kill_frontend,frontend,search memcached-profile profile memcached-rate frontend,0,0,1
+base+load240,injection,simplerca,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,mongodb-user profile memcached-profile recommendation search,0,0,0
+base+load240,injection,baro,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,memcached-rate mongodb-user frontend rate profile,0,1,1
+base+load240,injection,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,frontend rate memcached-rate reservation search,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,rate frontend memcached-rate memcached-reserve reservation,0,1,1
+base+load240,injection,pca-TM,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,rate memcached-rate reservation memcached-reserve memcached-profile,0,0,0
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,mongodb-user profile memcached-profile frontend memcached-reserve,0,0,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,frontend profile recommendation memcached-reserve mongodb-rate,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,frontend rate memcached-rate reservation search,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,mongodb-user profile memcached-profile frontend memcached-reserve,0,0,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,frontend profile recommendation memcached-reserve mongodb-rate,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,rate frontend memcached-rate memcached-reserve reservation,0,1,1
+base+load240,alarm of pca-TM,simplerca,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,mongodb-user memcached-profile profile frontend search,0,0,1
+base+load240,alarm of pca-TM,baro,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,memcached-profile profile frontend search mongodb-user,0,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/pod_kill_frontend_hotel_res__r2,pod_kill_frontend,frontend,rate memcached-rate reservation memcached-reserve memcached-profile,0,0,0
+base+load240,injection,simplerca,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,mongodb-rate mongodb-profile memcached-rate memcached-reserve reservation,0,0,0
+base+load240,injection,baro,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve user memcached-rate rate mongodb-rate,0,0,0
+base+load240,injection,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,frontend search profile rate memcached-rate,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,profile frontend search geo memcached-rate,0,1,1
+base+load240,injection,pca-TM,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-rate,0,0,0
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve reservation rate mongodb-rate profile,0,0,0
+base+load240,alarm of orcrist-AC-TM,baro,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve rate reservation profile mongodb-geo,0,0,0
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,frontend search profile rate memcached-rate,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve reservation rate geo recommendation,0,0,0
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve rate reservation profile recommendation,0,0,0
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,frontend memcached-rate geo profile search,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve reservation rate mongodb-rate profile,0,0,0
+base+load240,alarm of pca-TM,baro,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-reserve rate reservation profile mongodb-geo,0,0,0
+base+load240,alarm of pca-TM,pca-TM,dev/pod_kill_frontend_hotel_res__r3,pod_kill_frontend,frontend,memcached-rate geo search rate recommendation,0,0,0
+base+load240,injection,simplerca,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search mongodb-user user memcached-profile recommendation,1,1,1
+base+load240,injection,baro,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,user search mongodb-reservation memcached-rate memcached-reserve,0,1,1
+base+load240,injection,orcrist-AC-TM,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search geo reservation rate,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search frontend,1,1,1
+base+load240,injection,pca-TM,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search mongodb-user memcached-profile profile reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search profile memcached-rate rate reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search geo reservation rate frontend,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search mongodb-user memcached-profile profile reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search profile memcached-rate rate reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search frontend memcached-profile reservation geo,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search mongodb-user memcached-profile profile reservation,1,1,1
+base+load240,alarm of pca-TM,baro,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search profile memcached-rate rate reservation,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/stress_cpu_search_20_hotel_res__r1,stress_cpu_search_20,search,search memcached-reserve reservation rate memcached-profile,1,1,1
+base+load240,injection,simplerca,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search mongodb-geo mongodb-rate mongodb-profile rate,1,1,1
+base+load240,injection,baro,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search mongodb-geo user mongodb-rate memcached-profile,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search geo,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search frontend,1,1,1
+base+load240,injection,pca-TM,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search mongodb-geo memcached-profile profile reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,mongodb-geo search memcached-profile profile reservation,0,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search geo user frontend memcached-reserve,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search mongodb-geo memcached-profile profile reservation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,mongodb-geo search memcached-profile profile reservation,0,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search frontend mongodb-reservation memcached-profile user,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search mongodb-geo memcached-profile profile reservation,1,1,1
+base+load240,alarm of pca-TM,baro,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,mongodb-geo search memcached-profile profile reservation,0,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/stress_cpu_search_20_hotel_res__r2,stress_cpu_search_20,search,search memcached-reserve profile reservation memcached-rate,1,1,1
+base+load240,injection,simplerca,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search mongodb-profile profile mongodb-rate memcached-rate,1,1,1
+base+load240,injection,baro,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,mongodb-rate memcached-reserve search memcached-rate mongodb-profile,0,1,1
+base+load240,injection,orcrist-AC-TM,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search geo,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search,1,1,1
+base+load240,injection,pca-TM,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search mongodb-rate mongodb-profile user profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,mongodb-rate search mongodb-profile user mongodb-geo,0,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search geo recommendation memcached-rate frontend,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search profile memcached-reserve geo memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search memcached-reserve rate mongodb-geo profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search reservation memcached-reserve memcached-profile profile,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search profile memcached-reserve geo memcached-profile,1,1,1
+base+load240,alarm of pca-TM,baro,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search memcached-reserve rate mongodb-geo profile,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/stress_cpu_search_5_hotel_res__r1,stress_cpu_search_5,search,search memcached-reserve memcached-rate reservation frontend,1,1,1
+base+load240,injection,simplerca,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile mongodb-rate recommendation profile,1,1,1
+base+load240,injection,baro,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search memcached-rate mongodb-rate user mongodb-reservation,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search,1,1,1
+base+load240,injection,pca-TM,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile profile recommendation memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile mongodb-rate frontend recommendation,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search frontend recommendation mongodb-profile memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile profile recommendation memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile mongodb-rate frontend recommendation,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-reservation frontend memcached-profile reservation,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile profile recommendation memcached-profile,1,1,1
+base+load240,alarm of pca-TM,baro,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search mongodb-profile mongodb-rate frontend recommendation,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/stress_cpu_search_5_hotel_res__r2,stress_cpu_search_5,search,search memcached-reserve memcached-profile recommendation reservation,1,1,1
+base+load240,injection,simplerca,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search mongodb-rate mongodb-profile mongodb-reservation profile,1,1,1
+base+load240,injection,baro,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search memcached-reserve user mongodb-reservation mongodb-rate,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search,1,1,1
+base+load240,injection,pca-TM,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search geo rate memcached-rate mongodb-geo,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search mongodb-geo mongodb-rate geo memcached-reserve,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search mongodb-profile user frontend geo,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search rate geo memcached-rate memcached-reserve,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search mongodb-geo memcached-reserve geo rate,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search memcached-profile user frontend mongodb-profile,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search rate geo memcached-rate memcached-reserve,1,1,1
+base+load240,alarm of pca-TM,baro,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search mongodb-geo memcached-reserve geo rate,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/stress_cpu_search_80_hotel_res__r1,stress_cpu_search_80,search,search frontend profile memcached-rate reservation,1,1,1
+base+load240,injection,simplerca,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate recommendation memcached-profile rate,1,1,1
+base+load240,injection,baro,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate mongodb-geo recommendation reservation,1,1,1
+base+load240,injection,orcrist-AC-TM,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search,1,1,1
+base+load240,injection,orcrist-AC-TM-PoE,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search,1,1,1
+base+load240,injection,pca-TM,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search,1,1,1
+base+load240,alarm of orcrist-AC-TM,simplerca,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate profile mongodb-geo memcached-profile,1,1,1
+base+load240,alarm of orcrist-AC-TM,baro,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate memcached-profile mongodb-geo memcached-rate,1,1,1
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search frontend memcached-reserve reservation user,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate recommendation profile mongodb-geo,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,baro,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate mongodb-geo recommendation profile,1,1,1
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search frontend mongodb-reservation reservation geo,1,1,1
+base+load240,alarm of pca-TM,simplerca,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate recommendation profile mongodb-geo,1,1,1
+base+load240,alarm of pca-TM,baro,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search mongodb-rate mongodb-geo recommendation profile,1,1,1
+base+load240,alarm of pca-TM,pca-TM,dev/stress_cpu_search_80_hotel_res__r2,stress_cpu_search_80,search,search memcached-reserve memcached-profile rate geo,1,1,1

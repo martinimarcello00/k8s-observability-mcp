@@ -1,0 +1,29 @@
+training,window,method,top@1 %,top@3 %,top@5 %,faults
+base,injection,simplerca,54.8,74.2,83.9,31
+base,injection,baro,41.9,77.4,90.3,31
+base,injection,orcrist-AC-TM,74.2,87.1,93.5,31
+base,injection,orcrist-AC-TM-PoE,83.9,87.1,93.5,31
+base,injection,pca-TM,83.9,93.5,96.8,31
+base,alarm of orcrist-AC-TM,simplerca,56.7,83.3,93.3,30
+base,alarm of orcrist-AC-TM,baro,46.7,83.3,90.0,30
+base,alarm of orcrist-AC-TM,orcrist-AC-TM,90.0,100.0,100.0,30
+base,alarm of orcrist-AC-TM-PoE,simplerca,53.3,76.7,90.0,30
+base,alarm of orcrist-AC-TM-PoE,baro,46.7,80.0,86.7,30
+base,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,93.3,100.0,100.0,30
+base,alarm of pca-TM,simplerca,53.3,90.0,100.0,30
+base,alarm of pca-TM,baro,46.7,86.7,93.3,30
+base,alarm of pca-TM,pca-TM,93.3,96.7,96.7,30
+base+load240,injection,simplerca,64.5,74.2,83.9,31
+base+load240,injection,baro,41.9,71.0,90.3,31
+base+load240,injection,orcrist-AC-TM,80.6,87.1,93.5,31
+base+load240,injection,orcrist-AC-TM-PoE,80.6,87.1,93.5,31
+base+load240,injection,pca-TM,77.4,96.8,96.8,31
+base+load240,alarm of orcrist-AC-TM,simplerca,53.3,83.3,93.3,30
+base+load240,alarm of orcrist-AC-TM,baro,43.3,83.3,90.0,30
+base+load240,alarm of orcrist-AC-TM,orcrist-AC-TM,93.3,100.0,100.0,30
+base+load240,alarm of orcrist-AC-TM-PoE,simplerca,50.0,80.0,86.7,30
+base+load240,alarm of orcrist-AC-TM-PoE,baro,43.3,83.3,86.7,30
+base+load240,alarm of orcrist-AC-TM-PoE,orcrist-AC-TM-PoE,90.0,100.0,100.0,30
+base+load240,alarm of pca-TM,simplerca,53.3,93.3,100.0,30
+base+load240,alarm of pca-TM,baro,40.0,86.7,93.3,30
+base+load240,alarm of pca-TM,pca-TM,90.0,96.7,100.0,30
