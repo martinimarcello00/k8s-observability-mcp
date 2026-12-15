@@ -57,72 +57,45 @@ def get_jaeger_api():
 
 mcp = FastMCP("Cluster API MCP")
 
+NETWORK_NOTE = "Zero network errors and drops does not rule out a network fault: loss, delay and corruption on the path leave these counters at 0. Check the traces."
+
+def usage(resource_name: str, resource_type: str, minutes: Optional[int] = None) -> dict:
+    """Usage of a pod, or of every pod behind a service"""
+    api = get_prometheus_api()
+    if resource_type == "pod":
+        return {**api.get_pod_usage(resource_name, minutes), "note": NETWORK_NOTE}
+    pods = api.get_pods_from_service(resource_name)
+    if not pods["pods"]:  # unknown service, or no pod behind it: the answer says which
+        return pods
+    return {"service_name": resource_name, "pods": [api.get_pod_usage(pod["pod_name"], minutes) for pod in pods["pods"]], "note": NETWORK_NOTE}
+
 @mcp.tool(
     title="get_metrics",
-    description="Retrieve all instant Prometheus metrics for a specific Kubernetes pod or service. Returns comprehensive metrics including CPU, memory, network, and container specifications.",
+    description="Retrieve what a Kubernetes pod or service uses now, from Prometheus: CPU cores (total, user, system), CPU throttling, memory, threads, network traffic, errors and drops, and its CPU and memory limits when set. Rates are per second over the last two minutes. Use get_metrics_range to compare with earlier values.",
 )
 def get_metrics(
     resource_name: Annotated[str, Field(description="The exact name of the Kubernetes resource to retrieve metrics for.")],
-    resource_type: Annotated[Literal["pod","service"], Field(description="Type of Kubernetes resource. 'pod' returns metrics for a single pod. 'service' returns aggregated metrics for all pods behind the service.")]
+    resource_type: Annotated[Literal["pod","service"], Field(description="Type of Kubernetes resource. 'pod' returns metrics for a single pod. 'service' returns the metrics of each pod behind the service.")]
         
 ) -> dict:
-    """Get all the Prometheus metrics associated with a specific cluster resource"""
-    api = get_prometheus_api()
-    if resource_type == "pod":
-        return api.get_pod_metrics(resource_name)
-    else:
-        pods = api.get_pods_from_service(resource_name)
-        
-        if "error" in pods.keys():
-            return pods
-        
-        # Aggregate metrics from all pods in the service
-        service_metrics = {
-            "service_name": resource_name,
-            "pods": []
-        }
-        
-        for pod in pods["pods"]:
-            pod_metrics = api.get_pod_metrics(pod["pod_name"])
-            service_metrics["pods"].append(pod_metrics)
-        
-        return service_metrics
+    """Get the current Prometheus metrics of a pod or service"""
+    return usage(resource_name, resource_type)
 
 @mcp.tool(
     title="get_metrics_range",
-    description="Retrieve historical Prometheus metrics for a specific Kubernetes pod or service over a time range."
+    description="Retrieve the same metrics as get_metrics as series over the last minutes, at most 30 points, oldest first, with the time of the first and last point. null marks a point without data."
 )  
 def get_metrics_range(
     resource_name: Annotated[str, Field(description="The exact name of the Kubernetes resource to retrieve metrics for.")],
-    resource_type: Annotated[Literal["pod","service"], Field(description="Type of Kubernetes resource. 'pod' returns metrics for a single pod. 'service' returns aggregated metrics for all pods behind the service.")],
+    resource_type: Annotated[Literal["pod","service"], Field(description="Type of Kubernetes resource. 'pod' returns metrics for a single pod. 'service' returns the metrics of each pod behind the service.")],
     time_range_minutes: Annotated[int, Field(description="The time range in minutes to retrieve historical metrics from now. Must be at least 1 minute.", ge=1)]
 ) -> dict:
     """Get historical Prometheus metrics for a resource over a specified time range from now"""
-    api = get_prometheus_api()
-    if resource_type == "pod":
-        return api.get_pod_metrics_range(resource_name, time_range_minutes)
-    else:
-        pods = api.get_pods_from_service(resource_name)
-        
-        if "error" in pods.keys():
-            return pods
-        
-        # Aggregate metrics from all pods in the service
-        service_metrics = {
-            "service_name": resource_name,
-            "time_range_minutes": time_range_minutes,
-            "pods": []
-        }
-        
-        for pod in pods["pods"]:
-            pod_metrics = api.get_pod_metrics_range(pod["pod_name"], time_range_minutes)
-            service_metrics["pods"].append(pod_metrics)
-        
-        return service_metrics
+    return usage(resource_name, resource_type, time_range_minutes)
 
 @mcp.tool(
     title="get_pods_from_service",
-    description="Retrieve all Kubernetes pods that belong to a specific service. Returns pod names and their current status (Running, Pending, etc.)."
+    description="Retrieve all Kubernetes pods that belong to a specific service: name, phase, ready containers, restarts and, for a container that is not running, the reason (CrashLoopBackOff, ImagePullBackOff, Unschedulable...). The phase alone can say Running for a pod that keeps crashing."
 )
 def get_pods_from_service(
     service_name: Annotated[str, Field(description="The exact name of the Kubernetes service to find associated pods for.")]
@@ -147,47 +120,44 @@ def get_cluster_pods_and_services() -> dict:
         "summary": f"Found {len(pods)} pods and {len(services)} services in namespace '{api.namespace}'"
     }
 
+def unknown_name(graph: DataGraph, name: str) -> Optional[dict]:
+    names = graph.get_names()
+    if name in names:
+        return None
+    return {"error": f"'{name}' is not in the service graph. Known names: {', '.join(names) or 'none'}", "service": name}
+
 @mcp.tool(
     title="get_services_used_by",
-    description="Return all the services that are used by the given service to complete its tasks. This shows the service dependency chain - which services the target service calls to fulfill requests."
+    description="Return the services that the given service calls to complete its tasks (services_used) and the services that depend on it (used_by). It accepts databases and caches too: they call no service, and used_by lists the services that use them."
 )
 def get_services_used_by(
-    service: Annotated[str, Field(description="The name of the service to analyze for its service dependencies.")]
+    service: Annotated[str, Field(description="The name of the service, database or cache to analyze.")]
 ) -> dict:
-    """Return all the services that are used by the given service to complete its tasks"""
+    """Return the services that the given service calls and those that depend on it"""
     graph = get_datagraph()
-    services_used = graph.get_services_used_by(service)
-    
-    if isinstance(services_used, str):
-        # Error case
-        return {"error": services_used, "service": service}
-    
-    return {
+    services_used, used_by = graph.get_services_used_by(service), graph.get_used_by(service)
+    return unknown_name(graph, service) or {
         "service": service,
         "services_used": services_used,
-        "count": len(services_used),
-        "summary": f"Service '{service}' uses {len(services_used)} other services to complete its tasks"
+        "used_by": used_by,
+        "summary": f"'{service}' calls {len(services_used)} services and {len(used_by)} services depend on it"
     }
 
 @mcp.tool(
     title="get_dependencies",
-    description="Retrieves all dependencies for a specified service from kubernetes cluster. Dependencies include databases and other infrastructure components."
+    description="Retrieve the databases and caches that the given service uses, with their type, and the services that depend on it (used_by)."
 )
 def get_dependencies(
     service: Annotated[str, Field(description="The name of the service to analyze for its infrastructure dependencies.")]
 ) -> dict:
     """Retrieves all dependencies (databases, external services, etc.) for a specified service"""
     graph = get_datagraph()
-    dependencies = graph.get_dependencies(service)
-    
-    if isinstance(dependencies, str):
-        # Error case
-        return {"error": dependencies, "service": service}
-    
-    return {
+    dependencies, used_by = graph.get_dependencies(service), graph.get_used_by(service)
+    return unknown_name(graph, service) or {
         "service": service,
         "dependencies": dependencies,
-        "summary": f"Service '{service}' has {len(dependencies)} infrastructure dependencies"
+        "used_by": used_by,
+        "summary": f"'{service}' uses {len(dependencies)} databases and caches and {len(used_by)} services depend on it"
     }
 
 @mcp.tool(

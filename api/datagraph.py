@@ -24,7 +24,7 @@ class DataGraph():
         try:
             self.driver = GraphDatabase.driver(uri=uri, auth=auth)
         except Exception as e:
-            logger.error("Error creating the driver: ", e)
+            logger.error(f"Error creating the driver: {e}")
         self.services = self.get_services()
 
     def close(self):
@@ -43,7 +43,7 @@ class DataGraph():
             result = session.run(query, parameters)
             response = [record.data() for record in result]  # Convert records to dictionaries
         except Exception as e:
-            logger.error("Query failed:", e)
+            logger.error(f"Query failed: {e}")
         finally: 
             if session is not None:
                 session.close()
@@ -66,7 +66,7 @@ class DataGraph():
                 self.query("MATCH (n) DETACH DELETE n")
                 logger.info("All data has been dropped from the database.")
             except Exception as e:
-                logger.error("Failed to drop all data:", e)
+                logger.error(f"Failed to drop all data: {e}")
         else:
             logger.info("Operation canceled.")
 
@@ -101,7 +101,7 @@ class DataGraph():
                         logger.warning(f"Query {query_count} returned None or failed: {query[:50]}...")
             logger.info(f"Datagraph created successfully. Executed {query_count} queries.")
         except Exception as e:
-            logger.error("Failed to create datagraph:", e)
+            logger.error(f"Failed to create datagraph: {e}")
 
     def get_services(self) -> list:
         """Return all the kubernetes services in the cluster"""
@@ -109,20 +109,26 @@ class DataGraph():
         services = [record["s.name"] for record in result] if result else []
         return services
     
-    def get_services_used_by(self, service: str) -> str | list:
-        """Return all the services that are used by the given service to complete its tasks"""
-        if service not in self.services:
-            return f"The service {service} doesn't exist in the cluster."
+    def get_names(self) -> list:
+        """Every node of the graph: services, databases and caches"""
+        return sorted(record["name"] for record in self.query("MATCH (n) WHERE n.name IS NOT NULL RETURN n.name AS name") or [])
+
+    def get_used_by(self, name: str) -> list:
+        """Return the services that call the given service, or that use the given database or cache"""
+        result = self.query("MATCH (s:Service)-[:CALLS|USES]->(n {name: $name}) RETURN DISTINCT s.name AS name", {"name": name})
+        return sorted(record["name"] for record in result or [])
+
+    def get_services_used_by(self, service: str) -> list:
+        """Return all the services that are used by the given service to complete its tasks: none for a database, a cache or an
+        unknown name"""
         query = "MATCH (s:Service {name: $service_name})-[:CALLS]->(c:Service) RETURN c.name"
         params = {"service_name": service}
         result = self.query(query, params)
         services_used = [record["c.name"] for record in result] if result else []
         return services_used
     
-    def get_dependencies(self, service: str) -> str | dict:
-        """Retrieves all dependencies for a specified service from kubernetes cluster."""
-        if service not in self.services:
-            return f"The service {service} doesn't exist in the cluster."
+    def get_dependencies(self, service: str) -> dict:
+        """The databases and caches of a service, {name: type}: none for a service without any or an unknown name"""
         query = """
         MATCH (s:Service {name: $service_name})-[:USES]->(dependency)
         RETURN dependency.name AS dependencyName, labels(dependency)[0] AS dependencyType
@@ -130,10 +136,7 @@ class DataGraph():
         params = {"service_name": service}
         result = self.query(query, params)
 
-        if result and len(result) > 0:
-            return {record["dependencyName"]: record["dependencyType"] for record in result}
-        else:
-            return f"The service {service} has no dependencies"
+        return {record["dependencyName"]: record["dependencyType"] for record in result or []}
     
     def get_service_summary(self, service: str) -> str:
         """

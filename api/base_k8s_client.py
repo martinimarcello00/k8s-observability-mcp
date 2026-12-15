@@ -19,6 +19,12 @@ def hide_flag_announcement(text: str) -> str:
     hidden, count = FLAG_ANNOUNCEMENT.subn("", text)
     return hidden.rstrip() if count else text
 
+def unscheduled(pod) -> tuple:
+    """(reason, message) of a pod that has no container yet, from its PodScheduled condition when the scheduler refused it."""
+    refused = next((c for c in pod.status.conditions or [] if c.type == "PodScheduled" and c.status == "False"), None)
+    source = refused or pod.status
+    return source.reason or "Unknown", source.message or "Waiting for scheduling or resources."
+
 class BaseK8sClient(ABC):
     """Base class for Kubernetes API interactions"""
     
@@ -96,13 +102,21 @@ class BaseK8sClient(ABC):
             label_selector = ",".join([f"{k}={v}" for k, v in selector.items()])
             pods = self.k8s_client.list_namespaced_pod(self.namespace, label_selector=label_selector)
             
-            results["pods"] = [
-                {
-                    "pod_name": pod.metadata.name,  # type: ignore
-                    "pod_status": pod.status.phase  # type: ignore
+            for pod in pods.items:  # type: ignore
+                # A pod in CrashLoopBackOff has phase Running: the phase alone hides it
+                containers = pod.status.container_statuses or []
+                entry = {
+                    "pod_name": pod.metadata.name,
+                    "pod_status": pod.status.phase,
+                    "ready": f"{sum(bool(c.ready) for c in containers)}/{len(pod.spec.containers)}",
+                    "restarts": sum(c.restart_count for c in containers)
                 }
-                for pod in pods.items  # type: ignore
-            ]
+                waiting = [c.state.waiting.reason for c in containers if c.state and c.state.waiting]
+                if waiting or not containers:
+                    entry["reason"] = ", ".join(map(str, waiting)) or unscheduled(pod)[0]
+                results["pods"].append(entry)
+            if not results["pods"]:
+                results["info"] = f"No pod matches the selector of {service} ({label_selector}): nothing answers the calls to this service."
         except Exception as e:
             results["error"] = f"Failed to get pods for service {service}: {str(e)}"
             

@@ -1,11 +1,46 @@
 from prometheus_api_client import PrometheusConnect
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, List, Any
 from .base_k8s_client import BaseK8sClient
 from .config_manager import ConfigManager
 
 logger = logging.getLogger(__name__)
+
+# cAdvisor samples are 10 to 40 s apart: on recorded runs a 60 s window read 1 rate in 5 more than 10% too low, 120 s 1 in 14
+RATE_WINDOW_S = 120
+MAX_POINTS = 30
+MIB, KIB = 2 ** 20, 2 ** 10
+NETWORK = "container_network_{}_total"
+# name: (cAdvisor metrics, added up; counter read as a per-second rate, or gauge; divided by)
+USAGE = {
+    "cpu_cores": (["container_cpu_usage_seconds_total"], "rate", 1),
+    "cpu_user_cores": (["container_cpu_user_seconds_total"], "rate", 1),
+    "cpu_system_cores": (["container_cpu_system_seconds_total"], "rate", 1),
+    "cpu_throttled_seconds_per_s": (["container_cpu_cfs_throttled_seconds_total"], "rate", 1),
+    "memory_working_set_mib": (["container_memory_working_set_bytes"], "gauge", MIB),
+    "memory_rss_mib": (["container_memory_rss"], "gauge", MIB),
+    "threads": (["container_threads"], "gauge", 1),
+    "network_receive_kib_per_s": ([NETWORK.format("receive_bytes")], "rate", KIB),
+    "network_transmit_kib_per_s": ([NETWORK.format("transmit_bytes")], "rate", KIB),
+    "network_receive_packets_per_s": ([NETWORK.format("receive_packets")], "rate", 1),
+    "network_transmit_packets_per_s": ([NETWORK.format("transmit_packets")], "rate", 1),
+    "network_errors_and_drops_per_s": ([NETWORK.format(f"{way}_{what}") for way in ("receive", "transmit") for what in ("errors", "packets_dropped")], "rate", 1),
+}
+APP = 'container!="", container!="POD"'
+LIMITS = {  # POD stands for the labels of the pod
+    "cpu_cores": f"sum(max by (container) (container_spec_cpu_quota{{POD, {APP}}} / container_spec_cpu_period{{POD, {APP}}}))",
+    "memory_mib": f"sum(max by (container) (container_spec_memory_limit_bytes{{POD, {APP}}})) / {MIB}",
+}
+
+def usage_query(name: str, namespace: str, pod: str, window_s: int) -> str:
+    """PromQL of one USAGE entry. Network counters belong to the pod, the others to its containers; a restarted container has an
+    old and a new series for a while, hence the max by container before the sum."""
+    metrics, kind, unit = USAGE[name]
+    level = 'container="", interface=~"eth0|"' if name.startswith("network") else APP
+    read = lambda metric: f'{metric}{{namespace="{namespace}", pod="{pod}", {level}}}'
+    parts = [f"sum(max by (container) ({f'rate({read(m)}[{window_s}s])' if kind == 'rate' else read(m)}))" for m in metrics]
+    return f"({' + '.join(parts)}) / {unit}"
 
 class PrometheusAPI(BaseK8sClient):
 
@@ -68,7 +103,7 @@ class PrometheusAPI(BaseK8sClient):
         try:
             self.prometheusClient = PrometheusConnect(self.url, disable_ssl=True)
         except Exception as e:
-            logger.error("Error connecting to prometheus server: ", e)
+            logger.error(f"Error connecting to prometheus server: {e}")
         
         # Initialize base class with namespace
         super().__init__(namespace)
@@ -124,65 +159,50 @@ class PrometheusAPI(BaseK8sClient):
 
         return results
     
-    def get_pod_metrics_range(self, pod_name: str, range_minutes: int, step: str = "1m") -> Dict[str, Any]:
+    def get_pod_usage(self, pod_name: str, minutes: Optional[int] = None) -> Dict[str, Any]:
         """
-            Get all metrics (no Istio) for given pod over a time range - TIME SERIES VALUES.
-            
-            Args:
-                pod_name (str): Pod name
-                range_minutes (int): Time range in minutes from now backwards
-                step (str): Query resolution step (e.g., "15s", "1m", "5m")
-        """
-        
-        all_metrics = self.normal_metrics + self.network_metrics
-        # Remove duplicates
-        all_metrics = list(set(all_metrics))
-        
-        results = {
-            "resource_type": "pod",
-            "resource_namespace": self.namespace,
-            "resource_name": pod_name,
-            "time_range_minutes": range_minutes,
-            "step": step,
-            "metrics": {}
-        }
+            What a pod uses, as rates and sizes: now, or as a series over the last `minutes`.
 
+            Application containers are summed, without the pause container and the pod total that cAdvisor also exports.
+            The definitions are those of the anomaly models (anomaly/build.py).
+        """
+        result: Dict[str, Any] = {"pod": pod_name}
         # Check if the pod exists
         if pod_name not in self.pods:
-            results["error"] = f"The pod {pod_name} does not exist in the {self.namespace} namespace."
-            return results
-        
-        # Calculate time range
-        end_time = datetime.now()
-        start_time = end_time - timedelta(minutes=range_minutes)
+            result["error"] = f"The pod {pod_name} does not exist in the {self.namespace} namespace."
+            return result
 
-        for metric in all_metrics:
-            try:
-                # Range query
-                query = f'{metric}{{namespace="{self.namespace}", pod=~".*{pod_name}.*"}}'
-                data = self.prometheusClient.custom_query_range(
-                    query=query,
-                    start_time=start_time,
-                    end_time=end_time,
-                    step=step
-                )
-                
-                if data:
-                    # Extract values from time series data
-                    if len(data) > 0 and 'values' in data[0]:
-                        # Extract just the values (not timestamps) from the time series
-                        values = [float(value[1]) for value in data[0]['values']]
-                        results["metrics"][metric] = values
-                    else:
-                        results["metrics"][metric] = None
-                else:
-                    results["metrics"][metric] = None
-                    
-            except Exception as e:
-                results["metrics"][metric] = f"Error: {str(e)}"
+        points = min(MAX_POINTS, minutes) if minutes else 1
+        step = minutes * 60 // points if minutes else 60
+        # The last point is now. Prometheus answers at start, start + step, ...: whole seconds keep the two in line
+        end = datetime.fromtimestamp(int(datetime.now().timestamp()))
+        start = end - timedelta(seconds=(points - 1) * step)
+        times = [int(start.timestamp()) + i * step for i in range(points)]
 
-        return results
-    
+        def read(query: str) -> List[Optional[float]]:
+            data = self.prometheusClient.custom_query_range(query=query, start_time=start, end_time=end, step=f"{step}s")
+            values = {round(float(t)): float(v) for t, v in data[0]["values"]} if data else {}
+            return [float(f"{values[t]:.3g}") if t in values else None for t in times]
+
+        try:
+            usage = {name: read(usage_query(name, self.namespace, pod_name, max(step, RATE_WINDOW_S))) for name in USAGE}
+            limits = {name: read(query.replace("POD,", f'namespace="{self.namespace}", pod="{pod_name}",'))[-1] for name, query in LIMITS.items()}
+        except Exception as e:
+            logger.error(f"Error querying Prometheus: {e}")
+            result["error"] = f"Failed to read the metrics from Prometheus: {e}"
+            return result
+
+        utc = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%H:%M:%S")
+        if minutes:
+            result.update(first_point_utc=utc(times[0]), last_point_utc=utc(times[-1]), step_s=step)
+        else:
+            result["time_utc"] = utc(times[-1])
+        result["metrics"] = {name: values if minutes else values[-1] for name, values in usage.items() if any(v is not None for v in values)}
+        result["limits"] = {name: value for name, value in limits.items() if value} or "none set"
+        if not result["metrics"]:
+            result["info"] = "Prometheus has no data for this pod in this window: it was not running, or it has just started."
+        return result
+
     def get_pod_triage_metrics(self, pod_name: str) -> Dict[str, Any]:
         """
         Performs a simple triage based on universal, instant metrics without pod specs.

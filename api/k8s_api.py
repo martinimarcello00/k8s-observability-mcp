@@ -1,5 +1,5 @@
 from typing import Optional, Dict, List, Any
-from .base_k8s_client import BaseK8sClient, MECHANISM
+from .base_k8s_client import BaseK8sClient, MECHANISM, unscheduled
 from .config_manager import ConfigManager
 
 class K8sAPI(BaseK8sClient):
@@ -36,18 +36,16 @@ class K8sAPI(BaseK8sClient):
             pod_issues = []
 
             # A pod might not have container_statuses if it's still pending scheduling
-            if not pod.status.container_statuses:
-                # Check if the pod is stuck in a Pending state for a non-container reason
-                if pod.status.phase == 'Pending':
-                    pod_issues.append({
-                        "container_name": "N/A",
-                        "issue_type": "Pod Pending",
-                        "reason": pod.status.reason or "Unknown",
-                        "message": pod.status.message or "Waiting for scheduling or resources."
-                    })
-                continue # Go to the next pod
+            if not pod.status.container_statuses and pod.status.phase == 'Pending':
+                reason, message = unscheduled(pod)
+                pod_issues.append({
+                    "container_name": "N/A",
+                    "issue_type": "Pod Pending",
+                    "reason": reason,
+                    "message": message
+                })
 
-            for container in pod.status.container_statuses:
+            for container in pod.status.container_statuses or []:
                 # 1. Check for containers in a waiting state
                 if container.state.waiting:
                     pod_issues.append({

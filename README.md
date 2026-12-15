@@ -54,7 +54,7 @@ Then connect with your MCP client to use the tools.
 
 - **`get_pods_from_service(service)`**
   - Returns all pods belonging to a specific service
-  - Shows pod names and current status (Running, Pending, etc.)
+  - Shows pod names, phase, ready containers, restarts and why a container is not running
 
 - **`get_cluster_pods_and_services()`**
   - Comprehensive cluster overview
@@ -63,14 +63,14 @@ Then connect with your MCP client to use the tools.
 ### 📊 **Metrics & Observability**
 
 - **`get_metrics(resource_name, resource_type)`**
-  - Retrieves instant Prometheus metrics for a pod or service
+  - Retrieves what a pod or service uses now: CPU cores, throttling, memory, threads, network traffic, errors and drops, and its limits when set
+  - Application containers are summed; counters are read as rates over the last two minutes
   - Parameters:
     - `resource_name`: The exact name of the Kubernetes resource
     - `resource_type`: Either "pod" or "service"
-  - Returns CPU, memory, network, thread, and container specifications
 
 - **`get_metrics_range(resource_name, resource_type, time_range_minutes)`**
-  - Historical metrics over a specified time range from Prometheus
+  - The same metrics as series, at most 30 points, with the time of the first and last point
   - Parameters:
     - `resource_name`: The exact name of the Kubernetes resource
     - `resource_type`: Either "pod" or "service"
@@ -87,12 +87,11 @@ Then connect with your MCP client to use the tools.
 ### 🔗 **Service Dependencies & Graph**
 
 - **`get_services_used_by(service)`**
-  - Returns downstream services called by the given service
-  - Shows service dependency chain (who calls whom)
+  - Returns the services called by the given service, and the services that depend on it
+  - Accepts databases and caches too
 
 - **`get_dependencies(service)`**
-  - Retrieves infrastructure dependencies for a service
-  - Includes databases, caches, message queues, etc.
+  - Returns the databases and caches used by a service, and the services that depend on it
 
 ### 🧵 **Distributed Tracing**
 
