@@ -1,10 +1,12 @@
 from mcp.server.fastmcp import FastMCP
+import json
 import logging
 import sys
 import os
 from pydantic import Field
 from typing import Literal, Optional
 from typing_extensions import Annotated
+from anomaly import cards
 from api.config_manager import ConfigManager
 from api.prometheus_api import PrometheusAPI
 from api.log_api import LogAPI
@@ -204,6 +206,30 @@ def get_trace(
     if result is None:
         return {"error": f"Trace with ID '{trace_id}' not found"}
     return result
+
+@mcp.tool(
+    title="get_anomalies",
+    description="Read what the anomaly detector saw when it raised its alarm, or that it raised none: the services it suspects, in order, with the metrics and trace values that moved against what it expected, their neighbours, where failed requests start, new error lines and the calls that changed. It is a snapshot taken once, at the time on its first line, not the present: use the other tools to see what happens now. A suspicion is not a verdict: an anomalous service may only suffer from a neighbour."
+)
+def get_anomalies(
+    service: Annotated[Optional[str], Field(description="A service, database or cache: only its part of the graph, with its neighbours. Omit it for the whole graph.")] = None
+) -> str:
+    """The detector's snapshot (anomaly/detector.py), as text"""
+    path = os.environ.get("ANOMALY_SNAPSHOT")
+    if not path or not os.path.exists(path):
+        return "No snapshot: the anomaly detector is not running or has not finished. This says nothing about the health of the services."
+    with open(path) as f:
+        snapshot = json.load(f)
+    graph = snapshot["graph"]
+    if service is None or graph is None:
+        return snapshot["text"]
+    if service in graph["nodes"]:
+        return cards.render(cards.around(graph, service))
+    row = next((r for r in snapshot["ranking"] if r["service"] == service), None)
+    if row is None:
+        return f"No service '{service}'. The detector watches: {', '.join(sorted(r['service'] for r in snapshot['ranking']))}."
+    return (f"{service}: number {row['rank']} of {len(snapshot['ranking'])} by degree, {row['degree']} (in alarm above 1). It is not in the graph: no new error lines "
+            f"and no failed requests start there, and it is not next to a suspect. In the graph: {', '.join(graph['nodes'])}.")
 
 if __name__ == "__main__":
     config_manager = ConfigManager()

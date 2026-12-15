@@ -111,6 +111,20 @@ Then connect with your MCP client to use the tools.
     - `trace_id`: The unique trace ID to retrieve
   - Includes service, kind, operation, start offset, duration, status, errors, and the calls nobody answered
 
+### 🚨 **Anomaly Detection**
+
+- **`get_anomalies(service=None)`**
+  - What Orcrist, the anomaly detector, saw at its first alarm: the suspected services in order, what moved against the expected values, their neighbours, where failed requests start, new error lines
+  - Parameters:
+    - `service`: only the part of the graph around it (default: the whole graph)
+  - It reads the file named by `ANOMALY_SNAPSHOT`, written by the detector, a process apart (it needs torch and reads Prometheus and Jaeger every 30 s). Start it with the load; it stops at the first new alarm after 5 minutes of settling, or 5 minutes later without one:
+
+```bash
+PYTHONPATH=. poetry run python -m anomaly.detector hotel --out snapshot.json   # or social
+```
+
+  - `python -m anomaly.replay hotel` runs the same detector on the recorded dev runs and compares it with the offline evaluation (`results/online`)
+
 ## Dataset
 
 - 🗂️ The anomaly-detection dataset that `anomaly/build.py` builds from the AIOpsLab Hotel Reservation and Social

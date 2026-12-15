@@ -1,9 +1,16 @@
 # Run from the repo root: PYTHONPATH=. python tests/test_detector.py  (no cluster, no data needed)
 # The detector on a fake app: frontend calls search twice a second, and at FAULT something happens
+import asyncio
+import json
+import os
+from pathlib import Path
+import tempfile
 from types import SimpleNamespace
 
 import numpy as np
 import requests
+
+import mcp_server
 
 from anomaly import build, detector, inputs, typed
 from anomaly.models.orcrist import model as orcrist
@@ -125,5 +132,27 @@ log_api.LogAPI, real = lambda ns: api, log_api.LogAPI
 got = cluster.logs(0)
 assert list(zip(got.service, got.previous, got.message)) == [("search", 1, "before"), ("search", 0, "now"), ("geo", 1, "panic: x"), ("rate", 0, "alive")], got
 log_api.LogAPI = real
+
+# the MCP tool that reads the snapshot
+def ask(**args):
+    answer = asyncio.run(mcp_server.mcp.call_tool("get_anomalies", args))
+    return (answer[0] if isinstance(answer, tuple) else answer)[0].text
+
+
+os.environ.pop("ANOMALY_SNAPSHOT", None)
+assert ask().startswith("No snapshot")
+with tempfile.TemporaryDirectory() as folder:
+    os.environ["ANOMALY_SNAPSHOT"] = str(Path(folder, "snapshot.json"))
+    assert ask().startswith("No snapshot")  # not written yet: not the same as no anomaly
+    found = run(App(mute=FAULT))
+    Path(folder, "snapshot.json").write_text(json.dumps(found))
+    assert ask() == found["text"] and "in alarm since 02:37:30" in found["text"], found["text"]
+    part = ask(service="search")
+    assert "\nsearch [service; Orcrist #1" in part and "frontend -> search" in part and "frontend -> user" not in part and "\n- geo" in part, part
+    far = ask(service="mongodb-user")
+    assert far.startswith("mongodb-user: number") and "not in the graph" in far, far
+    assert "The detector watches: frontend" in ask(service="nginx"), ask(service="nginx")
+    Path(folder, "snapshot.json").write_text(json.dumps(run(App(down=lambda now: True))))
+    assert "no data" in ask(service="search")
 
 print("ok")
