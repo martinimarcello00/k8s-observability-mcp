@@ -76,13 +76,14 @@ Then connect with your MCP client to use the tools.
     - `resource_type`: Either "pod" or "service"
     - `time_range_minutes`: Historical lookback in minutes (minimum 1)
 
-- **`get_logs(resource_name, resource_type, tail=100, important=True)`**
-  - Retrieve pod/service logs with optional keyword filtering
+- **`get_logs(resource_name, resource_type, minutes=5, important=True)`**
+  - Retrieves what a pod or service logged in the last minutes; repeated lines are one message with its count, first and last time
+  - Includes the log of a container that died in the window
   - Parameters:
     - `resource_name`: The exact name of the Kubernetes resource
     - `resource_type`: Either "pod" or "service"
-    - `tail`: Number of recent log lines to retrieve (default: 100)
-    - `important`: If true, filter for ERROR, WARN, CRITICAL keywords (default: true)
+    - `minutes`: How many minutes back to read (default: 5)
+    - `important`: If true, keep only lines about errors, warnings, refused connections, timeouts (default: true)
 
 ### 🔗 **Service Dependencies & Graph**
 

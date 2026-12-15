@@ -3,28 +3,68 @@ from types import SimpleNamespace as NS
 from api.log_api import LogAPI
 
 class FakeK8s:
-    def __init__(self, logs): self.logs = logs  # {container: text}
-    def read_namespaced_pod(self, name, namespace): return NS(spec=NS(containers=[NS(name=c) for c in self.logs]))
-    def read_namespaced_pod_log(self, name, namespace, container, tail_lines): return self.logs[container]
+    """logs: {container: text}; without timestamps every line is written at 10:00:00. Like the real one it obeys since_seconds
+    (now is 10:05:00) and tail_lines, and serves the dead instance with previous=True."""
+    def __init__(self, logs, dead=None): self.logs, self.dead = logs, dead or {}
+    def read_namespaced_pod(self, name, namespace):
+        return NS(spec=NS(containers=[NS(name=c) for c in self.logs]),
+                  status=NS(container_statuses=[NS(name=c, restart_count=int(c in self.dead)) for c in self.logs]))
+    def read_namespaced_pod_log(self, name, namespace, container, timestamps, since_seconds=None, tail_lines=None, previous=False):
+        lines = [l if l.startswith("2026-12-04T") else f"2026-12-04T10:00:00.5Z {l}" for l in (self.dead if previous else self.logs)[container].split("\n")]
+        if since_seconds:
+            lines = [l for l in lines if l[11:19] >= f"{10 + (5 * 60 - since_seconds) // 3600:02}:{(5 * 60 - since_seconds) // 60 % 60:02}:00"]
+        return "\n".join(lines[-tail_lines:] if tail_lines else lines)
 
-def logs_of(containers, important=True):
+def logs_of(containers, important=True, dead=None, minutes=5):
     api = LogAPI.__new__(LogAPI)  # skip k8s init
-    api.namespace, api.pods, api._k8s_client = "ns", ["pod"], FakeK8s(containers)
-    return api.get_pod_logs("pod", important=important)
+    api.namespace, api.pods, api._k8s_client = "ns", ["pod"], FakeK8s(containers, dead)
+    return api.get_pod_logs("pod", minutes, important)
+
+def rows(*args, **kw):
+    """The messages of the answer, without its first line and the times."""
+    return [line.split(" | ", 1)[1] for line in logs_of(*args, **kw).split("\n")[1:]]
 
 # Status codes inside timestamps/IDs are not important; real status codes and text keywords are
-out = logs_of({"payment": '{"level":"info","time":1790674934741,"msg":"Transaction complete."}\n'
+out = rows({"payment": '{"level":"info","time":1790674934741,"msg":"Transaction complete."}\n'
                           '{"level":"warn","msg":"Payment request failed. Invalid token."}\n'
                           'GET /api/cart 404\n'
                           'WARNING: OOMKilled'})
-assert out == ('Found 3 important log entries:\n\n'
-               '{"level":"warn","msg":"Payment request failed. Invalid token."}\n'
-               'GET /api/cart 404\n'
-               'WARNING: OOMKilled'), out
+assert out == ['{"level":"warn","msg":"Payment request failed. Invalid token."}', 'GET /api/cart 404', 'WARNING: OOMKilled'], out
 
 # Single-container pod: logs unchanged. Multi-container pod: every container read, lines prefixed
-assert logs_of({"app": "a\nb"}, important=False) == "a\nb"
-assert logs_of({"server": "ERROR x", "sidecar": "started"}, important=False) == "[server] ERROR x\n[sidecar] started"
+assert rows({"app": "a\nb"}, important=False) == ["a", "b"]
+assert rows({"server": "ERROR x", "sidecar": "started"}, important=False) == ["[server] ERROR x", "[sidecar] started"]
+
+# Social, redis_misconfig (real lines): the line that names the culprit is written 10 times at the start, then one error
+# repeats 21354 times. The last 500 lines do not hold it; as messages it comes first
+flood = ["2026-12-04T10:01:30.5Z Thrift: Fri Dec  4 01:30:02 2026 TSocket::open() connect() <Host: social-graph-service Port: 9090>: Connection refused"] * 10
+flood += [f"2026-12-04T10:0{2 + i // 10000}:{i // 200 % 60:02}.{i % 1000:03}Z [2026-Dec-04 01:30:02.{i}] <error>: (HomeTimelineHandler.h:129:WriteHomeTimeline) Failed to get followers from social-network-service"
+          for i in range(21354)]
+out = logs_of({"home-timeline-service": "\n".join(sorted(flood))}).split("\n")
+assert out[0] == "pod, last 5 min: 21364 important lines of 21364, 2 different messages (count, first and last time UTC, first line):"
+assert out[1].startswith("x10 10:01:30-10:01:30 | Thrift:") and "social-graph-service" in out[1] and out[2].startswith("x21354 10:02:00-10:04:")
+assert len("\n".join(out)) < 500
+# A status code is not a number like the others: 200 and 500 stay two messages
+assert len(rows({"nginx": "GET /a 200 in 12 ms\nGET /a 500 in 13 ms\nGET /a 500 in 14 ms"}, important=False)) == 2
+
+# Three different silences: healthy lines only, nothing in the window, nothing at all
+out = logs_of({"app": "started\nlistening on 8080"})
+assert "2 log lines, none with errors or warnings" in out and "listening on 8080" in out
+out = logs_of({"app": "2026-12-04T09:40:00.5Z panic: no reachable servers"})
+assert "no log line in the last 5 min" in out and "newest of 2026-12-04T09:40:00 UTC" in out and "panic: no reachable servers" in out
+assert logs_of({"app": ""}) == "pod: no log line at all."
+# More minutes reach the older line
+assert "1 important lines of 1" in logs_of({"app": "2026-12-04T09:40:00.5Z panic: no reachable servers"}, minutes=30)
+
+# The panic of a container that died in the window is in its previous instance; in CrashLoopBackOff both reads give the same log
+panic = "2026-12-04T10:03:00.5Z panic: auth error"
+assert rows({"geo": "2026-12-04T10:04:00.5Z starting geo: error"}, dead={"geo": panic}) == ["panic: auth error", "starting geo: error"]
+assert logs_of({"geo": panic}, dead={"geo": panic}).endswith("\n10:03:00 | panic: auth error")
+assert rows({"geo": "2026-12-04T10:04:00.5Z error b"}, dead={"geo": "2026-12-04T09:00:00.5Z panic: an hour ago"}) == ["error b"]
+
+# Over the limit the oldest messages go, and the answer says so
+big = logs_of({"app": "\n".join(f"error {chr(97 + i // 26)}{chr(97 + i % 26)} {'x' * 900}" for i in range(60))}).split("\n")
+assert "older messages left out" in big[1] and " error ch x" in big[-1] and sum(map(len, big)) < 20_500
 
 # Astronomy Shop, real lines (kind cluster 2026-10-01; shipping's WARN from the AIOpsLab run of 2026-08-01): flag
 # evaluations and talk with flagd go, flag announcements keep only their symptom, real failures stay untouched
@@ -38,13 +78,13 @@ ad_failure = ("2026-10-01 17:48:35 - oteldemo.AdService - GetAds Failed with sta
               "trace_id=fd02380c3a864263820e825f306d3174 span_id=1a24202e890b351b trace_flags=01")
 ad_gc = "Feature Flag adManualGc enabled, performing a manual gc now"  # demo 3.1.0 source (AdService.java:242): ad crash-looped before logging it
 lines = "\n".join([shipping_eval, shipping_flagd, fraud, ad_failure, ad_gc])
-assert logs_of({"app": lines}, important=False) == "\n".join([
+assert rows({"app": lines}, important=False) == [
     "2026-10-01 17:49:16 - fraud-detection - sleeping 1 second trace_id=a3338111516b6b73f97c17a8fe211366 span_id=f04b739e4f59eeed trace_flags=03",
     ad_failure,
     "performing a manual gc now",
-])
+]
 # Before, flagd's WARN was among the important lines; now only the real failure is
-assert logs_of({"app": lines}) == "Found 1 important log entries:\n\n" + ad_failure
+assert rows({"app": lines}) == [ad_failure]
 
 # Pod and service lists (real names, AIOpsLab run 2026-08-01): no flagd, so every tool answers "does not exist"
 names = lambda *n: NS(items=[NS(metadata=NS(name=x)) for x in n])

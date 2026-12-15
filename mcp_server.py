@@ -162,37 +162,21 @@ def get_dependencies(
 
 @mcp.tool(
     title="get_logs",
-    description="Retrieve logs from a Kubernetes pod or service with optional filtering for important messages."
+    description="Retrieve what a Kubernetes pod or service logged in the last minutes. Lines equal apart from numbers are one message, with its count, its first and last time (UTC) and its first line, in order of first appearance: the first messages are often the closest to the cause. The log of a container that died in the window is included. Without lines in the window, or without errors, the last lines are returned."
 )
 def get_logs(
     resource_name: Annotated[str, Field(description="The exact name of the Kubernetes resource to retrieve logs from.")],
     resource_type: Annotated[Literal["pod","service"], Field(description="Type of Kubernetes resource. 'pod' returns logs for a single pod. 'service' returns logs for all pods behind the service.")],
-    tail: Annotated[int, Field(description="Number of recent log lines to retrieve.", ge=1)] = 100,
-    important: Annotated[bool, Field(description="If True, filter logs to only include lines with ERROR, WARN, or CRITICAL keywords.")] = True,
+    minutes: Annotated[int, Field(description="How many minutes back from now to read.", ge=1, le=120)] = 5,
+    important: Annotated[bool, Field(description="If True, only lines that mention errors, warnings, refused connections, timeouts or HTTP error codes.")] = True,
 ) -> str:
-    """Retrieves the last log entries of a pod or service with optional filtering for important messages"""
-    log_api_instance = get_log_api()
-    
+    """Retrieves the messages a pod or service logged in the last minutes, with optional filtering for important ones"""
     if resource_type == "pod":
-        return log_api_instance.get_pod_logs(resource_name, tail, important)
-    else:
-        # Get pods from service first
-        api = get_prometheus_api()
-        pods = api.get_pods_from_service(resource_name)
-        
-        if "error" in pods.keys():
-            return f"Error getting pods for service '{resource_name}': {pods['error']}"
-        
-        # Collect logs from all pods in the service
-        service_logs = f"=== Logs for service '{resource_name}' ===\n\n"
-        
-        for pod in pods["pods"]:
-            pod_logs = log_api_instance.get_pod_logs(pod["pod_name"], tail, important)
-            service_logs += f"--- Pod: {pod['pod_name']} ---\n"
-            service_logs += pod_logs
-            service_logs += "\n\n"
-        
-        return service_logs
+        return get_log_api().get_pod_logs(resource_name, minutes, important)
+    pods = get_prometheus_api().get_pods_from_service(resource_name)
+    if not pods["pods"]:  # unknown service, or no pod behind it
+        return pods.get("error") or pods["info"]
+    return "\n\n".join(get_log_api().get_pod_logs(pod["pod_name"], minutes, important) for pod in pods["pods"])
 
 @mcp.tool(
     title="get_traces",

@@ -54,6 +54,9 @@ assert "0/4 nodes" in report["problematic_pods"][1]["container_issues"][0]["mess
 PODS["geo"], PODS["user"] = [], []
 assert "All pods appear healthy" in triage.get_problematic_pods()["info"]
 
+assert call("get_logs", resource_name="frontend", resource_type="service", minutes=7) == "frontend-1 7 True"
+assert "nothing answers" in call("get_logs", resource_name="rate", resource_type="service")
+assert "does not exist" in call("get_logs", resource_name="nope", resource_type="service")
 
 # --- metrics: a Prometheus that answers each query with its own constant series, minus the second point
 asked = []
