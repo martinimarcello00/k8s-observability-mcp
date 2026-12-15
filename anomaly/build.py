@@ -23,6 +23,7 @@ import json
 import math
 import re
 from collections import defaultdict
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -173,16 +174,25 @@ def container_starts(series, services, grid, step):
     return out
 
 
-def channels(attempt_dir, specs, services, grid, step):
-    """[T, S, len(specs)] from the run's Prometheus export, for FEATURES or EXTRA; NaN where a metric was not exported."""
+def exported(attempt_dir, metric):
+    """The series of a metric in the run's Prometheus export; None when it was not exported."""
+    path = Path(attempt_dir) / "prometheus" / f"{metric}.json.gz"
+    if not path.exists():
+        return None
+    with gzip.open(path, "rt") as f:
+        return json.load(f)
+
+
+def channels(read, specs, services, grid, step):
+    """[T, S, len(specs)] for FEATURES or EXTRA. read(metric) gives its Prometheus series, from a run's export (exported)
+    or from a live Prometheus (anomaly/detector.py); NaN where it gives None."""
     x = np.full((len(grid), len(services), len(specs)), np.nan, dtype=np.float64)
     for j, (_, metric, kind, level, *rest) in enumerate(specs):
-        path = Path(attempt_dir) / "prometheus" / f"{metric}.json.gz"
-        if not path.exists():
-            continue
         labels = rest[0] if rest else {}
-        with gzip.open(path, "rt") as f:
-            series = [s for s in json.load(f) if all(s["metric"].get(k) == v for k, v in labels.items())]
+        series = read(metric)
+        if series is None:
+            continue
+        series = [s for s in series if all(s["metric"].get(k) == v for k, v in labels.items())]
         x[:, :, j] = container_starts(series, services, grid, step) if kind == "event" else feature_matrix(series, kind, level, services, grid, step)
     return x
 
@@ -300,8 +310,9 @@ def build_run(attempt_dir, datagraph_dir, step=30):
     services = datagraph_services(Path(datagraph_dir) / DATAGRAPH[meta["app_scenario"]])
     start = run_meta.get("t_workload", run_meta["t_inject"])
     grid = np.arange(math.ceil(start / step) * step, meta["t_export"], step, dtype=float)
-    x = channels(attempt_dir, FEATURES, services, grid, step)
-    x_extra = channels(attempt_dir, EXTRA, services, grid, step)
+    read = partial(exported, attempt_dir)
+    x = channels(read, FEATURES, services, grid, step)
+    x_extra = channels(read, EXTRA, services, grid, step)
     mask = ~np.isnan(x)
     log = attempt_dir / "logs" / "wrk2.log.gz"
     segments = load_segments(gzip.open(log, "rt").read()) if log.exists() else []

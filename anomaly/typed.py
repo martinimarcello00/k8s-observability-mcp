@@ -47,42 +47,54 @@ def _span_row(trace, s):
 SHARED = ("service", "pod", "operation", "kind", "peer", "status", "error_msg")  # few distinct values in a run
 
 
-def spans(run_dir):
-    """Every span exported for the run, once: a trace that crosses two export blocks comes back in both.
+def span_table(traces):
+    """Every span of the traces, in Jaeger's format, each trace once (the first time it comes).
 
     Column by column, one string object per distinct value: a dict per span, with its own copy of every string,
     took about 1 kB a span, over 5 GB for a 20-min Social session traced at 100%.
     """
     columns, seen, strings = {f: [] for f in SPAN_FIELDS}, set(), {}
+    for trace in traces:
+        if trace["traceID"] in seen:
+            continue
+        seen.add(trace["traceID"])
+        ids = {}  # the trace, span and parent ids of this trace
+        for s in trace["spans"]:
+            row = _span_row(trace, s)
+            for field in ("trace", "span", "parent"):
+                row[field] = ids.setdefault(row[field], row[field])
+            for field in SHARED:
+                row[field] = strings.setdefault(row[field], row[field])
+            for field, value in row.items():
+                columns[field].append(value)
+    return pd.DataFrame(columns, columns=SPAN_FIELDS)
+
+
+def exported_traces(run_dir):
+    """The traces exported for the run, block by block: one that crosses two export blocks comes back in both."""
     for block in sorted((Path(run_dir) / "jaeger").glob("*.json.gz")):
         with gzip.open(block, "rt") as f:
-            for trace in json.load(f):
-                if trace["traceID"] in seen:
-                    continue
-                seen.add(trace["traceID"])
-                ids = {}  # the trace, span and parent ids of this trace
-                for s in trace["spans"]:
-                    row = _span_row(trace, s)
-                    for field in ("trace", "span", "parent"):
-                        row[field] = ids.setdefault(row[field], row[field])
-                    for field in SHARED:
-                        row[field] = strings.setdefault(row[field], row[field])
-                    for field, value in row.items():
-                        columns[field].append(value)
-    return pd.DataFrame(columns, columns=SPAN_FIELDS)
+            yield from json.load(f)
+
+
+def spans(run_dir):
+    """Every span exported for the run, once."""
+    return span_table(exported_traces(run_dir))
 
 
 DATASTORE_OP = re.compile(r"mongo|redis|memcached|mmc", re.I)  # Social names its memcached calls mmc_...
 STORES = ("mongodb", "redis", "memcached")  # the kind of datastore, as it appears in datagraph node names
 
 
-def add_callees(spans, graph):
+def add_callees(spans, graph, learned=None):
     """The spans with two columns more: callee, the datagraph node each client span calls ('' when unknown), and datastore.
 
     The callee is, in order: the service of a child span in another service; for a call nobody answered, the service that
     answered the same caller and operation elsewhere in the run; for a database or cache call (never traced), the only node of
     that kind the caller USES in the datagraph. datastore also reads the operation name, so a USES edge missing from the
     datagraph (Social's user-mention-service and user-memcached) leaves the callee '' but still marks the call.
+    learned: {(caller, operation): callee} of earlier spans, when these are only the last ones of a run (the detector): a
+    service that stopped answering before them keeps its name.
     """
     from anomaly import build
     stores = {name for name, kind in build.datagraph_nodes(graph) if kind in ("Database", "Cache")}
@@ -97,8 +109,8 @@ def add_callees(spans, graph):
     callee = pd.Series("", index=spans.index, dtype=object)
     callee[answered.index] = answered.child
     # ponytail: learned within the run, so an operation never answered in the whole run stays ''; a mapping across runs if that bites
-    learned = (answered.value_counts(["service", "operation", "child"]).reset_index()
-               .drop_duplicates(["service", "operation"]).set_index(["service", "operation"]).child.to_dict())
+    learned = (learned or {}) | (answered.value_counts(["service", "operation", "child"]).reset_index()
+                                 .drop_duplicates(["service", "operation"]).set_index(["service", "operation"]).child.to_dict())
     store_ops = {op for op in spans.operation.unique() if DATASTORE_OP.search(op)}
     is_store_op = client & spans.operation.isin(store_ops)
     for caller, operation in spans.loc[is_store_op, ["service", "operation"]].drop_duplicates().itertuples(index=False):
@@ -158,13 +170,31 @@ def parse_log_line(content):
     return "", "", content
 
 
-def logs(run_dir, service_of=lambda pod: pod.rsplit("-", 2)[0]):
-    """Every container log line of the run (wrk2's excluded: it is the load, parsed by the builder), with kubectl's timestamp.
+def log_table(containers):
+    """The log lines of the containers, (pod, container, previous, lines) each, with kubectl's timestamp in front of a line."""
+    rows = []
+    for pod, container, previous, lines in containers:
+        service = pod.rsplit("-", 2)[0]
+        for line in lines:
+            if line.startswith("unable to retrieve container logs"):  # kubectl's message: the dead container was already removed
+                continue
+            stamp, _, content = line.rstrip("\n").partition(" ")
+            if not content.strip():
+                continue
+            level, source, message = parse_log_line(content)
+            rows.append({"t": stamp, "service": service, "pod": pod, "container": container, "previous": int(previous),
+                         "level": level, "source": source, "message": message})
+    frame = pd.DataFrame(rows, columns=LOG_FIELDS)
+    frame["t"] = pd.to_datetime(frame["t"], utc=True, format="ISO8601").map(lambda x: x.timestamp()) if len(frame) else frame["t"]
+    return frame
+
+
+def exported_logs(run_dir):
+    """The container logs exported for the run, for log_table (wrk2's excluded: it is the load, parsed by the builder).
 
     A container waiting in CrashLoopBackOff has no current instance: kubectl gives the dead one's log both with and without
     --previous, so the current file is skipped when it equals the previous one and the lines are kept once, as previous.
     """
-    rows = []
     for path in sorted((Path(run_dir) / "logs").glob("*.log.gz")):
         if path.name == "wrk2.log.gz":
             continue
@@ -175,18 +205,12 @@ def logs(run_dir, service_of=lambda pod: pod.rsplit("-", 2)[0]):
         if not previous and dead.exists() and gzip.open(dead).read() == gzip.open(path).read():
             continue
         with gzip.open(path, "rt", errors="replace") as f:
-            for line in f:
-                if line.startswith("unable to retrieve container logs"):  # kubectl's message: the dead container was already removed
-                    continue
-                stamp, _, content = line.rstrip("\n").partition(" ")
-                if not content.strip():
-                    continue
-                level, source, message = parse_log_line(content)
-                rows.append({"t": stamp, "service": service_of(pod), "pod": pod, "container": container, "previous": int(previous),
-                             "level": level, "source": source, "message": message})
-    frame = pd.DataFrame(rows, columns=LOG_FIELDS)
-    frame["t"] = pd.to_datetime(frame["t"], utc=True, format="ISO8601").map(lambda x: x.timestamp()) if len(frame) else frame["t"]
-    return frame
+            yield pod, container, previous, f
+
+
+def logs(run_dir):
+    """Every container log line of the run."""
+    return log_table(exported_logs(run_dir))
 
 
 # --- analyses on the span table
