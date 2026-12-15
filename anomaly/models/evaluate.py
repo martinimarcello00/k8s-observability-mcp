@@ -313,29 +313,35 @@ def why(r, k, i, features):
     return out
 
 
+def ranking(r, a, features, top=5):
+    """The first `top` services over the RANK_STEPS steps from step a (last variant), each at the step of the window where
+    its degree peaks."""
+    v, services, w = VARIANTS[-1], [], slice(a, a + RANK_STEPS)
+    for n, i in enumerate(ranked_at(r, v, a)[:top], 1):
+        p = a + int(r.norm[w, i].argmax())
+        rules = tags(r, w, i).split()
+        alarm = bool(r.alarm[v][w, i].any())
+        row = {"service": r.services[i], "rank": n, "degree": round(float(r.norm[p, i]), 2), "in_alarm": alarm,
+               "rules": rules}
+        if r.state is not None:
+            row["state"] = round(float(r.state[p, i]), 2)
+        row["features"] = why(r, p, i, features) if alarm and "absent" not in rules else []
+        services.append(row)
+    return services
+
+
 def localization_rows(r, features, top=5):
     """One row per step where the alarm of some service begins (last variant): the localization at that step."""
     v, rows = VARIANTS[-1], []
     new = starts(r.alarm[v]) & (r.on | r.fault)[:, None]
     for a in np.where(new.any(1))[0]:
-        services, w = [], slice(a, a + RANK_STEPS)
-        for n, i in enumerate(ranked_at(r, v, a)[:top], 1):
-            p = a + int(r.norm[w, i].argmax())  # the step of the window where its degree peaks
-            rules = tags(r, w, i).split()
-            alarm = bool(r.alarm[v][w, i].any())
-            row = {"service": r.services[i], "rank": n, "degree": round(float(r.norm[p, i]), 2), "in_alarm": alarm,
-                   "rules": rules}
-            if r.state is not None:
-                row["state"] = round(float(r.state[p, i]), 2)
-            row["features"] = why(r, p, i, features) if alarm and "absent" not in rules else []
-            services.append(row)
         rows.append({"run": r.id, "role": r.role, "fold": r.fold, "scenario": r.scenario,
                      "targets": [r.services[i] for i in r.targets], "t": int(r.t[a]),
                      "t_utc": datetime.fromtimestamp(r.t[a], timezone.utc).isoformat(timespec="seconds"),
                      "t_ranked": int(r.t[min(a + RANK_STEPS, len(r.t)) - 1]),
                      "minutes_from_injection": round((r.t[a] - r.t_inject) / 60, 1) if r.t_inject else None,
                      "during_fault": bool(r.fault[a]), "new": [r.services[i] for i in np.where(new[a])[0]],
-                     "services": services})
+                     "services": ranking(r, a, features, top)})
     return rows
 
 

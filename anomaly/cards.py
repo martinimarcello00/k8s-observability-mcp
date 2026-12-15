@@ -1,0 +1,267 @@
+"""The informative graph given to the agents: the services Orcrist suspects, their neighbours in the datagraph and what
+traces and logs say explicitly, for one snapshot (docs/sre_agent_orcrist_plan.md, section 5).
+
+    g = graph(ranking, spans, logs, datagraph, t_alarm, t_snap, sampling)
+    print(render(g))
+
+It reads nothing after the snapshot and nothing about the injection, so the offline runs and the live cluster go through
+the same code. Nothing here judges a service: the graph lists facts. Three windows:
+- events (failed requests, new error lines): (t_alarm - LOOKBACK_S, t_snap], because an alarm may rest on two steps;
+- numbers (traffic, latency, shares): the last STEP_S before the snapshot. Over the window of the events a fault that
+  starts halfway through it is diluted: a median would still be the healthy one;
+- normal: the BASE_S before the events, clipped to t_start (the load's start).
+
+ranking: the services in Orcrist's order, the dicts of evaluate.localization_rows (service, degree, in_alarm, rules,
+features); spans: typed.spans through typed.add_callees; logs: typed.logs.
+
+Nodes, the union of (why each is in is kept in its `why`):
+- the services in alarm among the first `top` of the ranking; with none in alarm, the first `top`;
+- their neighbours in the datagraph, `hops` away, in both directions (errors and latency climb to the callers, load can go
+  down to the callees);
+- where the failed requests start (broken_points), from ORIGIN_SHARE of them;
+- the services with new error lines, and the nodes those lines name: who logs is usually the caller, the message names
+  the callee.
+"""
+import re
+
+import numpy as np
+import pandas as pd
+
+from anomaly import build, typed
+
+STEP_S = 30
+LOOKBACK_S = 60  # two steps: a persistent alarm at t rests on the steps ending at t - 30 and t
+BASE_S = 300
+TOP = 3
+TEMPLATES = 3  # error templates shown per service
+ORIGIN_SHARE = 0.1  # a node is an origin when at least this share of the failed requests starts there
+BAD = ("error", "fatal", "warning")
+MASK = re.compile(r"0x[0-9a-f]+|[0-9a-f]{8,}|\d+", re.I)
+# Services whose spans carry an error tag, seen in the dev faults: elsewhere "no error" in the spans says nothing
+TAGS_ERRORS = {"frontend", "search", "nginx-thrift"}
+
+
+def neighbours(edges):
+    """{node: {its callers and callees}} of build.datagraph_edges."""
+    out = {}
+    for a, _, b in edges:
+        out.setdefault(a, set()).add(b)
+        out.setdefault(b, set()).add(a)
+    return out
+
+
+def broken_points(spans):
+    """typed.deepest_errors without trusting the error tags: in every trace with an error, the deepest spans that fail or
+    are a call to a traced service nobody answered, with their origin. Social's C++ services never tag an error, so there the
+    deepest tagged span is always the gateway's; a call without answer shows in the shape of the trace."""
+    s = spans[spans.trace.isin(spans.trace[spans.error == 1].unique())]
+    lonely = typed.unanswered_calls(s)
+    broken = s[(s.error == 1) | s.index.isin(lonely.index[(lonely.callee != "") & ~lonely.datastore])]
+    parent = dict(zip(zip(s.trace, s.span), s.parent))
+    above = set()  # every ancestor of a broken span
+    for t, p in zip(broken.trace, broken.parent):
+        while p and (t, p) not in above:
+            above.add((t, p))
+            p = parent.get((t, p), "")
+    deepest = broken[np.array([k not in above for k in zip(broken.trace, broken.span)], bool)]
+    return deepest.assign(origin=deepest.callee.where((deepest.kind == "client") & (deepest.callee != ""), deepest.service))
+
+
+def origins(spans, points=broken_points):
+    """{node: share of the failed requests that start there}, largest first. points: broken_points, or the rule it was
+    compared with on the dev faults (13/12), typed.deepest_errors: within one hop of the culprit in 11 and 7 runs."""
+    if not (spans.error == 1).any():
+        return {}
+    d = points(spans)
+    return (d.groupby("origin").trace.nunique() / d.trace.nunique()).sort_values(ascending=False).to_dict()
+
+
+def named(message, service, nodes, edges):
+    """The nodes an error line names: by name ('_' read as '-'), or the kind of store ('MongoDB', 'Redis') when `service`
+    uses one of that kind. A name that is also a plain word (Hotel's user, rate) counts only as srv-<name> or <name>:<port>."""
+    text = message.lower().replace("_", "-")
+    hit = {n for n in nodes if re.search(rf"(?<![\w-]){n}(?![\w-])" if "-" in n else rf"\bsrv-{n}\b|(?<![\w.-]){n}:\d", text)}
+    for kind in typed.STORES:
+        used = [b for a, r, b in edges if a == service and r == "USES" and kind in b]
+        if kind in text and len(used) == 1:
+            hit.add(used[0])
+    return hit - {service}
+
+
+def new_errors(logs, t0, t1, nodes, edges):
+    """{service: [{count, level, example, named}]}: the error lines written in (t0, t1] whose template (digits and hashes
+    masked) the service had not written before t0, the most frequent first."""
+    d = logs[logs.level.isin(BAD) & (logs["t"] <= t1)]
+    d = d.assign(template=d.message.str.replace(MASK, "#", regex=True).str[:200])
+    old = set(zip(d.service[d["t"] <= t0], d.template[d["t"] <= t0]))
+    out = {}
+    for (s, _), g in d[d["t"] > t0].groupby(["service", "template"]):
+        if (s, g.template.iloc[0]) not in old:
+            out.setdefault(s, []).append({"count": len(g), "level": g.level.iloc[0], "example": g.message.iloc[0][:200],
+                                          "named": sorted(named(g.message.iloc[0], s, nodes, edges))})
+    return {s: sorted(v, key=lambda e: -e["count"]) for s, v in out.items()}
+
+
+def node_facts(spans, seconds, sampling):
+    """Per service with spans of its own: requests served per second, their p95, the share of its traces where it tagged an
+    error (on any span: Hotel's frontend tags the call that failed, not the request it serves) and where anyone did."""
+    g = spans[(spans.kind == "server") | (spans.parent == "")].groupby("service")
+    own = spans.groupby(["service", "trace"]).error.max()
+    failed = spans.groupby("trace").error.max()
+    through = pd.Series(failed.reindex(own.index.get_level_values("trace")).to_numpy(), own.index)
+    return pd.DataFrame({"rps": g.size() / seconds / sampling, "p95_ms": g.duration_us.quantile(.95) / 1e3,
+                         "errors": own.groupby("service").mean(), "failed": through.groupby("service").mean()}).reindex(list(g.groups))
+
+
+def edge_facts(spans, seconds, sampling):
+    """Per (caller, callee): calls per second, the share that failed (tagged on either side, or unanswered by a traced
+    service), the share unanswered, and the median time spent between the two (the whole call for a store, never traced)."""
+    c = spans[(spans.kind == "client") & (spans.callee != "") & (spans.callee != spans.service)]
+    kids = (spans[spans.parent != ""].groupby(["trace", "parent"]).agg(answer=("duration_us", "first"), failed=("error", "max"))
+            .rename_axis(["trace", "span"]))
+    c = c.join(kids, on=["trace", "span"])
+    lost = c.answer.isna() & ~c.datastore
+    c = c.assign(lost=lost, bad=lost | (c.error == 1) | (c.failed == 1),
+                 net=(c.duration_us - c.answer.where(~c.datastore, 0)).clip(lower=0) / 1e3)
+    g = c.groupby(["service", "callee"])
+    return pd.DataFrame({"rps": g.size() / seconds / sampling, "failed": g.bad.mean(), "unanswered": g.lost.mean(), "net_ms": g.net.median()})
+
+
+def both(facts, spans, t_start, t0, t1, sampling):
+    """facts in the last step before t1 and, as <column>_normal, in (t_start, t0]; a row seen only in one has 0 traffic
+    in the other. A request belongs to the window it starts in, whole: cut at the border, one that failed would look fine."""
+    t = spans.groupby("trace").start_us.transform("min") / 1e6
+    now = facts(spans[(t > t1 - STEP_S) & (t <= t1)], STEP_S, sampling)
+    base = facts(spans[(t > t_start) & (t <= t0)], max(t0 - t_start, 1), sampling)
+    out = now.join(base, how="outer", rsuffix="_normal")
+    return out.fillna({"rps": 0, "rps_normal": 0})
+
+
+def graph(ranking, spans, logs, datagraph, t_alarm, t_snap, sampling, t_start=0, top=TOP, hops=1):
+    """The informative graph as a dict: snapshot, impact, nodes {name: facts, why}, edges [facts]. With no service in alarm
+    (a snapshot someone asked for) t_alarm is the time of the request."""
+    kinds, edges = dict(build.datagraph_nodes(datagraph)), build.datagraph_edges(datagraph)
+    near, t0 = neighbours(edges), t_alarm - LOOKBACK_S
+    t_start = max(t_start, t0 - BASE_S)
+    sec = spans.start_us / 1e6
+    spans = spans[(sec > t_start) & (sec <= t_snap)]
+    evidence = spans[spans.start_us > t0 * 1e6]
+    facts, calls = both(node_facts, spans, t_start, t0, t_snap, sampling), both(edge_facts, spans, t_start, t0, t_snap, sampling)
+    called = {b for a, r, b in edges if r == "CALLS"}
+    entries = [n for n in facts.index if n in kinds and n not in called]
+    entry = max(entries, key=lambda n: facts.rps_normal[n], default=None)
+    why = {}
+
+    def add(node, reason):
+        if node in kinds:
+            why.setdefault(node, []).append(reason)
+
+    rank = {r["service"]: (n, r) for n, r in enumerate(ranking, 1)}
+    seeds = [r["service"] for r in ranking[:top] if r["in_alarm"]] or [r["service"] for r in ranking[:top]]
+    for s in seeds:
+        add(s, f"Orcrist #{rank[s][0]}")
+    ring = seen = set(seeds)
+    for _ in range(hops):
+        step = {}
+        for s in sorted(ring):
+            for b in near.get(s, ()):
+                if b not in seen:
+                    step.setdefault(b, []).append(s)
+        for b, via in step.items():
+            add(b, "neighbour of " + ", ".join(via))
+        ring = set(step)
+        seen = seen | ring
+    start = origins(evidence)
+    for s, share in start.items():
+        if share >= ORIGIN_SHARE:
+            # at the entry it only says that the trace shows nothing deeper: Social's services never tag an error
+            add(s, f"{share:.0%} of the failed requests " + ("show no failure below it" if s == entry else "start here"))
+    errors = new_errors(logs, t0, t_snap, kinds, edges)
+    for s, rows in errors.items():
+        add(s, "new error lines")
+        for n in sorted({n for e in rows for n in e["named"]}):
+            add(n, f"named in the new error lines of {s}")
+
+    row = lambda f, k: {c: None if pd.isna(v) else round(float(v), 4) for c, v in f.loc[k].items()} if k in f.index else None
+    nodes = {}
+    for s, reasons in why.items():
+        n, r = rank.get(s, (None, {}))
+        nodes[s] = {"kind": kinds[s], "why": reasons, "rank": n, "degree": r.get("degree"), "in_alarm": bool(r.get("in_alarm")),
+                    "rules": r.get("rules", []), "features": r.get("features", []), "spans": row(facts, s),
+                    "tags_errors": s in TAGS_ERRORS, "logs": errors.get(s, [])[:TEMPLATES]}
+    links = [{"caller": a, "callee": b, "relation": r, "calls": row(calls, (a, b))} for a, r, b in edges if a in nodes and b in nodes]
+    return {"t_alarm": t_alarm, "t_snap": t_snap, "alarm": any(r["in_alarm"] for r in ranking), "entry": entry, "impact": row(facts, entry) if entry else None,
+            "origins": start, "nodes": nodes, "edges": links}
+
+
+def around(g, service):
+    """The part of a graph about one of its services: its node, the nodes it calls or is called by, the calls between them."""
+    near = {service} | {n for e in g["edges"] if service in (e["caller"], e["callee"]) for n in (e["caller"], e["callee"])}
+    return g | {"nodes": {s: n for s, n in g["nodes"].items() if s in near},
+                "edges": [e for e in g["edges"] if e["caller"] in near and e["callee"] in near]}
+
+
+# --- text for the agents
+
+def num(v):
+    return "?" if v is None else f"{v:.3g}" if abs(v) < 1000 else f"{v:.0f}"
+
+
+def traffic(f, load):
+    """Traffic against normal once the change of the load at the entry is taken out: 1.0x follows the load."""
+    if not f or not f["rps_normal"]:
+        return "no traffic before"
+    return f"traffic {f['rps'] / f['rps_normal'] / load:.1f}x"
+
+
+def changed(f, load):
+    """Whether an edge is worth a line: failures, or traffic or time between the two ends away from normal."""
+    if not f:
+        return False
+    ratio = f["rps"] / f["rps_normal"] / load if f["rps_normal"] else 0
+    slow = f["net_ms"] is not None and f["net_ms_normal"] is not None and f["net_ms"] > 2 * f["net_ms_normal"] + 0.5
+    return (f["failed"] or 0) > 0.01 or not 0.7 < ratio < 1.5 or slow
+
+
+def render(g):
+    """The graph as text. One block per service with a signal, one line for those without; only the calls that moved."""
+    i = g["impact"]
+    load = i["rps"] / i["rps_normal"] if i and i["rps_normal"] and i["rps"] else 1.0
+    utc = lambda t: pd.Timestamp(t, unit="s").strftime("%H:%M:%S")
+    out = [f"SNAPSHOT {utc(g['t_snap'])} UTC | detector: " + (f"in alarm since {utc(g['t_alarm'])}" if g["alarm"] else "no alarm")]
+    if i:
+        out.append(f"IMPACT at {g['entry']}: failed requests {100 * (i['failed'] or 0):.1f}% (normal {100 * (i['failed_normal'] or 0):.1f}%), p95 {num(i['p95_ms'])} ms "
+                   f"(normal {num(i['p95_ms_normal'])}), {num(i['rps'])} req/s (before {num(i['rps_normal'])}). Traffic below is against normal, the change of this load taken out")
+    quiet = []
+    for s, n in g["nodes"].items():
+        f, stuck = n["spans"], n["rules"]
+        head = f"{s} [{n['kind'].lower()}; {'; '.join(n['why'])}]"
+        if f:
+            golden = (f"{traffic(f, load)}, p95 {num(f['p95_ms'])} ms (normal {num(f['p95_ms_normal'])}), "
+                      + (f"errors {100 * (f['errors'] or 0):.1f}%" if n["tags_errors"] else "errors not tagged in its spans"))
+        else:
+            golden = "no spans of its own: see the calls it receives" if n["kind"] != "Service" else "no spans in the window"
+        if not (n["in_alarm"] or n["logs"] or stuck or n["why"][0].startswith("Orcrist")):
+            quiet.append(f"- {head} degree {num(n['degree'])}, {golden}")
+            continue
+        out.append(f"\n{head}")
+        out.append(f"  detector: degree {num(n['degree'])} ({'in alarm' if n['in_alarm'] else 'not in alarm'}){', ' + ', '.join(stuck) if stuck else ''}")
+        for x in n["features"]:
+            normal = f", normal {num(x['normal'][0])}-{num(x['normal'][1])}" if "normal" in x else ""
+            out.append(f"    {x['feature']} {num(x['observed'])} {x['unit']} (expected {num(x['expected'])}{normal}) {x['direction']}, {x['share']:.0%} of the score")
+        out.append(f"  requests: {golden}")
+        for e in n["logs"]:
+            out.append(f"  new {e['level']} line x{e['count']}: {e['example']}")
+    if quiet:
+        out += ["\nNO SIGNAL OF THEIR OWN", *quiet]
+    moved = [e for e in g["edges"] if changed(e["calls"], load)]
+    if moved:
+        out.append("\nCALLS THAT MOVED (caller -> callee)")
+    for e in moved:
+        c = e["calls"]
+        out.append(f"- {e['caller']} -> {e['callee']}: {traffic(c, load)}, failed {100 * (c['failed'] or 0):.0f}%, unanswered {100 * (c['unanswered'] or 0):.0f}%, "
+                   f"time between them {num(c['net_ms'])} ms (normal {num(c['net_ms_normal'])})")
+    still = [f"{e['caller']} -> {e['callee']}" + ("" if e["calls"] else " (no calls seen)") for e in g["edges"] if e not in moved]
+    if still:
+        out.append("\nOTHER CALLS, as normal: " + "; ".join(still))
+    return "\n".join(out)
