@@ -96,18 +96,20 @@ Then connect with your MCP client to use the tools.
 
 ### 🧵 **Distributed Tracing**
 
-- **`get_traces(service_name, only_errors=False)`**
-  - Retrieves traces for a specific service from Jaeger
+- **`get_traces(service_name, only_errors=False, min_duration_ms=None, minutes=5)`**
+  - Retrieves the most recent traces of a service from Jaeger, at most 20, grouped by what to look at
   - Parameters:
-    - `service_name`: The name of the service to retrieve traces for
-    - `only_errors`: If true, return only traces containing errors (default: false)
-  - Returns: traceID, latency_ms, has_error, service sequence
+    - `service_name`: The name of the service, as Jaeger knows it (databases and caches are not traced)
+    - `only_errors`: If true, return only traces where a span of this service failed (default: false)
+    - `min_duration_ms`: If set, return only traces where a span of this service lasted at least this long: network faults often give slow traces and no errors
+    - `minutes`: How many minutes back to search (default: 5)
+  - Returns, for each group: number of traces, start of the newest one, latency, service sequence, error message, some trace IDs and `look_at`, the one call or service where the failure starts or where the time goes (caller, callee, operation, how long the caller waited, whether the callee was reached and how long it worked)
 
 - **`get_trace(trace_id)`**
-  - Retrieves detailed information for a specific trace by ID
+  - Retrieves one trace as a call tree, one line per span
   - Parameters:
     - `trace_id`: The unique trace ID to retrieve
-  - Includes all spans with timestamps, durations, tags, and errors
+  - Includes service, kind, operation, start offset, duration, status, errors, and the calls nobody answered
 
 ## Dataset
 

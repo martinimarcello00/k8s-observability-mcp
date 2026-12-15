@@ -3,7 +3,7 @@ import logging
 import sys
 import os
 from pydantic import Field
-from typing import Literal
+from typing import Literal, Optional
 from typing_extensions import Annotated
 from api.config_manager import ConfigManager
 from api.prometheus_api import PrometheusAPI
@@ -226,28 +226,27 @@ def get_logs(
 
 @mcp.tool(
     title="get_traces",
-    description="Retrieve traces for a specific service, with an option to filter for traces that contain errors. Returns a list of traces, each containing: traceID (unique trace identifier), latency_ms (total trace duration in milliseconds), has_error (boolean indicating if the trace contains errors), and sequence (string showing the service call chain, e.g., 'serviceA -> serviceB -> serviceC')."
+    description="Retrieve the most recent traces of a service, at most 20, grouped by what to look at. Each group reports how many traces it holds, when the newest one started (compare it with the end of the window: a service that stopped answering has only old traces) and, in look_at, where their failure starts or, for traces without errors, where most of their time goes: the problem, the service, the service it calls, the operation, how long the caller waited (duration_ms), whether the callee was reached (reached_callee) and how long it worked (callee_worked_ms). A caller that waited much longer than the callee worked, or a callee never reached, points at the network or at the callee's availability. Network faults often cause slow traces and no errors: search with min_duration_ms too, not only with only_errors. Use get_trace with one of the trace_ids for the full call tree."
 )
 def get_traces(
-        service_name: Annotated[str, Field(description="The name of the service for which to retrieve traces.")],
-        only_errors: Annotated[bool, Field(description="If True, return only traces that contain errors.")] = False
+        service_name: Annotated[str, Field(description="The name of the service for which to retrieve traces. Databases and caches are not traced: use the services that call them.")],
+        only_errors: Annotated[bool, Field(description="If True, return only traces where a span of this service failed.")] = False,
+        min_duration_ms: Annotated[Optional[int], Field(description="If set, return only traces where a span of this service lasted at least this many milliseconds, e.g. 500.", ge=1)] = None,
+        minutes: Annotated[int, Field(description="How many minutes back from now to search.", ge=1, le=60)] = 5
 ) -> dict:
-    
-    jaeger = get_jaeger_api()
-    traces = jaeger.get_processed_traces(service_name, only_errors=only_errors)
-
-    return traces
+    """Get the most recent traces of a service, grouped by the call or service to look at"""
+    return get_jaeger_api().get_processed_traces(service_name, lookback=f"{minutes}m", only_errors=only_errors, min_duration_ms=min_duration_ms,
+                                                 dependencies=get_datagraph().get_dependencies)
 
 @mcp.tool(
     title="get_trace",
-    description="Retrieve detailed information for a specific trace by its trace ID. Returns the complete trace with all spans, including service names, operation names, timestamps, durations, tags, and any errors."
+    description="Retrieve one trace by its trace ID as a call tree: one line per span, indented under its caller, with service, kind, operation, start offset, duration, status, error message and NO ANSWER on calls that the callee never recorded."
 )
 def get_trace(
     trace_id: Annotated[str, Field(description="The unique trace ID to retrieve detailed information for.")]
 ) -> dict:
-    """Get detailed information for a specific trace by trace ID"""
-    jaeger = get_jaeger_api()
-    result = jaeger.get_trace(trace_id)
+    """Get the call tree of a specific trace by trace ID"""
+    result = get_jaeger_api().get_trace_tree(trace_id, get_datagraph().get_dependencies)
     if result is None:
         return {"error": f"Trace with ID '{trace_id}' not found"}
     return result
