@@ -1,0 +1,559 @@
+training,method,variant,run,source,scenario,TP,FN,FP,TN,found,minutes
+base,orcrist-AC-TM,rules,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,orcrist-AC-TM,rules,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,orcrist-AC-TM,rules,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,2,28,0,0,1,0.3
+base,orcrist-AC-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,15,16,0,0,1,8.0
+base,orcrist-AC-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,26,4,0,0,1,1.7
+base,orcrist-AC-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base,orcrist-AC-TM,rules,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,30,0,0,0,1,0.2
+base,orcrist-AC-TM,rules,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base,orcrist-AC-TM,rules,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base,orcrist-AC-TM,rules,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base,orcrist-AC-TM,rules,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base,orcrist-AC-TM,rules,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base,orcrist-AC-TM,rules,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base,orcrist-AC-TM,rules,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base,orcrist-AC-TM,rules,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.1
+base,orcrist-AC-TM,rules,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base,orcrist-AC-TM,rules,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,4,26,0,0,1,0.7
+base,orcrist-AC-TM,rules,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,2,28,0,0,1,0.1
+base,orcrist-AC-TM,rules,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,1,29,0,0,1,0.8
+base,orcrist-AC-TM,rules,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,29,1,0,0,1,1.0
+base,orcrist-AC-TM,rules,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.6
+base,orcrist-AC-TM,rules,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.7
+base,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.8
+base,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.9
+base,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,28,2,0,0,1,1.2
+base,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,10,20,0,0,1,0.9
+base,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.5
+base,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.8
+base,orcrist-AC-TM,rules,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.6
+base,orcrist-AC-TM,rules,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.5
+base,orcrist-AC-TM,rules,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,29,1,0,0,1,1.0
+base,orcrist-AC-TM-PoE,rules,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,orcrist-AC-TM-PoE,rules,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,2,28,0,0,1,0.0
+base,orcrist-AC-TM-PoE,rules,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,2,28,0,0,1,0.3
+base,orcrist-AC-TM-PoE,rules,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,15,16,0,0,1,8.0
+base,orcrist-AC-TM-PoE,rules,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,26,4,0,0,1,1.7
+base,orcrist-AC-TM-PoE,rules,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base,orcrist-AC-TM-PoE,rules,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,29,1,0,0,1,0.7
+base,orcrist-AC-TM-PoE,rules,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base,orcrist-AC-TM-PoE,rules,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base,orcrist-AC-TM-PoE,rules,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base,orcrist-AC-TM-PoE,rules,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base,orcrist-AC-TM-PoE,rules,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base,orcrist-AC-TM-PoE,rules,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base,orcrist-AC-TM-PoE,rules,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base,orcrist-AC-TM-PoE,rules,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.1
+base,orcrist-AC-TM-PoE,rules,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base,orcrist-AC-TM-PoE,rules,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,4,26,0,0,1,0.7
+base,orcrist-AC-TM-PoE,rules,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,1,29,0,0,1,0.6
+base,orcrist-AC-TM-PoE,rules,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,1,29,0,0,1,0.8
+base,orcrist-AC-TM-PoE,rules,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,29,1,0,0,1,1.0
+base,orcrist-AC-TM-PoE,rules,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.6
+base,orcrist-AC-TM-PoE,rules,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.7
+base,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.8
+base,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.9
+base,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,28,2,0,0,1,1.2
+base,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,10,20,0,0,1,0.9
+base,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.5
+base,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.8
+base,orcrist-AC-TM-PoE,rules,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.6
+base,orcrist-AC-TM-PoE,rules,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.0
+base,orcrist-AC-TM-PoE,rules,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,29,1,0,0,1,1.0
+base,pca-TM,rules,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,pca-TM,rules,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,2,28,0,0,1,0.0
+base,pca-TM,rules,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,3,27,0,0,1,0.3
+base,pca-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,13,18,0,0,1,8.0
+base,pca-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,30,0,0,0,1,1.7
+base,pca-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base,pca-TM,rules,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,30,0,0,0,1,0.2
+base,pca-TM,rules,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,30,0,0,0,1,0.1
+base,pca-TM,rules,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,3.4
+base,pca-TM,rules,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base,pca-TM,rules,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base,pca-TM,rules,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base,pca-TM,rules,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base,pca-TM,rules,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base,pca-TM,rules,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.1
+base,pca-TM,rules,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base,pca-TM,rules,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,4,26,0,0,1,0.2
+base,pca-TM,rules,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,3,27,0,0,1,0.1
+base,pca-TM,rules,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,2,28,0,0,1,0.3
+base,pca-TM,rules,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,29,1,0,0,1,1.0
+base,pca-TM,rules,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.6
+base,pca-TM,rules,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.7
+base,pca-TM,rules,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.8
+base,pca-TM,rules,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.9
+base,pca-TM,rules,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,28,2,0,0,1,1.2
+base,pca-TM,rules,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,27,3,0,0,1,0.9
+base,pca-TM,rules,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.5
+base,pca-TM,rules,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.8
+base,pca-TM,rules,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.6
+base,pca-TM,rules,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.5
+base,pca-TM,rules,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,29,1,0,0,1,1.0
+base,art fixed,model,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,art fixed,rules,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,art fixed,authors,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,4,26,0,0,1,0.5
+base,art fixed,model,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,art fixed,rules,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,art fixed,authors,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,3,27,0,0,1,0.0
+base,art fixed,model,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,1,29,0,0,1,0.8
+base,art fixed,rules,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,1,29,0,0,1,0.8
+base,art fixed,authors,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,11,19,0,0,1,0.3
+base,art fixed,model,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,10,21,0,0,1,8.5
+base,art fixed,rules,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,10,21,0,0,1,8.5
+base,art fixed,authors,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,17,14,0,0,1,1.0
+base,art fixed,model,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,20,10,0,0,1,2.2
+base,art fixed,rules,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,20,10,0,0,1,2.2
+base,art fixed,authors,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,24,6,0,0,1,0.7
+base,art fixed,model,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base,art fixed,rules,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base,art fixed,authors,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,7,23,0,0,1,1.2
+base,art fixed,model,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,29,1,0,0,1,0.7
+base,art fixed,rules,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,29,1,0,0,1,0.7
+base,art fixed,authors,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,30,0,0,0,1,0.2
+base,art fixed,model,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base,art fixed,rules,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base,art fixed,authors,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,30,0,0,0,1,0.1
+base,art fixed,model,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base,art fixed,rules,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base,art fixed,authors,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base,art fixed,model,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base,art fixed,rules,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base,art fixed,authors,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base,art fixed,model,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base,art fixed,rules,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base,art fixed,authors,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base,art fixed,model,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base,art fixed,rules,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base,art fixed,authors,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base,art fixed,model,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base,art fixed,rules,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base,art fixed,authors,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.1
+base,art fixed,model,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base,art fixed,rules,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base,art fixed,authors,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base,art fixed,model,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,29,1,0,0,1,0.6
+base,art fixed,rules,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,29,1,0,0,1,0.6
+base,art fixed,authors,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.1
+base,art fixed,model,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base,art fixed,rules,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base,art fixed,authors,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base,art fixed,model,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art fixed,rules,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art fixed,authors,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,7,23,0,0,1,0.2
+base,art fixed,model,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art fixed,rules,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art fixed,authors,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,6,24,0,0,1,0.1
+base,art fixed,model,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art fixed,rules,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art fixed,authors,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,7,23,0,0,1,0.3
+base,art fixed,model,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.5
+base,art fixed,rules,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.5
+base,art fixed,authors,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,30,0,0,0,1,0.5
+base,art fixed,model,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.1
+base,art fixed,rules,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.1
+base,art fixed,authors,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.6
+base,art fixed,model,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.2
+base,art fixed,rules,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.2
+base,art fixed,authors,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,30,0,0,0,1,0.2
+base,art fixed,model,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base,art fixed,rules,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base,art fixed,authors,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,7,23,0,0,1,0.3
+base,art fixed,model,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base,art fixed,rules,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base,art fixed,authors,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,8,22,0,0,1,0.4
+base,art fixed,model,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base,art fixed,rules,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base,art fixed,authors,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,8,22,0,0,1,0.2
+base,art fixed,model,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base,art fixed,rules,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base,art fixed,authors,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,13,17,0,0,1,0.4
+base,art fixed,model,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base,art fixed,rules,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base,art fixed,authors,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,13,17,0,0,1,0.5
+base,art fixed,model,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base,art fixed,rules,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base,art fixed,authors,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,15,15,0,0,1,0.3
+base,art fixed,model,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.1
+base,art fixed,rules,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.1
+base,art fixed,authors,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.6
+base,art fixed,model,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.0
+base,art fixed,rules,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.0
+base,art fixed,authors,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.5
+base,art fixed,model,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.5
+base,art fixed,rules,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.5
+base,art fixed,authors,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,30,0,0,0,1,0.5
+base,art released,model,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,art released,rules,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,art released,authors,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,2,28,0,0,1,0.5
+base,art released,model,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,art released,rules,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base,art released,authors,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,3,27,0,0,1,0.0
+base,art released,model,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,1,29,0,0,1,0.8
+base,art released,rules,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,1,29,0,0,1,0.8
+base,art released,authors,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,7,23,0,0,1,0.3
+base,art released,model,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,10,21,0,0,1,8.5
+base,art released,rules,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,10,21,0,0,1,8.5
+base,art released,authors,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,16,15,0,0,1,1.0
+base,art released,model,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,20,10,0,0,1,2.2
+base,art released,rules,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,20,10,0,0,1,2.2
+base,art released,authors,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,24,6,0,0,1,0.7
+base,art released,model,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base,art released,rules,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base,art released,authors,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,6,24,0,0,1,1.2
+base,art released,model,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,29,1,0,0,1,0.7
+base,art released,rules,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,29,1,0,0,1,0.7
+base,art released,authors,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,30,0,0,0,1,0.2
+base,art released,model,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base,art released,rules,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base,art released,authors,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,30,0,0,0,1,0.1
+base,art released,model,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base,art released,rules,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base,art released,authors,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base,art released,model,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base,art released,rules,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base,art released,authors,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base,art released,model,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base,art released,rules,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base,art released,authors,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base,art released,model,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base,art released,rules,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base,art released,authors,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base,art released,model,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base,art released,rules,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base,art released,authors,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.1
+base,art released,model,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base,art released,rules,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base,art released,authors,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base,art released,model,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,29,1,0,0,1,0.6
+base,art released,rules,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,29,1,0,0,1,0.6
+base,art released,authors,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.1
+base,art released,model,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base,art released,rules,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base,art released,authors,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base,art released,model,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art released,rules,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art released,authors,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,6,24,0,0,1,0.2
+base,art released,model,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art released,rules,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art released,authors,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,6,24,0,0,1,0.1
+base,art released,model,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art released,rules,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base,art released,authors,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,7,23,0,0,1,0.3
+base,art released,model,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.5
+base,art released,rules,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.5
+base,art released,authors,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,30,0,0,0,1,0.5
+base,art released,model,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.1
+base,art released,rules,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.1
+base,art released,authors,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.6
+base,art released,model,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.2
+base,art released,rules,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.2
+base,art released,authors,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,30,0,0,0,1,0.2
+base,art released,model,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base,art released,rules,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base,art released,authors,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,6,24,0,0,1,0.3
+base,art released,model,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base,art released,rules,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base,art released,authors,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,7,23,0,0,1,0.4
+base,art released,model,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base,art released,rules,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base,art released,authors,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,7,23,0,0,1,0.2
+base,art released,model,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base,art released,rules,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base,art released,authors,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,13,17,0,0,1,0.4
+base,art released,model,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base,art released,rules,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base,art released,authors,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,13,17,0,0,1,0.5
+base,art released,model,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base,art released,rules,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base,art released,authors,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,15,15,0,0,1,0.3
+base,art released,model,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.1
+base,art released,rules,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.1
+base,art released,authors,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.6
+base,art released,model,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.0
+base,art released,rules,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.0
+base,art released,authors,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.5
+base,art released,model,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.5
+base,art released,rules,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.5
+base,art released,authors,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,30,0,0,0,1,0.5
+base+load240,orcrist-AC-TM,rules,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,orcrist-AC-TM,rules,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,orcrist-AC-TM,rules,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,3,27,0,0,1,0.3
+base+load240,orcrist-AC-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,15,16,0,0,1,8.0
+base+load240,orcrist-AC-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,26,4,0,0,1,1.7
+base+load240,orcrist-AC-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base+load240,orcrist-AC-TM,rules,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,30,0,0,0,1,0.2
+base+load240,orcrist-AC-TM,rules,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base+load240,orcrist-AC-TM,rules,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base+load240,orcrist-AC-TM,rules,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base+load240,orcrist-AC-TM,rules,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base+load240,orcrist-AC-TM,rules,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base+load240,orcrist-AC-TM,rules,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base+load240,orcrist-AC-TM,rules,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base+load240,orcrist-AC-TM,rules,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.1
+base+load240,orcrist-AC-TM,rules,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base+load240,orcrist-AC-TM,rules,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,4,26,0,0,1,0.7
+base+load240,orcrist-AC-TM,rules,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,2,28,0,0,1,0.1
+base+load240,orcrist-AC-TM,rules,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,1,29,0,0,1,0.8
+base+load240,orcrist-AC-TM,rules,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,29,1,0,0,1,1.0
+base+load240,orcrist-AC-TM,rules,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.6
+base+load240,orcrist-AC-TM,rules,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.7
+base+load240,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.8
+base+load240,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.9
+base+load240,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,28,2,0,0,1,1.2
+base+load240,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,11,19,0,0,1,0.9
+base+load240,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.5
+base+load240,orcrist-AC-TM,rules,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.8
+base+load240,orcrist-AC-TM,rules,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.6
+base+load240,orcrist-AC-TM,rules,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.0
+base+load240,orcrist-AC-TM,rules,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,29,1,0,0,1,1.0
+base+load240,orcrist-AC-TM-PoE,rules,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,orcrist-AC-TM-PoE,rules,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,2,28,0,0,1,0.0
+base+load240,orcrist-AC-TM-PoE,rules,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,2,28,0,0,1,0.3
+base+load240,orcrist-AC-TM-PoE,rules,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,15,16,0,0,1,8.0
+base+load240,orcrist-AC-TM-PoE,rules,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,26,4,0,0,1,1.7
+base+load240,orcrist-AC-TM-PoE,rules,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base+load240,orcrist-AC-TM-PoE,rules,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,29,1,0,0,1,0.7
+base+load240,orcrist-AC-TM-PoE,rules,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base+load240,orcrist-AC-TM-PoE,rules,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base+load240,orcrist-AC-TM-PoE,rules,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base+load240,orcrist-AC-TM-PoE,rules,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base+load240,orcrist-AC-TM-PoE,rules,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base+load240,orcrist-AC-TM-PoE,rules,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base+load240,orcrist-AC-TM-PoE,rules,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base+load240,orcrist-AC-TM-PoE,rules,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.1
+base+load240,orcrist-AC-TM-PoE,rules,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base+load240,orcrist-AC-TM-PoE,rules,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,4,26,0,0,1,0.7
+base+load240,orcrist-AC-TM-PoE,rules,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,1,29,0,0,1,0.6
+base+load240,orcrist-AC-TM-PoE,rules,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,1,29,0,0,1,0.8
+base+load240,orcrist-AC-TM-PoE,rules,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,29,1,0,0,1,1.0
+base+load240,orcrist-AC-TM-PoE,rules,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.6
+base+load240,orcrist-AC-TM-PoE,rules,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.7
+base+load240,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.8
+base+load240,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.9
+base+load240,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,28,2,0,0,1,1.2
+base+load240,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,10,20,0,0,1,0.9
+base+load240,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.5
+base+load240,orcrist-AC-TM-PoE,rules,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.8
+base+load240,orcrist-AC-TM-PoE,rules,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.1
+base+load240,orcrist-AC-TM-PoE,rules,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.0
+base+load240,orcrist-AC-TM-PoE,rules,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,29,1,0,0,1,1.0
+base+load240,pca-TM,rules,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,pca-TM,rules,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,2,28,0,0,1,0.0
+base+load240,pca-TM,rules,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,3,27,0,0,1,0.3
+base+load240,pca-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,13,18,0,0,1,8.0
+base+load240,pca-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,30,0,0,0,1,1.7
+base+load240,pca-TM,rules,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base+load240,pca-TM,rules,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,30,0,0,0,1,0.2
+base+load240,pca-TM,rules,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,30,0,0,0,1,0.1
+base+load240,pca-TM,rules,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,3.4
+base+load240,pca-TM,rules,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base+load240,pca-TM,rules,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base+load240,pca-TM,rules,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base+load240,pca-TM,rules,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base+load240,pca-TM,rules,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base+load240,pca-TM,rules,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.1
+base+load240,pca-TM,rules,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base+load240,pca-TM,rules,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,4,26,0,0,1,0.2
+base+load240,pca-TM,rules,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,3,27,0,0,1,0.1
+base+load240,pca-TM,rules,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,2,28,0,0,1,0.3
+base+load240,pca-TM,rules,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,29,1,0,0,1,1.0
+base+load240,pca-TM,rules,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.6
+base+load240,pca-TM,rules,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.7
+base+load240,pca-TM,rules,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.8
+base+load240,pca-TM,rules,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,29,1,0,0,1,0.9
+base+load240,pca-TM,rules,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,27,3,0,0,1,1.7
+base+load240,pca-TM,rules,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,10,20,0,0,1,0.9
+base+load240,pca-TM,rules,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.5
+base+load240,pca-TM,rules,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,29,1,0,0,1,0.8
+base+load240,pca-TM,rules,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.6
+base+load240,pca-TM,rules,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.5
+base+load240,pca-TM,rules,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,29,1,0,0,1,1.0
+base+load240,art fixed,model,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,art fixed,rules,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,art fixed,authors,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,3,27,0,0,1,0.5
+base+load240,art fixed,model,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,art fixed,rules,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,art fixed,authors,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,4,26,0,0,1,0.0
+base+load240,art fixed,model,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,2,28,0,0,1,0.3
+base+load240,art fixed,rules,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,2,28,0,0,1,0.3
+base+load240,art fixed,authors,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,7,23,0,0,1,0.3
+base+load240,art fixed,model,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,10,21,0,0,1,8.5
+base+load240,art fixed,rules,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,10,21,0,0,1,8.5
+base+load240,art fixed,authors,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,16,15,0,0,1,1.0
+base+load240,art fixed,model,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,20,10,0,0,1,2.2
+base+load240,art fixed,rules,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,20,10,0,0,1,2.2
+base+load240,art fixed,authors,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,23,7,0,0,1,0.7
+base+load240,art fixed,model,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base+load240,art fixed,rules,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base+load240,art fixed,authors,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,6,24,0,0,1,1.2
+base+load240,art fixed,model,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,29,1,0,0,1,0.7
+base+load240,art fixed,rules,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,29,1,0,0,1,0.7
+base+load240,art fixed,authors,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,30,0,0,0,1,0.2
+base+load240,art fixed,model,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base+load240,art fixed,rules,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base+load240,art fixed,authors,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,30,0,0,0,1,0.1
+base+load240,art fixed,model,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base+load240,art fixed,rules,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base+load240,art fixed,authors,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base+load240,art fixed,model,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base+load240,art fixed,rules,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base+load240,art fixed,authors,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base+load240,art fixed,model,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base+load240,art fixed,rules,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base+load240,art fixed,authors,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base+load240,art fixed,model,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base+load240,art fixed,rules,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base+load240,art fixed,authors,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base+load240,art fixed,model,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base+load240,art fixed,rules,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base+load240,art fixed,authors,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.1
+base+load240,art fixed,model,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base+load240,art fixed,rules,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base+load240,art fixed,authors,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base+load240,art fixed,model,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,29,1,0,0,1,0.6
+base+load240,art fixed,rules,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,29,1,0,0,1,0.6
+base+load240,art fixed,authors,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.1
+base+load240,art fixed,model,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base+load240,art fixed,rules,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base+load240,art fixed,authors,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base+load240,art fixed,model,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art fixed,rules,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art fixed,authors,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,7,23,0,0,1,0.2
+base+load240,art fixed,model,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art fixed,rules,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art fixed,authors,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,6,24,0,0,1,0.1
+base+load240,art fixed,model,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art fixed,rules,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art fixed,authors,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,7,23,0,0,1,0.3
+base+load240,art fixed,model,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.5
+base+load240,art fixed,rules,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.5
+base+load240,art fixed,authors,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,30,0,0,0,1,0.5
+base+load240,art fixed,model,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.1
+base+load240,art fixed,rules,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.1
+base+load240,art fixed,authors,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.6
+base+load240,art fixed,model,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.2
+base+load240,art fixed,rules,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.2
+base+load240,art fixed,authors,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,30,0,0,0,1,0.2
+base+load240,art fixed,model,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base+load240,art fixed,rules,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base+load240,art fixed,authors,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,6,24,0,0,1,0.3
+base+load240,art fixed,model,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base+load240,art fixed,rules,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base+load240,art fixed,authors,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,8,22,0,0,1,0.4
+base+load240,art fixed,model,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base+load240,art fixed,rules,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base+load240,art fixed,authors,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,6,24,0,0,1,0.2
+base+load240,art fixed,model,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base+load240,art fixed,rules,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base+load240,art fixed,authors,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,13,17,0,0,1,0.4
+base+load240,art fixed,model,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base+load240,art fixed,rules,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base+load240,art fixed,authors,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,11,19,0,0,1,0.5
+base+load240,art fixed,model,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base+load240,art fixed,rules,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base+load240,art fixed,authors,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,12,18,0,0,1,0.3
+base+load240,art fixed,model,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.1
+base+load240,art fixed,rules,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.1
+base+load240,art fixed,authors,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.6
+base+load240,art fixed,model,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.0
+base+load240,art fixed,rules,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.0
+base+load240,art fixed,authors,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.5
+base+load240,art fixed,model,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.5
+base+load240,art fixed,rules,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.5
+base+load240,art fixed,authors,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,30,0,0,0,1,0.5
+base+load240,art released,model,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,art released,rules,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,art released,authors,dev/mem_stress_graph_social_network__r1,fault-dev,mem_stress_graph,2,28,0,0,1,0.5
+base+load240,art released,model,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,art released,rules,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,1,29,0,0,1,0.5
+base+load240,art released,authors,dev/mem_stress_graph_social_network__r2,fault-dev,mem_stress_graph,3,27,0,0,1,0.0
+base+load240,art released,model,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,2,28,0,0,1,0.3
+base+load240,art released,rules,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,2,28,0,0,1,0.3
+base+load240,art released,authors,dev/mem_stress_graph_social_network__r3,fault-dev,mem_stress_graph,7,23,0,0,1,0.3
+base+load240,art released,model,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,10,21,0,0,1,8.5
+base+load240,art released,rules,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,10,21,0,0,1,8.5
+base+load240,art released,authors,dev/net_bandwidth_home_timeline_redis_social_network__r1,fault-dev,net_bandwidth_home_timeline_redis,16,15,0,0,1,1.0
+base+load240,art released,model,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,20,10,0,0,1,2.2
+base+load240,art released,rules,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,20,10,0,0,1,2.2
+base+load240,art released,authors,dev/net_bandwidth_home_timeline_redis_social_network__r2,fault-dev,net_bandwidth_home_timeline_redis,24,6,0,0,1,0.7
+base+load240,art released,model,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base+load240,art released,rules,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,0,30,0,0,0,
+base+load240,art released,authors,dev/net_bandwidth_home_timeline_redis_social_network__r3,fault-dev,net_bandwidth_home_timeline_redis,6,24,0,0,1,1.2
+base+load240,art released,model,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,29,1,0,0,1,0.7
+base+load240,art released,rules,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,29,1,0,0,1,0.7
+base+load240,art released,authors,dev/net_corrupt_media_social_network__r1,fault-dev,net_corrupt_media,30,0,0,0,1,0.2
+base+load240,art released,model,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base+load240,art released,rules,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,29,1,0,0,1,0.6
+base+load240,art released,authors,dev/net_corrupt_media_social_network__r2,fault-dev,net_corrupt_media,30,0,0,0,1,0.1
+base+load240,art released,model,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base+load240,art released,rules,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base+load240,art released,authors,dev/net_corrupt_media_social_network__r3,fault-dev,net_corrupt_media,30,0,0,0,1,0.4
+base+load240,art released,model,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base+load240,art released,rules,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base+load240,art released,authors,dev/net_delay_home_timeline_social_network__r1,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base+load240,art released,model,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base+load240,art released,rules,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,29,1,0,0,1,0.9
+base+load240,art released,authors,dev/net_delay_home_timeline_social_network__r2,fault-dev,net_delay_home_timeline,30,0,0,0,1,0.4
+base+load240,art released,model,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base+load240,art released,rules,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base+load240,art released,authors,dev/net_loss_graph_redis_social_network__r1,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base+load240,art released,model,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base+load240,art released,rules,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.6
+base+load240,art released,authors,dev/net_loss_graph_redis_social_network__r2,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.1
+base+load240,art released,model,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base+load240,art released,rules,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,29,1,0,0,1,0.7
+base+load240,art released,authors,dev/net_loss_graph_redis_social_network__r3,fault-dev,net_loss_graph_redis,30,0,0,0,1,0.2
+base+load240,art released,model,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,29,1,0,0,1,0.6
+base+load240,art released,rules,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,29,1,0,0,1,0.6
+base+load240,art released,authors,dev/pod_failure_user_timeline_mongodb_social_network__r1,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.1
+base+load240,art released,model,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base+load240,art released,rules,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base+load240,art released,authors,dev/pod_failure_user_timeline_mongodb_social_network__r2,fault-dev,pod_failure_user_timeline_mongodb,30,0,0,0,1,0.4
+base+load240,art released,model,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art released,rules,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art released,authors,dev/pod_kill_unique_id_social_network__r1,fault-dev,pod_kill_unique_id,7,23,0,0,1,0.2
+base+load240,art released,model,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art released,rules,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art released,authors,dev/pod_kill_unique_id_social_network__r2,fault-dev,pod_kill_unique_id,6,24,0,0,1,0.1
+base+load240,art released,model,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art released,rules,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,0,30,0,0,0,
+base+load240,art released,authors,dev/pod_kill_unique_id_social_network__r3,fault-dev,pod_kill_unique_id,7,23,0,0,1,0.3
+base+load240,art released,model,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.5
+base+load240,art released,rules,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.5
+base+load240,art released,authors,dev/redis_misconfig_graph_social_network__r1,fault-dev,redis_misconfig_graph,30,0,0,0,1,0.5
+base+load240,art released,model,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.1
+base+load240,art released,rules,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.1
+base+load240,art released,authors,dev/redis_misconfig_graph_social_network__r2,fault-dev,redis_misconfig_graph,29,1,0,0,1,0.6
+base+load240,art released,model,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.2
+base+load240,art released,rules,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,28,2,0,0,1,1.2
+base+load240,art released,authors,dev/redis_misconfig_graph_social_network__r3,fault-dev,redis_misconfig_graph,30,0,0,0,1,0.2
+base+load240,art released,model,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base+load240,art released,rules,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base+load240,art released,authors,dev/stress_cpu_compose_post_20_social_network__r1,fault-dev,stress_cpu_compose_post_20,5,25,0,0,1,0.3
+base+load240,art released,model,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base+load240,art released,rules,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,0,30,0,0,0,
+base+load240,art released,authors,dev/stress_cpu_compose_post_20_social_network__r2,fault-dev,stress_cpu_compose_post_20,6,24,0,0,1,0.4
+base+load240,art released,model,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base+load240,art released,rules,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base+load240,art released,authors,dev/stress_cpu_compose_post_5_social_network__r1,fault-dev,stress_cpu_compose_post_5,6,24,0,0,1,0.2
+base+load240,art released,model,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base+load240,art released,rules,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,0,30,0,0,0,
+base+load240,art released,authors,dev/stress_cpu_compose_post_5_social_network__r2,fault-dev,stress_cpu_compose_post_5,13,17,0,0,1,0.4
+base+load240,art released,model,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base+load240,art released,rules,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base+load240,art released,authors,dev/stress_cpu_compose_post_80_social_network__r1,fault-dev,stress_cpu_compose_post_80,11,19,0,0,1,0.5
+base+load240,art released,model,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base+load240,art released,rules,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,0,30,0,0,0,
+base+load240,art released,authors,dev/stress_cpu_compose_post_80_social_network__r2,fault-dev,stress_cpu_compose_post_80,12,18,0,0,1,0.3
+base+load240,art released,model,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.1
+base+load240,art released,rules,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.1
+base+load240,art released,authors,dev/wrong_bin_user_mention_social_network__r1,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.6
+base+load240,art released,model,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.0
+base+load240,art released,rules,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.0
+base+load240,art released,authors,dev/wrong_bin_user_mention_social_network__r2,fault-dev,wrong_bin_user_mention,29,1,0,0,1,0.5
+base+load240,art released,model,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.5
+base+load240,art released,rules,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,28,2,0,0,1,1.5
+base+load240,art released,authors,dev/wrong_bin_user_mention_social_network__r3,fault-dev,wrong_bin_user_mention,30,0,0,0,1,0.5

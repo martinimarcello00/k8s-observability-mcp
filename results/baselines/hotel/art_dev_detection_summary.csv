@@ -1,0 +1,19 @@
+training,method,variant,precision,recall,F1,healthy in alarm % test,healthy in alarm % test-unseen,healthy in alarm % noop,faults found %,"minutes to alarm, median"
+base,orcrist-AC-TM,rules,,0.805,,,,,96.6,0.35
+base,orcrist-AC-TM-PoE,rules,,0.814,,,,,100.0,0.5
+base,pca-TM,rules,,0.734,,,,,89.7,0.5
+base,art fixed,model,,0.491,,,,,62.1,0.7
+base,art fixed,rules,,0.492,,,,,62.1,0.7
+base,art fixed,authors,,1.0,,,,,100.0,0.2
+base,art released,model,,0.491,,,,,62.1,0.7
+base,art released,rules,,0.492,,,,,62.1,0.7
+base,art released,authors,,1.0,,,,,100.0,0.2
+base+load240,orcrist-AC-TM,rules,,0.757,,,,,96.6,0.5
+base+load240,orcrist-AC-TM-PoE,rules,,0.793,,,,,96.6,0.5
+base+load240,pca-TM,rules,,0.698,,,,,89.7,0.5
+base+load240,art fixed,model,,0.489,,,,,62.1,0.75
+base+load240,art fixed,rules,,0.49,,,,,62.1,0.75
+base+load240,art fixed,authors,,1.0,,,,,100.0,0.2
+base+load240,art released,model,,0.49,,,,,62.1,0.75
+base+load240,art released,rules,,0.491,,,,,62.1,0.75
+base+load240,art released,authors,,1.0,,,,,100.0,0.2

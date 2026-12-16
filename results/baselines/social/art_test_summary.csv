@@ -1,0 +1,21 @@
+training,version,window,method,top@1 %,top@3 %,top@5 %,faults
+base,fixed,injection,art,96.7,96.7,96.7,30
+base,fixed,injection,art+rules,96.7,100.0,100.0,30
+base,fixed,alarm of orcrist-AC-TM,art,80.0,86.7,90.0,30
+base,fixed,alarm of orcrist-AC-TM,art+rules,93.3,93.3,96.7,30
+base,fixed,alarm of orcrist-AC-TM-PoE,art,76.7,80.0,83.3,30
+base,fixed,alarm of orcrist-AC-TM-PoE,art+rules,93.3,93.3,96.7,30
+base,fixed,alarm of pca-TM,art,80.0,83.3,86.7,30
+base,fixed,alarm of pca-TM,art+rules,93.3,93.3,96.7,30
+base,fixed,alarm of art,art,83.3,86.7,86.7,30
+base,fixed,alarm of art,art+rules,96.7,100.0,100.0,30
+base+load240,fixed,injection,art,96.7,96.7,96.7,30
+base+load240,fixed,injection,art+rules,96.7,100.0,100.0,30
+base+load240,fixed,alarm of orcrist-AC-TM,art,76.7,80.0,80.0,30
+base+load240,fixed,alarm of orcrist-AC-TM,art+rules,93.3,93.3,93.3,30
+base+load240,fixed,alarm of orcrist-AC-TM-PoE,art,76.7,80.0,80.0,30
+base+load240,fixed,alarm of orcrist-AC-TM-PoE,art+rules,93.3,93.3,93.3,30
+base+load240,fixed,alarm of pca-TM,art,73.3,76.7,76.7,30
+base+load240,fixed,alarm of pca-TM,art+rules,93.3,93.3,93.3,30
+base+load240,fixed,alarm of art,art,83.3,86.7,90.0,30
+base+load240,fixed,alarm of art,art+rules,96.7,96.7,100.0,30

@@ -1,0 +1,41 @@
+training,version,window,method,top@1 %,top@3 %,top@5 %,faults
+base,fixed,injection,art,65.5,65.5,65.5,29
+base,fixed,injection,art+rules,65.5,65.5,65.5,29
+base,fixed,alarm of orcrist-AC-TM,art,71.4,78.6,78.6,28
+base,fixed,alarm of orcrist-AC-TM,art+rules,71.4,78.6,78.6,28
+base,fixed,alarm of orcrist-AC-TM-PoE,art,65.5,72.4,72.4,29
+base,fixed,alarm of orcrist-AC-TM-PoE,art+rules,65.5,72.4,72.4,29
+base,fixed,alarm of pca-TM,art,61.5,69.2,73.1,26
+base,fixed,alarm of pca-TM,art+rules,61.5,69.2,73.1,26
+base,fixed,alarm of art,art,83.3,94.4,94.4,18
+base,fixed,alarm of art,art+rules,83.3,94.4,94.4,18
+base,released,injection,art,58.6,58.6,58.6,29
+base,released,injection,art+rules,58.6,58.6,58.6,29
+base,released,alarm of orcrist-AC-TM,art,75.0,78.6,78.6,28
+base,released,alarm of orcrist-AC-TM,art+rules,75.0,78.6,78.6,28
+base,released,alarm of orcrist-AC-TM-PoE,art,65.5,72.4,72.4,29
+base,released,alarm of orcrist-AC-TM-PoE,art+rules,65.5,72.4,72.4,29
+base,released,alarm of pca-TM,art,61.5,69.2,73.1,26
+base,released,alarm of pca-TM,art+rules,61.5,69.2,73.1,26
+base,released,alarm of art,art,83.3,94.4,94.4,18
+base,released,alarm of art,art+rules,83.3,94.4,94.4,18
+base+load240,fixed,injection,art,65.5,65.5,75.9,29
+base+load240,fixed,injection,art+rules,65.5,65.5,75.9,29
+base+load240,fixed,alarm of orcrist-AC-TM,art,71.4,78.6,78.6,28
+base+load240,fixed,alarm of orcrist-AC-TM,art+rules,71.4,78.6,78.6,28
+base+load240,fixed,alarm of orcrist-AC-TM-PoE,art,71.4,78.6,82.1,28
+base+load240,fixed,alarm of orcrist-AC-TM-PoE,art+rules,71.4,78.6,82.1,28
+base+load240,fixed,alarm of pca-TM,art,69.2,73.1,80.8,26
+base+load240,fixed,alarm of pca-TM,art+rules,69.2,73.1,80.8,26
+base+load240,fixed,alarm of art,art,88.9,94.4,94.4,18
+base+load240,fixed,alarm of art,art+rules,88.9,94.4,94.4,18
+base+load240,released,injection,art,62.1,62.1,62.1,29
+base+load240,released,injection,art+rules,62.1,62.1,62.1,29
+base+load240,released,alarm of orcrist-AC-TM,art,67.9,75.0,78.6,28
+base+load240,released,alarm of orcrist-AC-TM,art+rules,67.9,75.0,78.6,28
+base+load240,released,alarm of orcrist-AC-TM-PoE,art,67.9,75.0,75.0,28
+base+load240,released,alarm of orcrist-AC-TM-PoE,art+rules,67.9,75.0,75.0,28
+base+load240,released,alarm of pca-TM,art,65.4,69.2,76.9,26
+base+load240,released,alarm of pca-TM,art+rules,65.4,69.2,76.9,26
+base+load240,released,alarm of art,art,88.9,94.4,94.4,18
+base+load240,released,alarm of art,art+rules,88.9,94.4,94.4,18
