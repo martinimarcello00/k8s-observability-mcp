@@ -116,6 +116,7 @@ def gave_up(ms, below):
                  span("c", "b", "compose-post-service", "compose_post_server", ms=below), span("d", "c", "social-graph-service", "social_graph_redis_get_client", ms=below - 1))
 look = j.process_trace(gave_up(10_000, 21_000))["look_at"]
 assert (look["problem"], look["service"], look["calls"]) == ("timeout, most time waiting for this call", "social-graph-service", "redis")
+assert jaeger_api.read_spans(gave_up(10_000, 21_000))["c"]["duration"] == 21_000_000  # a callee working on after its caller gave up keeps its time
 look = j.process_trace(gave_up(6, 5))["look_at"]
 assert "read the logs" in look["problem"] and look["service"] == "nginx-thrift"
 
@@ -138,13 +139,18 @@ assert j.process_trace(cache, dependencies=lambda s: "has no dependencies")["loo
 NOW, asked = 2_000_000_000, []
 store = []
 def fake_jaeger(url, params=None):
-    if url.endswith("/api/services"): data = ["flagd", "frontend", "nginx-web-server", "user-mention-service"]
-    elif url.endswith("/operations"): data = ["compose_user_mentions_server"] if "user-mention" in url else ["compose_post_server"]
-    else:
+    if url.endswith("/api/services"): data = ["flagd", "frontend", "nginx-thrift", "nginx-web-server", "user-mention-service"]
+    elif url.endswith("/operations"):
+        data = (["compose_user_mentions_server"] if "user-mention" in url else ["/wrk2-api/post/compose", "compose_post_client"]
+                if "nginx-thrift" in url else ["compose_post_server"])
+    else:  # duration and operation on one span of the service searched, as Jaeger does
         asked.append(params)
+        def fits(t, sp):
+            return (t["processes"][sp["processID"]]["serviceName"] == params["service"] and params.get("operation", sp["operationName"]) == sp["operationName"]
+                    and sp["duration"] >= int(params.get("minDuration", "0ms")[:-2]) * 1000)
         hit = [t for t in store if params["start"] <= t["spans"][0]["startTime"] <= params["end"]
                and ("tags" not in params or any(g["key"] == "error" for sp in t["spans"] for g in sp["tags"]))
-               and t["spans"][0]["duration"] >= int(params.get("minDuration", "0ms")[:-2]) * 1000]
+               and any(fits(t, sp) for sp in t["spans"])]
         data = sorted(hit, key=lambda t: t["spans"][0]["startTime"])[-params["limit"]:]
     return NS(raise_for_status=lambda: None, json=lambda: {"data": data})
 jaeger_api.requests.get, jaeger_api.time.time = fake_jaeger, lambda: NOW
@@ -171,6 +177,20 @@ assert len(got["groups"][0]["trace_ids"]) == 3 and got["groups"][0]["latency_ms"
 assert j.get_processed_traces("frontend", only_errors=True)["traces_count"] == 18
 assert j.get_processed_traces("frontend", min_duration_ms=500, lookback="5m")["traces_count"] == 19
 assert j.get_slow_traces("frontend", 2000)["traces_count"] == 18
+
+# Social, failed requests: nginx closes the call span late (dev 17/12: 815 ms in a 3.9 ms request). A call lasts only as long
+# as its caller waits, so these are not slow; 30 of them, newer, must not hide the 3 slow requests behind them
+late = lambda tid: trace(tid, span("a", None, "nginx-thrift", "/wrk2-api/post/compose", ms=3.9, error=True), span("b", "a", "nginx-thrift", "compose_post_client", ms=815),
+                         span("c", "b", "compose-post-service", "compose_post_server", ms=2.4))
+long = lambda tid: trace(tid, span("a", None, "nginx-thrift", "/wrk2-api/post/compose", ms=700), span("b", "a", "nginx-thrift", "compose_post_client", ms=690),
+                         span("c", "b", "compose-post-service", "compose_post_server", ms=685))
+assert jaeger_api.read_spans(late("l"))["b"]["duration"] == 3900 and jaeger_api.read_spans(long("s"))["b"]["duration"] == 690_000
+store[:] = [at(late("l"), s) for s in range(10, 40)] + [at(long("s"), s) for s in (100, 110, 120)]
+asked.clear()
+got = j.get_processed_traces("nginx-thrift", min_duration_ms=500, lookback="5m")
+assert got["traces_count"] == 3 and all(g["latency_ms"]["median"] == 700.0 for g in got["groups"])
+assert {a.get("operation") for a in asked} == {None, "/wrk2-api/post/compose"}  # never the call operation: it would find them again
+assert j.get_processed_traces("nginx-thrift", lookback="5m")["traces_count"] == 20  # without a minimum, the newest as before
 
 # Nothing found: what was asked, the window searched, and whether the service has other traces at all
 store[:] = [at(slow, 30)]

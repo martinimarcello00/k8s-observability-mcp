@@ -115,14 +115,19 @@ def node_facts(spans, seconds, sampling):
 
 def edge_facts(spans, seconds, sampling):
     """Per (caller, callee): calls per second, the share that failed (tagged on either side, or unanswered by a traced
-    service), the share unanswered, and the median time spent between the two (the whole call for a store, never traced)."""
+    service), the share unanswered, and the median time spent between the two (the whole call for a store, never traced).
+    A call lasts at most as long as its caller waits, as in api/jaeger_api.read_spans: Social's nginx closes the call span
+    of a failed request up to seconds late. The model's trace features (typed.time_features) keep the spans as recorded."""
     c = spans[(spans.kind == "client") & (spans.callee != "") & (spans.callee != spans.service)]
     kids = (spans[spans.parent != ""].groupby(["trace", "parent"]).agg(answer=("duration_us", "first"), failed=("error", "max"))
             .rename_axis(["trace", "span"]))
-    c = c.join(kids, on=["trace", "span"])
+    ends = (spans.assign(caller_end=spans.start_us + spans.duration_us).groupby(["trace", "span"]).caller_end.first()
+            .rename_axis(["trace", "parent"]))
+    c = c.join(kids, on=["trace", "span"]).join(ends, on=["trace", "parent"])
+    waited = np.minimum(c.duration_us, c.caller_end.fillna(np.inf) - c.start_us).clip(lower=0)
     lost = c.answer.isna() & ~c.datastore
     c = c.assign(lost=lost, bad=lost | (c.error == 1) | (c.failed == 1),
-                 net=(c.duration_us - c.answer.where(~c.datastore, 0)).clip(lower=0) / 1e3)
+                 net=(waited - c.answer.where(~c.datastore, 0)).clip(lower=0) / 1e3)
     g = c.groupby(["service", "callee"])
     return pd.DataFrame({"rps": g.size() / seconds / sampling, "failed": g.bad.mean(), "unanswered": g.lost.mean(), "net_ms": g.net.median()})
 

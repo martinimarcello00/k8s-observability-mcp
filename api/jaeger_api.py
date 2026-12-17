@@ -78,7 +78,11 @@ def error_messages(span: Dict[str, Any]) -> List[str]:
     return messages
 
 def read_spans(trace: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
-    """{span id: span}, in start order, each with its children."""
+    """{span id: span}, in start order, each with its children.
+
+    A call lasts at most as long as its caller waits: its end is cut at the end of the span that opened it. Social Network's
+    nginx closes the call span of a failed request up to seconds after the request ended (17/12: 815 ms in a 3.9 ms request);
+    a callee that works on after its caller gave up keeps its whole span, that work is real."""
     spans = {}
     for s in sorted(trace["spans"], key=lambda s: s["startTime"]):
         tags = {tag["key"]: tag.get("value") for tag in s.get("tags", [])}
@@ -91,9 +95,12 @@ def read_spans(trace: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
             "error": str(tags.get("error", "")).lower() == "true", "messages": error_messages(s),
             # databases and caches send no spans: a call to them never shows an answer
             "datastore": bool(DATASTORE_OP.search(s["operationName"]) or tags.get("db.system")), "children": []}
-    for s in spans.values():
-        if s["parent"] in spans:
-            spans[s["parent"]]["children"].append(s)
+    for s in spans.values():  # in start order: a caller is cut before its calls
+        parent = spans.get(s["parent"])
+        if parent:
+            parent["children"].append(s)
+            if s["kind"] == "client":
+                s["duration"] = max(0, min(s["duration"], parent["start"] + parent["duration"] - s["start"]))
     return spans
 
 def unanswered(span: Dict[str, Any]) -> bool:
@@ -210,15 +217,27 @@ class JaegerAPI(BaseK8sClient):
                 end, block = start, block * 2
             return newest(found.values())
 
+        def real(trace: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+            """None for a trace of flagd's EventStream alone or, with min_latency_ms, for one where no span of the service lasts
+            that long once calls are cut at their caller's end (read_spans): Jaeger matched it on a call span closed late."""
+            trace = strip_flagd(trace)
+            if trace and min_latency_ms is not None and not any(
+                    s["service"] == service and s["duration"] >= min_latency_ms * 1000 for s in read_spans(trace).values()):
+                return None
+            return trace
+
         try:
             traces = search()
-            kept = [trace for trace in map(strip_flagd, traces) if trace]
+            kept = [trace for trace in map(real, traces) if trace]
             if len(traces) == limit and len(kept) < limit:
-                # EventStream traces can fill the whole page (frontend-proxy: ~15/min from browser sessions) and push
-                # real ones out: search again per operation, as real requests have their own
-                # (e.g. Envoy's "router frontend egress"), then keep the most recent ones
+                # Traces that are not what was asked can fill the whole page and push real ones out: EventStream traces
+                # (frontend-proxy: ~15/min from browser sessions), or Social's failed requests, whose nginx call spans close
+                # late. Search again per operation, as real requests have their own (e.g. Envoy's "router frontend egress"),
+                # then keep the most recent ones. With a minimum duration, not the operations that are calls by name: Jaeger
+                # checks duration and operation on the same span, and there it would find the late call spans again.
                 for operation in self.get_operations(service):
-                    kept += [trace for trace in map(strip_flagd, search({"operation": operation})) if trace]
+                    if min_latency_ms is None or _kind({}, operation) != "client":
+                        kept += [trace for trace in map(real, search({"operation": operation})) if trace]
             return newest(kept)
         except requests.exceptions.RequestException as e:
             logger.error(f"Error connecting to Jaeger: {e}")

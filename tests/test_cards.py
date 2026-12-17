@@ -64,6 +64,15 @@ assert {"media-mongodb", "user-mongodb"} <= set(cards.graph(calm, spans, logs, *
 # nothing after the snapshot is read
 assert cards.graph(rank, pd.concat([spans, late[late.start_us > 1360e6]], ignore_index=True), logs, *args, t_start=1000) == g
 
+# nginx closes the call span of a failed request late (Social, 17/12: 815 ms in a 3.9 ms request): the time between caller and
+# callee counts only while the caller waited
+row = lambda span, parent, service, op, kind, start, us: {"trace": "x", "span": span, "parent": parent, "start_us": start, "duration_us": us,
+                                                          "service": service, "operation": op, "kind": kind, "error": 0}
+closed_late = typed.add_callees(pd.DataFrame([row("root", "", "nginx-thrift", "/compose", "", 0, 4000),
+                                              row("c1", "root", "nginx-thrift", "compose_post_client", "client", 500, 815_000),
+                                              row("s1", "c1", "compose-post-service", "compose_post_server", "server", 600, 2400)]), SOCIAL)
+assert cards.edge_facts(closed_late, 1, 1.0).loc[("nginx-thrift", "compose-post-service"), "net_ms"] == 1.1  # 3.5 ms waited, 2.4 worked
+
 text = cards.render(g)
 assert "failed requests 100.0%" in text and "text-service -> user-mention-service" in text and " nan" not in text
 print("ok")
