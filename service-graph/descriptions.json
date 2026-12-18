@@ -1,0 +1,24 @@
+{
+  "frontend": "The gateway: takes the HTTP requests (hotel search, recommendations, login, reservations) and calls the services that answer them.",
+  "search": "Finds the hotels near a location for the given dates.",
+  "geo": "Finds the hotels closest to a location.",
+  "rate": "Gives the room rates of hotels for the given dates.",
+  "profile": "Gives the hotels' profiles (name, address, description).",
+  "recommendation": "Recommends hotels by distance, rating or price.",
+  "reservation": "Checks whether rooms are free and books them.",
+  "user": "Checks a user's credentials.",
+
+  "nginx-thrift": "The gateway: takes the HTTP requests (compose a post, read the timelines, user actions) and calls the services that answer them.",
+  "media-frontend": "Uploads and serves media files.",
+  "compose-post-service": "Builds a new post from its parts, stores it and adds it to the timelines.",
+  "text-service": "Processes the text of a new post: resolves its @mentions and shortens its URLs.",
+  "user-mention-service": "Turns the @usernames in a post into user ids, reading the user cache and, for names not cached, the user database.",
+  "url-shorten-service": "Shortens the URLs in a post.",
+  "unique-id-service": "Generates the id of a new post.",
+  "media-service": "Builds the media part of a new post.",
+  "user-service": "Registers users, logs them in and gives the author of a new post.",
+  "post-storage-service": "Stores posts and reads them back.",
+  "user-timeline-service": "Keeps the posts each user wrote: adds new ones and reads them back.",
+  "home-timeline-service": "Keeps each user's home timeline: adds a new post to the followers' timelines and reads them back.",
+  "social-graph-service": "Keeps who follows whom."
+}

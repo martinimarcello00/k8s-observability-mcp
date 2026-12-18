@@ -63,7 +63,7 @@ Written to OUT/<model>-B0/<app>/, overwritten at each run (git keeps the history
 - localization.jsonl: one line per step where the alarm of some service begins (last variant), when an operator or the
   MAS would be called (t), with the ranking read RANK_STEPS steps into it (t_ranked); the first one after an injection
   is where top@k is measured. The services ranked, each at the step of the window where its degree peaks: its degree
-  (above), rules, and for those in alarm the features that make it anomalous (share, direction, observed, expected,
+  (above), rules, and for those in alarm since when (the start of their alarm episode) and the features that make it anomalous (share, direction, observed, expected,
   normal range when the model has spread) and its state (state score / its healthy maximum: above 1, a state never seen
   in train + val). The payload of the future MCP tool (docs/mcp_anomaly_tool_plan.md).
 """
@@ -304,11 +304,12 @@ def why(r, k, i, features):
     for f, share, o, e in explain(features, r.P, r.r2, r.expected, k, i, r.lagP):
         j = features.index(f)
         w = r.lagP[i, j]
+        level = (lambda v: v) if w else (lambda v: max(v, 0.0))  # a level, unlike a change per step, is never negative
         row = {"feature": f, "share": round(share, 3), "direction": "up" if o > e else "down",
-               "observed": g4(o), "expected": g4(e), "unit": inputs.unit(f, w)}
+               "observed": g4(o), "expected": g4(level(e)), "unit": inputs.unit(f, w)}
         if r.sd is not None:
             lo, hi = (inputs.to_units(r.expected[k, i, j] + n * r.sd[k, i, j], f, w) for n in (-2, 2))
-            row["normal"] = [g4(lo if w else max(lo, 0.0)), g4(hi)]
+            row["normal"] = [g4(level(lo)), g4(level(hi))]
         out.append(row)
     return out
 
@@ -320,9 +321,15 @@ def ranking(r, a, features, top=5):
     for n, i in enumerate(ranked_at(r, v, a)[:top], 1):
         p = a + int(r.norm[w, i].argmax())
         rules = tags(r, w, i).split()
-        alarm = bool(r.alarm[v][w, i].any())
+        on = r.alarm[v][:, i]
+        alarm = bool(on[w].any())
         row = {"service": r.services[i], "rank": n, "degree": round(float(r.norm[p, i]), 2), "in_alarm": alarm,
                "rules": rules}
+        if alarm:  # since: the first step of the alarm episode the window falls in
+            s = a + int(on[w].argmax())
+            while s > 0 and on[s - 1]:
+                s -= 1
+            row["since"] = float(r.t[s])
         if r.state is not None:
             row["state"] = round(float(r.state[p, i]), 2)
         row["features"] = why(r, p, i, features) if alarm and "absent" not in rules else []

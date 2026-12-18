@@ -1,4 +1,5 @@
 # Run from the repo root: PYTHONPATH=. python tests/test_cards.py  (no cluster, no data needed)
+import copy
 from pathlib import Path
 
 import pandas as pd
@@ -75,4 +76,21 @@ assert cards.edge_facts(closed_late, 1, 1.0).loc[("nginx-thrift", "compose-post-
 
 text = cards.render(g)
 assert "failed requests 100.0%" in text and "text-service -> user-mention-service" in text and " nan" not in text
+# a service brought in only by failed requests or log lines gets a block, with what it does; no "?" where nothing was
+# served or answered; units and the normal on every value
+assert ("\nuser-mention-service [service; 100% of the failed requests start here; named in the new error lines of text-service]\n"
+        "  Turns the @usernames") in text
+assert "no requests served (p95 normal 1 ms)" in text and "unanswered 100%, no call answered" in text
+assert "errors 100.0% (normal 0.0%)" in text and "p95 1 ms (normal 1 ms)" in text and "(before 1 req/s)" in text
+
+# since when, rules in words, a hub's quiet neighbours by name past QUIET, a database or cache is used
+h = copy.deepcopy(g)
+h["nodes"]["nginx-thrift"] |= {"since": 1300.0, "rules": ["restart"]}
+h["nodes"] |= {f"svc{k}": {**g["nodes"]["compose-post-service"], "degree": k / 10} for k in range(6)}
+h["edges"].append({"caller": "user-service", "callee": "user-memcached", "relation": "USES", "calls": {
+    "rps": 1.0, "failed": .5, "unanswered": 0.0, "net_ms": 2.0, "rps_normal": 1.0, "failed_normal": 0.0, "unanswered_normal": 0.0, "net_ms_normal": 1.0}})
+t = cards.render(h)
+assert "detector: degree 3 (in alarm since 00:21:40), a container restarted" in t
+assert "\n- svc5 [" in t and "\n- 4 more neighbours without a signal: " in t and "- svc0 [" not in t
+assert "- user-service uses user-memcached: traffic 1.0x, failed 50%, unanswered 0%, whole call 2 ms (normal 1 ms)" in t
 print("ok")

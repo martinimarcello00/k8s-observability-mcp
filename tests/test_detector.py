@@ -85,6 +85,7 @@ got = run(App(mute=FAULT))
 g = got["graph"]
 assert g["alarm"] and got["ranking"][0]["service"] == "search" and got["ranking"][0]["features"][0]["feature"] == "no_span_share", got["ranking"][0]
 assert (g["t_alarm"], g["t_snap"]) == (9450, 9480), g
+assert got["ranking"][0]["since"] == 9450 and "\n  detector: degree" in got["text"] and "(in alarm since 02:37:30)" in got["text"], got["text"]
 call = next(e["calls"] for e in g["edges"] if (e["caller"], e["callee"]) == ("frontend", "search"))
 assert call["unanswered"] == 1 and call["unanswered_normal"] == 0, call
 

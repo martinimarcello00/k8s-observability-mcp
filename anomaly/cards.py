@@ -21,8 +21,11 @@ Nodes, the union of (why each is in is kept in its `why`):
 - where the failed requests start (broken_points), from ORIGIN_SHARE of them;
 - the services with new error lines, and the nodes those lines name: who logs is usually the caller, the message names
   the callee.
+A service's one-line description comes from descriptions.json, next to the datagraph.
 """
+import json
 import re
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -39,6 +42,8 @@ BAD = ("error", "fatal", "warning")
 MASK = re.compile(r"0x[0-9a-f]+|[0-9a-f]{8,}|\d+", re.I)
 # Services whose spans carry an error tag, seen in the dev faults: elsewhere "no error" in the spans says nothing
 TAGS_ERRORS = {"frontend", "search", "nginx-thrift"}
+QUIET = 5  # neighbours without a signal shown on a line each; the rest by name only, so that a hub does not flood the text
+RULES = {"restart": "a container restarted", "absent": "its metrics disappeared"}
 
 
 def neighbours(edges):
@@ -146,6 +151,8 @@ def graph(ranking, spans, logs, datagraph, t_alarm, t_snap, sampling, t_start=0,
     """The informative graph as a dict: snapshot, impact, nodes {name: facts, why}, edges [facts]. With no service in alarm
     (a snapshot someone asked for) t_alarm is the time of the request."""
     kinds, edges = dict(build.datagraph_nodes(datagraph)), build.datagraph_edges(datagraph)
+    about = Path(datagraph).parent / "descriptions.json"
+    about = json.loads(about.read_text()) if about.exists() else {}
     near, t0 = neighbours(edges), t_alarm - LOOKBACK_S
     t_start = max(t_start, t0 - BASE_S)
     sec = spans.start_us / 1e6
@@ -191,11 +198,12 @@ def graph(ranking, spans, logs, datagraph, t_alarm, t_snap, sampling, t_start=0,
     nodes = {}
     for s, reasons in why.items():
         n, r = rank.get(s, (None, {}))
-        nodes[s] = {"kind": kinds[s], "why": reasons, "rank": n, "degree": r.get("degree"), "in_alarm": bool(r.get("in_alarm")),
+        nodes[s] = {"kind": kinds[s], "description": about.get(s), "why": reasons, "rank": n, "degree": r.get("degree"),
+                    "in_alarm": bool(r.get("in_alarm")), "since": r.get("since"),
                     "rules": r.get("rules", []), "features": r.get("features", []), "spans": row(facts, s),
                     "tags_errors": s in TAGS_ERRORS, "logs": errors.get(s, [])[:TEMPLATES]}
     links = [{"caller": a, "callee": b, "relation": r, "calls": row(calls, (a, b))} for a, r, b in edges if a in nodes and b in nodes]
-    return {"t_alarm": t_alarm, "t_snap": t_snap, "alarm": any(r["in_alarm"] for r in ranking), "entry": entry, "impact": row(facts, entry) if entry else None,
+    return {"t_alarm": t_alarm, "t_snap": t_snap, "t_normal": [t_start, t0], "alarm": any(r["in_alarm"] for r in ranking), "entry": entry, "impact": row(facts, entry) if entry else None,
             "origins": start, "nodes": nodes, "edges": links}
 
 
@@ -219,6 +227,12 @@ def traffic(f, load):
     return f"traffic {f['rps'] / f['rps_normal'] / load:.1f}x"
 
 
+def p95(f):
+    """The p95 of the requests a service served, against normal; with none served it says so."""
+    was = "none served before" if f["p95_ms_normal"] is None else f"normal {num(f['p95_ms_normal'])} ms"
+    return f"no requests served (p95 {was})" if f["p95_ms"] is None else f"p95 {num(f['p95_ms'])} ms ({was})"
+
+
 def changed(f, load):
     """Whether an edge is worth a line: failures, or traffic or time between the two ends away from normal."""
     if not f:
@@ -229,28 +243,35 @@ def changed(f, load):
 
 
 def render(g):
-    """The graph as text. One block per service with a signal, one line for those without; only the calls that moved."""
+    """The graph as text. One block per service with a signal, one line for those without (past QUIET, their names only);
+    only the calls that moved, then the names of the others."""
     i = g["impact"]
     load = i["rps"] / i["rps_normal"] if i and i["rps_normal"] and i["rps"] else 1.0
     utc = lambda t: pd.Timestamp(t, unit="s").strftime("%H:%M:%S")
-    out = [f"SNAPSHOT {utc(g['t_snap'])} UTC | detector: " + (f"in alarm since {utc(g['t_alarm'])}" if g["alarm"] else "no alarm")]
+    a, b = g["t_normal"]
+    out = [f"SNAPSHOT {utc(g['t_snap'])} UTC | detector: " + (f"in alarm since {utc(g['t_alarm'])}" if g["alarm"] else "no alarm"),
+           f"Values below: the last {STEP_S} s ({utc(g['t_snap'] - STEP_S)}-{utc(g['t_snap'])}) against normal ({utc(a)}-{utc(b)})"]
     if i:
-        out.append(f"IMPACT at {g['entry']}: failed requests {100 * (i['failed'] or 0):.1f}% (normal {100 * (i['failed_normal'] or 0):.1f}%), p95 {num(i['p95_ms'])} ms "
-                   f"(normal {num(i['p95_ms_normal'])}), {num(i['rps'])} req/s (before {num(i['rps_normal'])}). Traffic below is against normal, the change of this load taken out")
+        out.append(f"IMPACT at {g['entry']}: failed requests {100 * (i['failed'] or 0):.1f}% (normal {100 * (i['failed_normal'] or 0):.1f}%), {p95(i)}, "
+                   f"{num(i['rps'])} req/s (before {num(i['rps_normal'])} req/s). Traffic below is against normal, the change of this load taken out")
     quiet = []
     for s, n in g["nodes"].items():
-        f, stuck = n["spans"], n["rules"]
+        f, rules = n["spans"], [RULES.get(x, x) for x in n["rules"]]
         head = f"{s} [{n['kind'].lower()}; {'; '.join(n['why'])}]"
         if f:
-            golden = (f"{traffic(f, load)}, p95 {num(f['p95_ms'])} ms (normal {num(f['p95_ms_normal'])}), "
-                      + (f"errors {100 * (f['errors'] or 0):.1f}%" if n["tags_errors"] else "errors not tagged in its spans"))
+            errors = ("errors not tagged in its spans" if not n["tags_errors"] else None if f["errors"] is None else  # None: nothing served
+                      f"errors {100 * f['errors']:.1f}%" + ("" if f["errors_normal"] is None else f" (normal {100 * f['errors_normal']:.1f}%)"))
+            golden = ", ".join(x for x in (traffic(f, load), p95(f), errors) if x)
         else:
             golden = "no spans of its own: see the calls it receives" if n["kind"] != "Service" else "no spans in the window"
-        if not (n["in_alarm"] or n["logs"] or stuck or n["why"][0].startswith("Orcrist")):
-            quiet.append(f"- {head} degree {num(n['degree'])}, {golden}")
+        if not (n["in_alarm"] or n["logs"] or rules) and all(w.startswith("neighbour of") for w in n["why"]):
+            quiet.append((n["degree"] or 0, s, f"- {head} degree {num(n['degree'])}, {golden}"))
             continue
         out.append(f"\n{head}")
-        out.append(f"  detector: degree {num(n['degree'])} ({'in alarm' if n['in_alarm'] else 'not in alarm'}){', ' + ', '.join(stuck) if stuck else ''}")
+        if n.get("description"):
+            out.append(f"  {n['description']}")
+        state = f"in alarm since {utc(n['since'])}" if n.get("since") else "in alarm" if n["in_alarm"] else "not in alarm"
+        out.append(f"  detector: degree {num(n['degree'])} ({state})" + "".join(f", {x}" for x in rules))
         for x in n["features"]:
             normal = f", normal {num(x['normal'][0])}-{num(x['normal'][1])}" if "normal" in x else ""
             out.append(f"    {x['feature']} {num(x['observed'])} {x['unit']} (expected {num(x['expected'])}{normal}) {x['direction']}, {x['share']:.0%} of the score")
@@ -258,15 +279,24 @@ def render(g):
         for e in n["logs"]:
             out.append(f"  new {e['level']} line x{e['count']}: {e['example']}")
     if quiet:
-        out += ["\nNO SIGNAL OF THEIR OWN", *quiet]
+        quiet.sort(key=lambda q: -q[0])
+        out += ["\nNO SIGNAL OF THEIR OWN", *(q[2] for q in quiet[:QUIET])]
+        if len(quiet) > QUIET:
+            out.append(f"- {len(quiet) - QUIET} more neighbours without a signal: " + ", ".join(q[1] for q in quiet[QUIET:]))
+    pair = lambda e: f"{e['caller']} {'->' if e['relation'] == 'CALLS' else 'uses'} {e['callee']}"
     moved = [e for e in g["edges"] if changed(e["calls"], load)]
     if moved:
-        out.append("\nCALLS THAT MOVED (caller -> callee)")
+        out.append("\nCALLS THAT MOVED (caller -> callee; a service uses a database or cache)")
     for e in moved:
         c = e["calls"]
-        out.append(f"- {e['caller']} -> {e['callee']}: {traffic(c, load)}, failed {100 * (c['failed'] or 0):.0f}%, unanswered {100 * (c['unanswered'] or 0):.0f}%, "
-                   f"time between them {num(c['net_ms'])} ms (normal {num(c['net_ms_normal'])})")
-    still = [f"{e['caller']} -> {e['callee']}" + ("" if e["calls"] else " (no calls seen)") for e in g["edges"] if e not in moved]
+        if not c["rps"]:
+            out.append(f"- {pair(e)}: no calls (normal {num(c['rps_normal'])} req/s)")
+            continue
+        took = "time between them" if e["relation"] == "CALLS" else "whole call"  # a database or cache is never traced
+        was = "" if c["net_ms_normal"] is None else f" (normal {num(c['net_ms_normal'])} ms)"
+        gap = "no call answered" if c["net_ms"] is None else f"{took} {num(c['net_ms'])} ms{was}"  # None: every call unanswered
+        out.append(f"- {pair(e)}: {traffic(c, load)}, failed {100 * (c['failed'] or 0):.0f}%, unanswered {100 * (c['unanswered'] or 0):.0f}%, {gap}")
+    still = [pair(e) + ("" if e["calls"] else " (no calls seen)") for e in g["edges"] if e not in moved]
     if still:
         out.append("\nOTHER CALLS, as normal: " + "; ".join(still))
     return "\n".join(out)
