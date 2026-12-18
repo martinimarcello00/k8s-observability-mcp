@@ -54,9 +54,8 @@ MATCH (nginx:Service {name: 'nginx-thrift'}), (uts:Service {name: 'user-timeline
 MERGE (nginx)-[:CALLS]->(uts);
 
 
-// Media Frontend (Entry Point for uploads)
-MATCH (src:Service {name: 'media-frontend'}), (dst:Service {name: 'media-service'})
-MERGE (src)-[:CALLS]->(dst);
+// Media Frontend (entry point for media uploads and downloads): it calls no service, it reads and writes media-mongodb
+// itself (DeathStarBench source, media-frontend/lua-scripts). The CALLS edge to media-service was removed on 18/12
 
 // Compose Post Service fan-out
 MATCH (src:Service {name: 'compose-post-service'}), (dst:Service {name: 'user-service'})
