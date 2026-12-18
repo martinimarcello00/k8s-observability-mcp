@@ -86,6 +86,11 @@ DATASTORE_OP = re.compile(r"mongo|redis|memcached|mmc", re.I)  # Social names it
 STORES = ("mongodb", "redis", "memcached")  # the kind of datastore, as it appears in datagraph node names
 
 
+def store_kind(name):
+    """The kind of datastore an operation or a node name points to (Social names its memcached calls mmc_...)."""
+    return "mongodb" if "mongo" in name else "redis" if "redis" in name else "memcached"
+
+
 def add_callees(spans, graph, learned=None):
     """The spans with two columns more: callee, the datagraph node each client span calls ('' when unknown), and datastore.
 
@@ -114,8 +119,7 @@ def add_callees(spans, graph, learned=None):
     store_ops = {op for op in spans.operation.unique() if DATASTORE_OP.search(op)}
     is_store_op = client & spans.operation.isin(store_ops)
     for caller, operation in spans.loc[is_store_op, ["service", "operation"]].drop_duplicates().itertuples(index=False):
-        kind = "mongodb" if "mongo" in operation else "redis" if "redis" in operation else "memcached"
-        nodes = uses.get((caller, kind), [])
+        nodes = uses.get((caller, store_kind(operation)), [])
         if len(nodes) == 1:
             learned.setdefault((caller, operation), nodes[0])
     todo = client & (callee == "")

@@ -58,6 +58,19 @@ assert g["nodes"]["user-mention-service"]["why"] == ["100% of the failed request
 assert {"compose-post-service", "home-timeline-service", "user-timeline-service"} <= set(g["nodes"])  # neighbours of the seed
 call = next(e["calls"] for e in g["edges"] if (e["caller"], e["callee"]) == ("text-service", "user-mention-service"))
 assert cards.graph(calm, spans, logs, *args)["alarm"] is False and g["alarm"]
+
+# the stores user-mention uses, missing from the datagraph: an edge for the agents, never a callee for the model
+mmc = [{"trace": f"ok{i}", "span": "c4", "parent": "s3", "start_us": int((1000 + i + .06) * 1e6), "duration_us": 500,
+        "service": "user-mention-service", "operation": "mmc_mget_client", "kind": "client", "error": 0} for i in range(300)]
+stored = typed.add_callees(pd.DataFrame(rows + mmc), SOCIAL)
+assert (stored.callee[stored.span == "c4"] == "").all() and stored.datastore[stored.span == "c4"].all()
+u = cards.graph([{"service": "user-mention-service", "degree": 3.0, "in_alarm": True, "rules": [], "features": []}],
+                stored, logs, *args, t_start=1000)
+assert {"text-service", "user-memcached", "user-mongodb"} <= set(u["nodes"])  # its neighbours, as for any service
+e = next(e for e in u["edges"] if (e["caller"], e["callee"]) == ("user-mention-service", "user-memcached"))
+assert e["relation"] == "USES" and e["calls"]["rps_normal"] > 0 and "user-mention-service uses user-memcached" in cards.render(u)
+assert cards.named("Failed to query MongoDB", "user-mention-service", NODES, EDGES + cards.MISSING_USES) == {"user-mongodb"}
+assert not [n for e in cards.MISSING_USES for n in (e[0], e[2]) if n in h_nodes]  # Hotel has none of them: no edge, no name
 assert call["unanswered"] == 1 and call["unanswered_normal"] == 0
 assert g["entry"] == "nginx-thrift" and g["impact"]["failed"] == 1 and g["impact"]["failed_normal"] == 0
 assert {"media-mongodb", "user-mongodb"} <= set(cards.graph(calm, spans, logs, *args, t_start=1000)["nodes"])  # none in alarm: all 3

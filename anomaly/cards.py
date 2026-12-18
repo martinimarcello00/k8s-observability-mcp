@@ -21,7 +21,8 @@ Nodes, the union of (why each is in is kept in its `why`):
 - where the failed requests start (broken_points), from ORIGIN_SHARE of them;
 - the services with new error lines, and the nodes those lines name: who logs is usually the caller, the message names
   the callee.
-A service's one-line description comes from descriptions.json, next to the datagraph.
+A service's one-line description comes from descriptions.json, next to the datagraph. MISSING_USES adds, for the agents
+only, the stores a service uses that the datagraph leaves out.
 """
 import json
 import re
@@ -44,6 +45,10 @@ MASK = re.compile(r"0x[0-9a-f]+|[0-9a-f]{8,}|\d+", re.I)
 TAGS_ERRORS = {"frontend", "search", "nginx-thrift"}
 QUIET = 5  # neighbours without a signal shown on a line each; the rest by name only, so that a hub does not flood the text
 RULES = {"restart": "a container restarted", "absent": "its metrics disappeared"}
+# USES edges the datagraph lacks, from the DeathStarBench source (18/12). Only here: in the datagraph they would give a
+# callee to calls the frozen model reads without one (typed.add_callees). Taken only where both nodes exist, so an app
+# without them gets nothing, and like every edge shown only between two nodes of the graph.
+MISSING_USES = [("user-mention-service", "USES", "user-memcached"), ("user-mention-service", "USES", "user-mongodb")]
 
 
 def neighbours(edges):
@@ -151,12 +156,20 @@ def graph(ranking, spans, logs, datagraph, t_alarm, t_snap, sampling, t_start=0,
     """The informative graph as a dict: snapshot, impact, nodes {name: facts, why}, edges [facts]. With no service in alarm
     (a snapshot someone asked for) t_alarm is the time of the request."""
     kinds, edges = dict(build.datagraph_nodes(datagraph)), build.datagraph_edges(datagraph)
+    extra = [e for e in MISSING_USES if e[0] in kinds and e[2] in kinds]
+    edges = list(edges) + extra
     about = Path(datagraph).parent / "descriptions.json"
     about = json.loads(about.read_text()) if about.exists() else {}
     near, t0 = neighbours(edges), t_alarm - LOOKBACK_S
     t_start = max(t_start, t0 - BASE_S)
     sec = spans.start_us / 1e6
     spans = spans[(sec > t_start) & (sec <= t_snap)]
+    if extra:  # their calls, which typed.add_callees leaves without a callee
+        store = {(a, typed.store_kind(b)): b for a, _, b in extra}
+        pick = (spans.callee == "") & spans.datastore & spans.service.isin([a for a, _, _ in extra])
+        callee = spans.callee.copy()
+        callee[pick] = [store.get((s, typed.store_kind(o)), "") for s, o in zip(spans.service[pick], spans.operation[pick])]
+        spans = spans.assign(callee=callee)
     evidence = spans[spans.start_us > t0 * 1e6]
     facts, calls = both(node_facts, spans, t_start, t0, t_snap, sampling), both(edge_facts, spans, t_start, t0, t_snap, sampling)
     called = {b for a, r, b in edges if r == "CALLS"}
