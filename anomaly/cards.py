@@ -263,7 +263,8 @@ def render(g):
     utc = lambda t: pd.Timestamp(t, unit="s").strftime("%H:%M:%S")
     a, b = g["t_normal"]
     out = [f"SNAPSHOT {utc(g['t_snap'])} UTC | detector: " + (f"in alarm since {utc(g['t_alarm'])}" if g["alarm"] else "no alarm"),
-           f"Values below: the last {STEP_S} s ({utc(g['t_snap'] - STEP_S)}-{utc(g['t_snap'])}) against normal ({utc(a)}-{utc(b)})"]
+           f"Values below: the last {STEP_S} s ({utc(g['t_snap'] - STEP_S)}-{utc(g['t_snap'])}) against normal ({utc(a)}-{utc(b)})",
+           "Degree: a service's anomaly score divided by its alarm threshold, set on healthy runs (above 1: in alarm). It tells how abnormal the service is, not that it is the cause"]
     if i:
         out.append(f"IMPACT at {g['entry']}: failed requests {100 * (i['failed'] or 0):.1f}% (normal {100 * (i['failed_normal'] or 0):.1f}%), {p95(i)}, "
                    f"{num(i['rps'])} req/s (before {num(i['rps_normal'])} req/s). Traffic below is against normal, the change of this load taken out")

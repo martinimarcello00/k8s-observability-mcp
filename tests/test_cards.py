@@ -104,6 +104,7 @@ h["edges"].append({"caller": "user-service", "callee": "user-memcached", "relati
     "rps": 1.0, "failed": .5, "unanswered": 0.0, "net_ms": 2.0, "rps_normal": 1.0, "failed_normal": 0.0, "unanswered_normal": 0.0, "net_ms_normal": 1.0}})
 t = cards.render(h)
 assert "detector: degree 3 (in alarm since 00:21:40), a container restarted" in t
+assert t.splitlines()[2].startswith("Degree: ") and "not that it is the cause" in t.splitlines()[2]
 assert "\n- svc5 [" in t and "\n- 4 more neighbours without a signal: " in t and "- svc0 [" not in t
 assert "- user-service uses user-memcached: traffic 1.0x, failed 50%, unanswered 0%, whole call 2 ms (normal 1 ms)" in t
 print("ok")
