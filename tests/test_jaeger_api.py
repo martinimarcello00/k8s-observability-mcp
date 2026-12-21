@@ -166,7 +166,9 @@ assert [t["traceID"] for t in j.get_jaeger_traces("frontend", lookback="5m")] ==
 assert asked[-1]["start"] == (NOW - 300) * 10**6 and all(a["start"] == b["end"] for a, b in zip(asked, asked[1:]))
 os.environ["JAEGER_START_US"] = str((NOW - 100) * 10**6)  # the environment was ready 100 s ago: nothing from before
 assert j.get_jaeger_traces("frontend", lookback="5m") == [] and asked[-1]["start"] == (NOW - 100) * 10**6
-del os.environ["JAEGER_START_US"]
+os.environ["DATA_START_US"] = str((NOW - 50) * 10**6)  # the latest of the two limits wins
+assert j.get_jaeger_traces("frontend", lookback="5m") == [] and asked[-1]["start"] == (NOW - 50) * 10**6
+del os.environ["JAEGER_START_US"], os.environ["DATA_START_US"]
 
 # Groups: the same problem once, with its count, and slow traces can be asked for
 store[:] = [at(lost, s) for s in range(20, 38)] + [at(slow, 50)]

@@ -10,7 +10,7 @@ from statistics import median
 from typing import Callable, Optional, Dict, List, Any
 from anomaly.typed import DATASTORE_OP, _kind
 from .base_k8s_client import BaseK8sClient, MECHANISM, hide_flag_announcement
-from .config_manager import ConfigManager
+from .config_manager import ConfigManager, data_start_us
 
 logger = logging.getLogger(__name__)
 
@@ -183,9 +183,9 @@ class JaegerAPI(BaseK8sClient):
         return response.json().get("data") or []
 
     def window(self, lookback: str, settle_s: float = 0):
-        """(start, end) of the last `lookback`, in microseconds, never before the instant the harness declares the environment ready."""
+        """(start, end) of the last `lookback`, in microseconds, never before the instant the harness declares the environment ready, or data_start_us."""
         end = int((time.time() - settle_s) * 1e6)
-        return max(end - lookback_s(lookback) * 1_000_000, int(os.environ.get("JAEGER_START_US") or 0)), end
+        return max(end - lookback_s(lookback) * 1_000_000, int(os.environ.get("JAEGER_START_US") or 0), data_start_us()), end
     
     def get_jaeger_traces(self, service: str, limit: int = 20, lookback: str = "15m", min_latency_ms: Optional[float] = None,
                           only_errors: bool = False, settle_s: float = 0) -> Optional[List[Dict[str, Any]]]:

@@ -3,7 +3,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, List, Any
 from .base_k8s_client import BaseK8sClient
-from .config_manager import ConfigManager
+from .config_manager import ConfigManager, data_start_us, seconds_back
 
 logger = logging.getLogger(__name__)
 
@@ -161,7 +161,7 @@ class PrometheusAPI(BaseK8sClient):
     
     def get_pod_usage(self, pod_name: str, minutes: Optional[int] = None) -> Dict[str, Any]:
         """
-            What a pod uses, as rates and sizes: now, or as a series over the last `minutes`.
+            What a pod uses, as rates and sizes: now, or as a series over the last `minutes`, never before data_start_us.
 
             Application containers are summed, without the pause container and the pod total that cAdvisor also exports.
             The definitions are those of the anomaly models (anomaly/build.py).
@@ -172,8 +172,10 @@ class PrometheusAPI(BaseK8sClient):
             result["error"] = f"The pod {pod_name} does not exist in the {self.namespace} namespace."
             return result
 
-        points = min(MAX_POINTS, minutes) if minutes else 1
-        step = minutes * 60 // points if minutes else 60
+        # The first point's rates look RATE_WINDOW_S further back
+        seconds = seconds_back(minutes, RATE_WINDOW_S if data_start_us() else 0) if minutes else 60
+        points = min(MAX_POINTS, max(1, seconds // 60))
+        step = seconds // points
         # The last point is now. Prometheus answers at start, start + step, ...: whole seconds keep the two in line
         end = datetime.fromtimestamp(int(datetime.now().timestamp()))
         start = end - timedelta(seconds=(points - 1) * step)

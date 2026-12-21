@@ -1,7 +1,9 @@
+from datetime import datetime, timezone
 import re
 from typing import Optional
 from anomaly.typed import ANSI
 from .base_k8s_client import BaseK8sClient, MECHANISM, hide_flag_announcement
+from .config_manager import data_start_us, seconds_back
 
 # A service can fail thousands of times a minute with the same line: lines equal apart from numbers and hashes are one message.
 # HTTP status codes do tell two messages apart and stay (group 1), unless they are the end of a timestamp (02.500, 10:15:500)
@@ -63,11 +65,13 @@ class LogAPI(BaseK8sClient):
         return lines
 
     def get_pod_logs(self, pod_name: str, minutes: int = 5, important: bool = True) -> str:
-        """The messages a pod wrote in the last `minutes`, each once with its count, its dead container instances included."""
+        """The messages a pod wrote in the last `minutes`, never before data_start_us, each once with its count, its dead container instances included."""
         # Check if the pod exists
         if pod_name not in self.pods:
             return f"The pod {pod_name} does not exist in the {self.namespace} namespace."
 
+        seconds = seconds_back(minutes)
+        window = f"last {seconds / 60:.3g} min"
         try:
             pod = self.k8s_client.read_namespaced_pod(pod_name, self.namespace)
             # Multi-container pods need the container name, otherwise the API returns 400
@@ -77,27 +81,28 @@ class LogAPI(BaseK8sClient):
             prefix = {c: f"[{c}] " if len(containers) > 1 else "" for c in containers}
             lines = []
             for container in containers:
-                current = self.read_lines(pod_name, container, prefix[container], since_seconds=minutes * 60)
+                current = self.read_lines(pod_name, container, prefix[container], since_seconds=seconds)
                 previous = []
                 if container in restarted:
                     try:
-                        previous = self.read_lines(pod_name, container, prefix[container], since_seconds=minutes * 60, previous=True)
+                        previous = self.read_lines(pod_name, container, prefix[container], since_seconds=seconds, previous=True)
                     except Exception:
                         pass  # the dead container was already removed
                 # While a container waits in CrashLoopBackOff, its dead instance is returned in both cases
                 lines += current if previous == current else previous + current
             if not lines:
-                last = [line for c in containers for line in self.read_lines(pod_name, c, prefix[c], tail_lines=FALLBACK_LINES)]
+                oldest = datetime.fromtimestamp(data_start_us() // 10**6, timezone.utc).isoformat()[:19]
+                last = [line for c in containers for line in self.read_lines(pod_name, c, prefix[c], tail_lines=FALLBACK_LINES) if line[0][:19] >= oldest]
                 if not last:
-                    return f"{pod_name}: no log line at all."
-                return (f"{pod_name}: no log line in the last {minutes} min. Its last lines, the newest of {max(s for s, _ in last)[:19]} UTC:\n"
+                    return f"{pod_name}: no log line " + (f"since {oldest} UTC, the start of the observed period." if data_start_us() else "at all.")
+                return (f"{pod_name}: no log line in the {window}. Its last lines, the newest of {max(s for s, _ in last)[:19]} UTC:\n"
                         + group_lines(sorted(last)))
         except Exception as e:
             return f"Failed to get logs for pod {pod_name}: {str(e)}"
 
         lines.sort(key=lambda line: line[0])
         shown = [line for line in lines if IMPORTANT.search(line[1])] if important else lines
-        window = f"{pod_name}, last {minutes} min: "
+        window = f"{pod_name}, {window}: "
         if not shown:
             return (window + f"{len(lines)} log lines, none with errors or warnings. The last ones:\n" + group_lines(lines[-FALLBACK_LINES:]))
         return (window + f"{len(shown)} {'important lines of ' + str(len(lines)) if important else 'lines'}, {len({message_key(t) for _, t in shown})} different "

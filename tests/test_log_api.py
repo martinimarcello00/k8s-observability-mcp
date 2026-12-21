@@ -62,6 +62,19 @@ assert rows({"geo": "2026-12-04T10:04:00.5Z starting geo: error"}, dead={"geo": 
 assert logs_of({"geo": panic}, dead={"geo": panic}).endswith("\n10:03:00 | panic: auth error")
 assert rows({"geo": "2026-12-04T10:04:00.5Z error b"}, dead={"geo": "2026-12-04T09:00:00.5Z panic: an hour ago"}) == ["error b"]
 
+# With a start of the observed period nothing from before it comes out, whatever the window, and not as "last lines" either
+import os, time
+from datetime import datetime, timezone
+at = lambda hms: datetime.fromisoformat(f"2026-12-04T{hms}+00:00").timestamp()
+real_time, time.time = time.time, lambda: at("10:05:00")
+os.environ["DATA_START_US"] = str(int(at("10:01:00") * 1e6))
+assert logs_of({"geo": "2026-12-04T10:00:30.5Z panic: no reachable servers\n2026-12-04T10:02:00.5Z error b"}, minutes=30) == (
+    "pod, last 4 min: 1 important lines of 1, 1 different messages (count, first and last time UTC, first line):\n10:02:00 | error b")
+assert logs_of({"geo": "2026-12-04T10:00:30.5Z panic: no reachable servers"}, minutes=30) == "pod: no log line since 2026-12-04T10:01:00 UTC, the start of the observed period."
+assert logs_of({"geo": "2026-12-04T10:04:30.5Z error c"}, minutes=1).startswith("pod, last 1 min: ")  # a shorter window stays as asked
+del os.environ["DATA_START_US"]
+time.time = real_time
+
 # Over the limit the oldest messages go, and the answer says so
 big = logs_of({"app": "\n".join(f"error {chr(97 + i // 26)}{chr(97 + i % 26)} {'x' * 900}" for i in range(60))}).split("\n")
 assert "older messages left out" in big[1] and " error ch x" in big[-1] and sum(map(len, big)) < 20_500

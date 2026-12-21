@@ -1,7 +1,17 @@
 import os
+import time
 from dotenv import load_dotenv
 from dataclasses import dataclass
 from typing import Optional
+
+def data_start_us() -> int:
+    """The instant before which the tools show nothing, in microseconds; 0 without one. The runner sets it to the start of the
+    load: what the application wrote or did while it was being installed is not part of the incident."""
+    return int(os.environ.get("DATA_START_US") or 0)
+
+def seconds_back(minutes: int, margin_s: int = 0) -> int:
+    """The length of a window over the last `minutes`, cut at data_start_us plus `margin_s`."""
+    return min(minutes * 60, max(1, int(time.time() - data_start_us() / 1e6) - margin_s))
 
 @dataclass
 class Config:
