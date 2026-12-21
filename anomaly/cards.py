@@ -233,6 +233,10 @@ def num(v):
     return "?" if v is None else f"{v:.3g}" if abs(v) < 1000 else f"{v:.0f}"
 
 
+def utc(t):
+    return pd.Timestamp(t, unit="s").strftime("%H:%M:%S")
+
+
 def traffic(f, load):
     """Traffic against normal once the change of the load at the entry is taken out: 1.0x follows the load."""
     if not f or not f["rps_normal"]:
@@ -260,7 +264,6 @@ def render(g):
     only the calls that moved, then the names of the others."""
     i = g["impact"]
     load = i["rps"] / i["rps_normal"] if i and i["rps_normal"] and i["rps"] else 1.0
-    utc = lambda t: pd.Timestamp(t, unit="s").strftime("%H:%M:%S")
     a, b = g["t_normal"]
     out = [f"SNAPSHOT {utc(g['t_snap'])} UTC | detector: " + (f"in alarm since {utc(g['t_alarm'])}" if g["alarm"] else "no alarm"),
            f"Values below: the last {STEP_S} s ({utc(g['t_snap'] - STEP_S)}-{utc(g['t_snap'])}) against normal ({utc(a)}-{utc(b)})",
@@ -314,3 +317,14 @@ def render(g):
     if still:
         out.append("\nOTHER CALLS, as normal: " + "; ".join(still))
     return "\n".join(out)
+
+
+def render_since(t, changes):
+    """Who entered or left alarm after the snapshot, up to t: for each service that changed, its last change. Without the
+    degrees of now: minutes into a fault the effects score above the cause (dev, Social: top@1 from 90 to 59%).
+    changes: [{service, t, in_alarm}] in time order."""
+    last = {c["service"]: c for c in changes}
+    times = {s: sum(c["service"] == s for c in changes) for s in last}
+    return "\n".join([f"SINCE THE SNAPSHOT, up to {utc(t)} UTC"] + ([
+        f"- {s} {'entered' if c['in_alarm'] else 'left'} alarm at {utc(c['t'])}" + (f" ({times[s]} changes)" if times[s] > 1 else "")
+        for s, c in last.items()] or ["- no service entered or left alarm"]))

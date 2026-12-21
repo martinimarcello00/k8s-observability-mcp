@@ -209,7 +209,7 @@ def get_trace(
 
 @mcp.tool(
     title="get_anomalies",
-    description="Read what the anomaly detector saw when it raised its alarm, or that it raised none: the services it suspects, in order, with the metrics and trace values that moved against what it expected, their neighbours, where failed requests start, new error lines and the calls that changed. It is a snapshot taken once, at the time on its first line, not the present: use the other tools to see what happens now. A suspicion is not a verdict: an anomalous service may only suffer from a neighbour."
+    description="Read what the anomaly detector saw when it raised its alarm, or that it raised none: the services it suspects, in order, with the metrics and trace values that moved against what it expected, their neighbours, where failed requests start, new error lines and the calls that changed. It is a snapshot taken once, at the time on its first line, not the present: use the other tools to see what happens now. Its last section lists the services that entered or left alarm since. A suspicion is not a verdict: an anomalous service may only suffer from a neighbour, and one that entered alarm later may only have been reached by the effects."
 )
 def get_anomalies(
     service: Annotated[Optional[str], Field(description="A service, database or cache: only its part of the graph, with its neighbours. Omit it for the whole graph.")] = None
@@ -220,16 +220,16 @@ def get_anomalies(
         return "No snapshot: the anomaly detector is not running or has not finished. This says nothing about the health of the services."
     with open(path) as f:
         snapshot = json.load(f)
-    graph = snapshot["graph"]
+    graph, since = snapshot["graph"], "\n\n" + snapshot["since"]["text"] if "since" in snapshot else ""
     if service is None or graph is None:
-        return snapshot["text"]
+        return snapshot["text"] + since
     if service in graph["nodes"]:
-        return cards.render(cards.around(graph, service))
+        return cards.render(cards.around(graph, service)) + since
     row = next((r for r in snapshot["ranking"] if r["service"] == service), None)
     if row is None:
         return f"No service '{service}'. The detector watches: {', '.join(sorted(r['service'] for r in snapshot['ranking']))}."
     return (f"{service}: number {row['rank']} of {len(snapshot['ranking'])} by degree, {row['degree']} (in alarm above 1). It is not in the graph: no new error lines "
-            f"and no failed requests start there, and it is not next to a suspect. In the graph: {', '.join(graph['nodes'])}.")
+            f"and no failed requests start there, and it is not next to a suspect. In the graph: {', '.join(graph['nodes'])}.{since}")
 
 if __name__ == "__main__":
     config_manager = ConfigManager()

@@ -2,7 +2,9 @@
 # The MCP tools on pods, metrics and the service graph, called through the server as an agent does
 import asyncio
 import json
+import os
 import re
+import time
 from pathlib import Path
 from types import SimpleNamespace as NS
 import mcp_server
@@ -73,6 +75,11 @@ assert set(now["metrics"]) == set(prometheus_api.USAGE) and re.fullmatch(r"\d\d:
 series = call("get_metrics_range", resource_name="frontend", resource_type="service", time_range_minutes=120)["pods"][0]
 assert series["step_s"] == 240 and len(series["metrics"]["threads"]) == 30 and series["metrics"]["threads"][:3] == [0.123, None, 0.123]
 assert len(call("get_metrics_range", resource_name="frontend-1", resource_type="pod", time_range_minutes=1)["metrics"]["threads"]) == 1
+# Observed for 10 minutes: the 2 hours asked become the 8 whose rates, over the last 2 minutes, hold nothing from before
+os.environ["DATA_START_US"] = str(int((time.time() - 600) * 1e6))
+cut = call("get_metrics_range", resource_name="frontend-1", resource_type="pod", time_range_minutes=120)
+assert len(cut["metrics"]["threads"]) * cut["step_s"] <= 480 and 6 <= len(cut["metrics"]["threads"]) <= 8, cut
+del os.environ["DATA_START_US"]
 assert "does not exist" in call("get_metrics", resource_name="nope-1", resource_type="pod")["error"]
 assert "nothing answers" in call("get_metrics", resource_name="rate", resource_type="service")["info"]
 # Only the application containers, and the pod's own series for the network; every metric the models use is read the same way

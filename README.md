@@ -111,13 +111,15 @@ Then connect with your MCP client to use the tools.
     - `trace_id`: The unique trace ID to retrieve
   - Includes service, kind, operation, start offset, duration, status, errors, and the calls nobody answered
 
+> With `DATA_START_US` (microseconds since 1970) `get_logs`, `get_traces` and `get_metrics_range` show nothing from before that instant, whatever `minutes` asks: errors of the installation do not pass for the incident. Unset, there is no limit.
+
 ### 🚨 **Anomaly Detection**
 
 - **`get_anomalies(service=None)`**
-  - What Orcrist, the anomaly detector, saw at its first alarm: the suspected services in order, what moved against the expected values, their neighbours, where failed requests start, new error lines
+  - What Orcrist, the anomaly detector, saw at its first alarm: the suspected services in order, what moved against the expected values, their neighbours, where failed requests start, new error lines; then the services that entered or left alarm since
   - Parameters:
     - `service`: only the part of the graph around it (default: the whole graph)
-  - It reads the file named by `ANOMALY_SNAPSHOT`, written by the detector, a process apart (it needs torch and reads Prometheus and Jaeger every 30 s). Start it with the load; it stops at the first new alarm after 5 minutes of settling, or 5 minutes later without one:
+  - It reads the file named by `ANOMALY_SNAPSHOT`, written by the detector, a process apart (it needs torch and reads Prometheus and Jaeger every 30 s). Start it with the load: it writes the snapshot at the first new alarm after 5 minutes of settling, or 5 minutes later without one, then for 30 minutes (`--follow`) it adds who entered or left alarm since:
 
 ```bash
 PYTHONPATH=. poetry run python -m anomaly.detector hotel --out snapshot.json   # or social

@@ -89,6 +89,23 @@ assert got["ranking"][0]["since"] == 9450 and "\n  detector: degree" in got["tex
 call = next(e["calls"] for e in g["edges"] if (e["caller"], e["callee"]) == ("frontend", "search"))
 assert call["unanswered"] == 1 and call["unanswered_normal"] == 0, call
 
+# search crashes at every start and Kubernetes keeps only its last dead instance: at the snapshot (read at 9510) that is
+# the crash of 9495, after the snapshot's 9480. The lines of the crashes before are in the graph, read while they existed
+class Crashing(App):
+    def logs(self, start):
+        dead = [c for c in (9401, 9440, 9495) if c <= self.now][-1:]
+        stamp = lambda c: f"1970-01-01T{c // 3600:02d}:{c % 3600 // 60:02d}:{c % 60:02d}Z"
+        lines = [f"{stamp(c)} panic: dial tcp 10.96.0.9:11211: connect: connection refused" for c in dead if c >= start]
+        return typed.log_table([("search-a-b", "app", True, lines), ("search-a-b", "app", False, [f"{stamp(9300)} INF serving"])])
+
+
+crashing = Crashing(mute=FAULT)
+got = run(crashing)
+assert list(crashing.logs(LOAD).t) == [9495, 9300], crashing.logs(LOAD)  # what a read at the snapshot alone would have
+[e] = got["graph"]["nodes"]["search"]["logs"]
+assert (e["count"], e["level"], e["example"]) == (2, "fatal", "panic: dial tcp 10.96.0.9:11211: connect: connection refused"), e
+assert "new fatal line x2: panic: dial tcp" in got["text"], got["text"]
+
 # the container is gone: the rule, from its second step without samples (its last one is at 9395, in the step of 9420)
 got = run(App(gone=FAULT))
 assert got["ranking"][0]["service"] == "search" and got["ranking"][0]["rules"] == ["absent"], got["ranking"][0]
@@ -105,6 +122,33 @@ assert (got["graph"]["t_alarm"], got["graph"]["t_snap"]) == (9450, 9480), got["g
 # silent to the end: no graph, and the reason
 got = run(App(down=lambda now: True))
 assert got["graph"] is None and "refused" in got["text"], got
+
+# after the snapshot it goes on: the graph stays, and the file says who entered or left alarm since
+def after(app, change, until=10500):
+    def sleep(s):
+        app.now += s
+    d = detector.Detector("hotel", app, LOAD)
+    found = detector.watch(d, lambda: app.now, sleep)
+    change(app)
+    return found, list(detector.follow(d, found, until, lambda: app.now, sleep))
+
+
+found, later = after(App(mute=FAULT), lambda app: setattr(app, "mute", np.inf))  # search answers again
+assert len(later) == (10500 - 9480) / 30 and all(f["graph"] is found["graph"] and f["text"] == found["text"] for f in later)
+assert later[0]["since"]["t"] == 9510 and "since" not in found
+end = later[-1]["since"]
+assert [(c["service"], c["in_alarm"]) for c in end["changes"]] == [("search", False)] and end["in_alarm"] == {}, end
+assert end["text"].splitlines()[1:] == ["- search left alarm at 02:38:30"], end["text"]
+
+found, later = after(App(), lambda app: setattr(app, "mute", 9700))  # no alarm at the end of the wait, one later
+assert not found["graph"]["alarm"] and "- no service entered or left alarm" in later[0]["since"]["text"]
+end = later[-1]["since"]
+assert end["changes"] == [{"service": "search", "t": 9750.0, "in_alarm": True}] and set(end["in_alarm"]) == {"search"}, end
+assert end["text"] == "SINCE THE SNAPSHOT, up to 02:55:00 UTC\n- search entered alarm at 02:42:30", end["text"]
+
+# Prometheus silent while the alarm starts: the steps missed are read afterwards, at their own time
+found, later = after(App(), lambda app: (setattr(app, "mute", 9700), setattr(app, "down", lambda now: 9760 < now < 9850)))
+assert later[-1]["since"]["changes"] == end["changes"] and len(later) < (10500 - 9600) / 30, later[-1]["since"]
 
 # the functions the live app goes through
 asked = []
@@ -153,6 +197,10 @@ with tempfile.TemporaryDirectory() as folder:
     far = ask(service="mongodb-user")
     assert far.startswith("mongodb-user: number") and "not in the graph" in far, far
     assert "The detector watches: frontend" in ask(service="nginx"), ask(service="nginx")
+    detector.save(later[-1], Path(folder, "snapshot.json"))
+    for args in {}, {"service": "search"}, {"service": "mongodb-user"}:
+        assert ask(**args).endswith("\n\n" + later[-1]["since"]["text"]), ask(**args)
+    assert [p.name for p in Path(folder).iterdir()] == ["snapshot.json"]
     Path(folder, "snapshot.json").write_text(json.dumps(run(App(down=lambda now: True))))
     assert "no data" in ask(service="search")
 

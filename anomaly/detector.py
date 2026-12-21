@@ -4,8 +4,11 @@ informative graph (anomaly/cards.py) the agents start from.
     PYTHONPATH=. python -m anomaly.detector hotel --out snapshot.json [--load-start UNIX_TIME]
 
 Start it with the load. The namespace and the addresses come from the MCP server's variables (TARGET_NAMESPACE,
-PROMETHEUS_SERVER_URL, JAEGER_URL). It watches from SETTLE_S after the load starts (the warm-up of evaluate.py) and ends at
-the first new alarm, or after WAIT_S without one: the agents then start all the same, on a graph that says so.
+PROMETHEUS_SERVER_URL, JAEGER_URL). It watches from SETTLE_S after the load starts (the warm-up of evaluate.py) and gives
+its snapshot at the first new alarm, or after WAIT_S without one: the agents then start all the same, on a graph that says so.
+
+It then keeps watching for FOLLOW_S while the agents work. The snapshot stays as it was; the same file gains "since": the
+services that entered or left alarm after it. Later alarms join the open investigation, they do not start another one.
 
 A process apart from the MCP server, which starts again at every tool call and runs where torch is not installed. Whoever
 reads the snapshot (the runner, the triage, the MCP tool) sees the same numbers.
@@ -39,6 +42,7 @@ STEP_S = 30
 DELAY_S = 30  # cAdvisor is scraped every 15 s and the services send their spans in batches: by then the step is complete
 SETTLE_S = ev.WARMUP_S
 WAIT_S = 300
+FOLLOW_S = 1800  # longer than an investigation; the runner stops the detector before, with the agents
 STEPS = 10  # steps of metrics computed again at each step
 EXACT = 5  # of these, the last ones are judged: the first have no step before them for changes, persistence and starts
 KEEP_S = cards.LOOKBACK_S + cards.BASE_S + EXACT * STEP_S  # spans kept, for the graph's normal
@@ -119,6 +123,7 @@ class Detector:
                                    np.zeros((len(self.services), len(inputs.TRACE)), int)], 1)
         self.learned, self.served, self.called = {}, set(), set()  # who answers each operation, the nodes seen so far
         self.spans, self.x_trace, self.read = pd.DataFrame(columns=typed.SPAN_FIELDS), {}, None
+        self.log_lines, self.logs_at, self.logs_failed = typed.log_table([]), None, None
         self.t_alarm = None
 
     def metrics(self, grid, now):
@@ -151,6 +156,22 @@ class Detector:
         self.x_trace |= dict(zip(steps, x))
         self.read = t
 
+    def logs(self, now):
+        """Reads the pods' log lines written since the last read and keeps the error ones, the only ones the graph shows.
+        Kubernetes keeps only the last dead instance of a container: read once at the snapshot, a container in a crash loop
+        has lost the lines of its earlier crashes, and its last one often comes after the snapshot (live, 21/12)."""
+        start = self.load_start if self.logs_at is None else self.logs_at - STEP_S  # overlap: a line written during the last read
+        try:
+            new = self.source.logs(start)
+        except NoData as e:  # the next read starts from the last good one; a snapshot waits for it
+            self.logs_failed = str(e)
+            return
+        new = new[new.level.isin(cards.BAD)]
+        # a line read while its instance lived and again once it died is the same line
+        self.log_lines = pd.concat([d for d in (self.log_lines, new) if len(d)] or [new], ignore_index=True).drop_duplicates(
+            ["pod", "container", "t", "message"])
+        self.logs_at, self.logs_failed = now, None
+
     def observe(self, t, now):
         """Reads the step that ends at t and judges the last STEPS: a run of evaluate.py, its scores and alarms included."""
         self.traces(t)
@@ -170,6 +191,7 @@ class Detector:
         """The snapshot once there is one to give: RANK_STEPS into the first alarm that begins after the settle, as
         evaluate.py ranks it, or at the end of the wait. None before. An alarm already on at the end of the settle is old."""
         r = self.observe(t, now)
+        self.logs(now)
         if self.t_alarm is None:
             new = ev.starts(r.alarm[ev.VARIANTS[-1]]).any(1) & (r.t > max(self.after, t - EXACT * STEP_S))
             if new.any():
@@ -180,10 +202,12 @@ class Detector:
         return self.snapshot(r, a, self.t_alarm) if len(r.t) - a >= ev.RANK_STEPS else None
 
     def snapshot(self, r, a, t_alarm):
+        if self.logs_failed:  # without logs the graph would say that nobody logged an error: the next step tries again
+            raise NoData(self.logs_failed)
         t = float(r.t[a + ev.RANK_STEPS - 1])
         spans = typed.add_callees(self.spans, self.graph, self.learned)
         ranking = ev.ranking(r, a, self.model.features, len(self.services))
-        g = cards.graph(ranking, spans, self.source.logs(self.load_start), self.graph, float(t_alarm), t, self.sampling, self.load_start)
+        g = cards.graph(ranking, spans, self.log_lines, self.graph, float(t_alarm), t, self.sampling, self.load_start)
         g["alarm"] = self.t_alarm is not None  # at the end of the wait a service may still be in an old alarm
         return {"app": self.app, "ranking": ranking, "graph": g, "text": cards.render(g)}
 
@@ -203,6 +227,34 @@ def watch(detector, clock=time.time, sleep=time.sleep):
         t += STEP_S
 
 
+def follow(detector, found, until, clock=time.time, sleep=time.sleep):
+    """Steps on after the snapshot and yields it at each step with "since": who entered or left alarm (the text), and the
+    degrees of who is in alarm now (for the analysis). A step the monitoring does not answer is read with the next one."""
+    last, changes = found["graph"]["t_snap"], []
+    on = {r["service"] for r in found["ranking"] if r["in_alarm"]}
+    for t in range(int(detector.read) + STEP_S, int(until) + 1, STEP_S):
+        sleep(max(0.0, t + DELAY_S - clock()))
+        try:
+            r = detector.observe(t, clock())
+        except (requests.RequestException, NoData) as e:
+            logger.warning("Step %s not read: %s", t, e)
+            continue
+        alarm = r.alarm[ev.VARIANTS[-1]]
+        for k in np.where(r.t > max(last, t - EXACT * STEP_S))[0]:
+            now = {s for s, a in zip(r.services, alarm[k]) if a}
+            changes += [{"service": s, "t": float(r.t[k]), "in_alarm": s in now} for s in sorted(now ^ on)]
+            on = now
+        last = t
+        degrees = {s: round(float(n), 2) for s, n, a in zip(r.services, r.norm[-1], alarm[-1]) if a}
+        yield found | {"since": {"t": t, "changes": list(changes), "in_alarm": degrees, "text": cards.render_since(t, changes)}}
+
+
+def save(found, path):
+    part = path.with_name(path.name + ".part")  # whoever reads the file never gets half of it
+    part.write_text(json.dumps(found, indent=1))
+    os.replace(part, path)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("app", choices=APPS)
@@ -210,13 +262,16 @@ def main(argv=None):
     p.add_argument("--load-start", type=float, default=time.time(), help="when the load started, unix seconds (default: now)")
     p.add_argument("--settle", type=float, default=SETTLE_S)
     p.add_argument("--wait", type=float, default=WAIT_S)
+    p.add_argument("--follow", type=float, default=FOLLOW_S, help="seconds watched after the snapshot (0: end there)")
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-    found = watch(Detector(a.app, Cluster(APPS[a.app][1]), a.load_start, a.settle, a.wait))
-    part = a.out.with_name(a.out.name + ".part")  # whoever waits for the file never reads half of it
-    part.write_text(json.dumps(found, indent=1))
-    os.replace(part, a.out)
-    print(found["text"])
+    detector = Detector(a.app, Cluster(APPS[a.app][1]), a.load_start, a.settle, a.wait)
+    found = watch(detector)
+    save(found, a.out)
+    print(found["text"], flush=True)
+    if found["graph"]:
+        for found in follow(detector, found, detector.read + a.follow):
+            save(found, a.out)
 
 
 if __name__ == "__main__":
