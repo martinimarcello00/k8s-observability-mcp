@@ -43,6 +43,7 @@ BAD = ("error", "fatal", "warning")
 MASK = re.compile(r"0x[0-9a-f]+|[0-9a-f]{8,}|\d+", re.I)
 # Services whose spans carry an error tag, seen in the dev faults: elsewhere "no error" in the spans says nothing
 TAGS_ERRORS = {"frontend", "search", "nginx-thrift"}
+SLOW_S = 1  # a request at the entry slower than this is slow: a fault on a small share of the requests leaves the p95 where it was
 QUIET = 5  # neighbours without a signal shown on a line each; the rest by name only, so that a hub does not flood the text
 RULES = {"restart": "a container restarted", "absent": "its metrics disappeared"}
 # USES edges the datagraph lacks, from the DeathStarBench source (18/12). Only here: in the datagraph they would give a
@@ -113,13 +114,16 @@ def new_errors(logs, t0, t1, nodes, edges):
 
 
 def node_facts(spans, seconds, sampling):
-    """Per service with spans of its own: requests served per second, their p95, the share of its traces where it tagged an
-    error (on any span: Hotel's frontend tags the call that failed, not the request it serves) and where anyone did."""
-    g = spans[(spans.kind == "server") | (spans.parent == "")].groupby("service")
+    """Per service with spans of its own: requests served per second, their p95, the share slower than SLOW_S, the share of
+    its traces where it tagged an error (on any span: Hotel's frontend tags the call that failed, not the request it serves)
+    and where anyone did."""
+    served = spans[(spans.kind == "server") | (spans.parent == "")]
+    g = served.groupby("service")
     own = spans.groupby(["service", "trace"]).error.max()
     failed = spans.groupby("trace").error.max()
     through = pd.Series(failed.reindex(own.index.get_level_values("trace")).to_numpy(), own.index)
     return pd.DataFrame({"rps": g.size() / seconds / sampling, "p95_ms": g.duration_us.quantile(.95) / 1e3,
+                         "slow": (served.duration_us >= SLOW_S * 1e6).groupby(served.service).mean(),
                          "errors": own.groupby("service").mean(), "failed": through.groupby("service").mean()}).reindex(list(g.groups))
 
 
@@ -153,7 +157,8 @@ def both(facts, spans, t_start, t0, t1, sampling):
 
 
 def graph(ranking, spans, logs, datagraph, t_alarm, t_snap, sampling, t_start=0, top=TOP, hops=1):
-    """The informative graph as a dict: snapshot, impact, nodes {name: facts, why}, edges [facts]. With no service in alarm
+    """The informative graph as a dict: snapshot, impact, nodes {name: facts, why}, edges [facts] between the nodes, all_calls
+    [facts] with traffic anywhere. With no service in alarm
     (a snapshot someone asked for) t_alarm is the time of the request."""
     kinds, edges = dict(build.datagraph_nodes(datagraph)), build.datagraph_edges(datagraph)
     extra = [e for e in MISSING_USES if e[0] in kinds and e[2] in kinds]
@@ -216,15 +221,23 @@ def graph(ranking, spans, logs, datagraph, t_alarm, t_snap, sampling, t_start=0,
                     "rules": r.get("rules", []), "features": r.get("features", []), "spans": row(facts, s),
                     "tags_errors": s in TAGS_ERRORS, "logs": errors.get(s, [])[:TEMPLATES]}
     links = [{"caller": a, "callee": b, "relation": r, "calls": row(calls, (a, b))} for a, r, b in edges if a in nodes and b in nodes]
+    # every call with traffic in either window, for around: render shows only the calls between the nodes
+    every = [{"caller": a, "callee": b, "relation": r, "calls": row(calls, (a, b))} for a, r, b in edges if (a, b) in calls.index]
     return {"t_alarm": t_alarm, "t_snap": t_snap, "t_normal": [t_start, t0], "alarm": any(r["in_alarm"] for r in ranking), "entry": entry, "impact": row(facts, entry) if entry else None,
-            "origins": start, "nodes": nodes, "edges": links}
+            "origins": start, "nodes": nodes, "edges": links, "all_calls": every}
 
 
 def around(g, service):
-    """The part of a graph about one of its services: its node, the nodes it calls or is called by, the calls between them."""
+    """The part of a graph about one of its services: its node, the nodes it calls or is called by, the calls between them,
+    and every call of its callers, also to services outside the graph. Whether only the calls to the service suffer or all
+    of a caller's calls do tells which end is at fault. A snapshot from before all_calls gives the calls between the nodes."""
     near = {service} | {n for e in g["edges"] if service in (e["caller"], e["callee"]) for n in (e["caller"], e["callee"])}
-    return g | {"nodes": {s: n for s, n in g["nodes"].items() if s in near},
-                "edges": [e for e in g["edges"] if e["caller"] in near and e["callee"] in near]}
+    edges = [e for e in g["edges"] if e["caller"] in near and e["callee"] in near]
+    every = g.get("all_calls", [])
+    callers = {e["caller"] for e in every + edges if e["callee"] == service}
+    seen = {(e["caller"], e["callee"]) for e in edges}
+    edges += [e for e in every if (e["caller"] in callers or service in (e["caller"], e["callee"])) and (e["caller"], e["callee"]) not in seen]
+    return g | {"nodes": {s: n for s, n in g["nodes"].items() if s in near}, "edges": edges}
 
 
 # --- text for the agents
@@ -269,7 +282,8 @@ def render(g):
            f"Values below: the last {STEP_S} s ({utc(g['t_snap'] - STEP_S)}-{utc(g['t_snap'])}) against normal ({utc(a)}-{utc(b)})",
            "Degree: a service's anomaly score divided by its alarm threshold, set on healthy runs (above 1: in alarm). It tells how abnormal the service is, not that it is the cause"]
     if i:
-        out.append(f"IMPACT at {g['entry']}: failed requests {100 * (i['failed'] or 0):.1f}% (normal {100 * (i['failed_normal'] or 0):.1f}%), {p95(i)}, "
+        slow = "" if i.get("slow") is None else f"requests over {SLOW_S} s {100 * i['slow']:.1f}% (normal {100 * (i.get('slow_normal') or 0):.1f}%), "
+        out.append(f"IMPACT at {g['entry']}: failed requests {100 * (i['failed'] or 0):.1f}% (normal {100 * (i['failed_normal'] or 0):.1f}%), {p95(i)}, {slow}"
                    f"{num(i['rps'])} req/s (before {num(i['rps_normal'])} req/s). Traffic below is against normal, the change of this load taken out")
     quiet = []
     for s, n in g["nodes"].items():

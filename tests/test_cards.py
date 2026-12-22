@@ -107,4 +107,22 @@ assert "detector: degree 3 (in alarm since 00:21:40), a container restarted" in 
 assert t.splitlines()[2].startswith("Degree: ") and "not that it is the cause" in t.splitlines()[2]
 assert "\n- svc5 [" in t and "\n- 4 more neighbours without a signal: " in t and "- svc0 [" not in t
 assert "- user-service uses user-memcached: traffic 1.0x, failed 50%, unanswered 0%, whole call 2 ms (normal 1 ms)" in t
+# the share of slow requests, which a fault on few of them shows and the p95 does not
+one_slow = pd.DataFrame(trace("s0", 1000) + trace("s1", 1001))
+one_slow.loc[(one_slow.trace == "s0") & (one_slow.span == "root"), "duration_us"] = 2_000_000
+assert cards.node_facts(typed.add_callees(one_slow, SOCIAL), 1, 1.0).loc["nginx-thrift", "slow"] == .5
+assert "p95 1 ms (normal 1 ms), requests over 1 s 0.0% (normal 0.0%), 0.967 req/s" in text
+old = {k: v for k, v in g.items() if k != "all_calls"}
+old["impact"] = {k: v for k, v in g["impact"].items() if not k.startswith("slow")}
+assert "requests over" not in cards.render(old)  # a snapshot from before the share reads as it did
+
+# a card holds every call of the service's callers, also to services outside the graph; the full text only the calls between nodes
+assert {(e["caller"], e["callee"]) for e in g["all_calls"]} == {
+    ("nginx-thrift", "compose-post-service"), ("compose-post-service", "text-service"), ("text-service", "user-mention-service")}
+calls = lambda c: {"rps": 1.0, "failed": 0.0, "unanswered": 0.0, "net_ms": 1.0, "rps_normal": 1.0, "failed_normal": 0.0, "unanswered_normal": 0.0, "net_ms_normal": 1.0}
+e = lambda a, b: {"caller": a, "callee": b, "relation": "CALLS", "calls": calls(1)}
+small = {"nodes": {"b": {}, "a": {}}, "edges": [e("a", "b")], "all_calls": [e("a", "b"), e("a", "c"), e("d", "c"), e("b", "x")]}
+assert [(x["caller"], x["callee"]) for x in cards.around(small, "b")["edges"]] == [("a", "b"), ("a", "c"), ("b", "x")]
+assert [(x["caller"], x["callee"]) for x in cards.around({**small, "all_calls": []}, "b")["edges"]] == [("a", "b")]
+assert cards.render({**g, "all_calls": []}) == text
 print("ok")
