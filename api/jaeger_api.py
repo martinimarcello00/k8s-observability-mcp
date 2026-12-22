@@ -18,8 +18,10 @@ logger = logging.getLogger(__name__)
 # of traffic took seconds and lost the spans sent meanwhile. So the window is searched in blocks, newest first, each twice as
 # long as the one before, until there are enough traces.
 FIRST_BLOCK_US = 1_000_000
-# Services send their spans in batches: in the last seconds a call can look unanswered only because the answer is not stored yet
-SETTLE_S = 5
+# Services send their spans in batches: in the last seconds a call can look unanswered only because the answer is not stored yet.
+# 5 s was too short: on Social, calls of 1-3 ms looked unanswered in the newest traces and were answered in the export (live, 22/12).
+# The detector waits as long (DELAY_S).
+SETTLE_S = 30
 # A failure that took this long is a timeout: whoever kept the request waiting matters more than the span that gave up
 TIMEOUT_US = 1_000_000
 GRPC_OPERATION = re.compile(r"^/(\w+)\.\w+/\w+$")  # /user.User/CheckUser is a call to user

@@ -170,11 +170,15 @@ os.environ["DATA_START_US"] = str((NOW - 50) * 10**6)  # the latest of the two l
 assert j.get_jaeger_traces("frontend", lookback="5m") == [] and asked[-1]["start"] == (NOW - 50) * 10**6
 del os.environ["JAEGER_START_US"], os.environ["DATA_START_US"]
 
+# The last SETTLE_S are not read: the answers of the newest calls may not be stored yet (Social, live 22/12)
+store[:] = [at(slow, 10)]
+assert j.get_processed_traces("frontend", lookback="5m")["info"].startswith("No traces of 'frontend'")
+
 # Groups: the same problem once, with its count, and slow traces can be asked for
-store[:] = [at(lost, s) for s in range(20, 38)] + [at(slow, 50)]
+store[:] = [at(lost, s) for s in range(45, 63)] + [at(slow, 75)]
 got = j.get_processed_traces("frontend", lookback="5m")
 assert [(g["traces"], g["look_at"]["calls"], g["has_error"]) for g in got["groups"]] == [("18 of 19", "user", True), ("1 of 19", "search", False)]
-assert got["groups"][0]["newest_utc"] == "03:33:00"  # 20 s before NOW, 03:33:20
+assert got["groups"][0]["newest_utc"] == "03:32:35"  # 45 s before NOW, 03:33:20
 assert len(got["groups"][0]["trace_ids"]) == 3 and got["groups"][0]["latency_ms"]["median"] == 6000.8
 assert j.get_processed_traces("frontend", only_errors=True)["traces_count"] == 18
 assert j.get_processed_traces("frontend", min_duration_ms=500, lookback="5m")["traces_count"] == 19
@@ -187,7 +191,7 @@ late = lambda tid: trace(tid, span("a", None, "nginx-thrift", "/wrk2-api/post/co
 long = lambda tid: trace(tid, span("a", None, "nginx-thrift", "/wrk2-api/post/compose", ms=700), span("b", "a", "nginx-thrift", "compose_post_client", ms=690),
                          span("c", "b", "compose-post-service", "compose_post_server", ms=685))
 assert jaeger_api.read_spans(late("l"))["b"]["duration"] == 3900 and jaeger_api.read_spans(long("s"))["b"]["duration"] == 690_000
-store[:] = [at(late("l"), s) for s in range(10, 40)] + [at(long("s"), s) for s in (100, 110, 120)]
+store[:] = [at(late("l"), s) for s in range(35, 65)] + [at(long("s"), s) for s in (100, 110, 120)]
 asked.clear()
 got = j.get_processed_traces("nginx-thrift", min_duration_ms=500, lookback="5m")
 assert got["traces_count"] == 3 and all(g["latency_ms"]["median"] == 700.0 for g in got["groups"])
@@ -195,7 +199,7 @@ assert {a.get("operation") for a in asked} == {None, "/wrk2-api/post/compose"}  
 assert j.get_processed_traces("nginx-thrift", lookback="5m")["traces_count"] == 20  # without a minimum, the newest as before
 
 # Nothing found: what was asked, the window searched, and whether the service has other traces at all
-store[:] = [at(slow, 30)]
+store[:] = [at(slow, 55)]
 info = j.get_processed_traces("frontend", only_errors=True, lookback="5m")["info"]
 assert "has an error" in info and "does have other traces" in info and "UTC (last 5.0 min)" in info and "lookback" not in info
 store.clear()
