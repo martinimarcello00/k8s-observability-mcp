@@ -209,27 +209,26 @@ def get_trace(
 
 @mcp.tool(
     title="get_anomalies",
-    description="Read what the anomaly detector saw when it raised its alarm, or that it raised none: the services it suspects, in order, with the metrics and trace values that moved against what it expected, their neighbours, where failed requests start, new error lines and the calls that changed. It is a snapshot taken once, at the time on its first line, not the present: use the other tools to see what happens now. Its last section lists the services that entered or left alarm since. A suspicion is not a verdict: an anomalous service may only suffer from a neighbour, and one that entered alarm later may only have been reached by the effects."
+    description="Ask Orcrist, a learned anomaly detector watching every service of the app, what it reads now: its first suspects in order of degree (above 1: in alarm), with the metrics and trace values that moved against what it expected, their neighbours, where failed requests start, new error lines and the calls that changed. The reading is the detector's last step, at most 30 s old, at the time on its first line. A suspicion is not a verdict: an anomalous service may only suffer from a neighbour, and the detector also raises false alarms."
 )
 def get_anomalies(
     service: Annotated[Optional[str], Field(description="A service, database or cache: only its part of the graph, with its neighbours. Omit it for the whole graph.")] = None
 ) -> str:
-    """The detector's snapshot (anomaly/detector.py), as text"""
-    path = os.environ.get("ANOMALY_SNAPSHOT")
+    """Orcrist, the anomaly detector, on the app now: its first suspects by degree, with the services around them and the facts the traces and logs state, as text"""
+    path = os.environ.get("ANOMALY_LATEST")
     if not path or not os.path.exists(path):
-        return "No snapshot: the anomaly detector is not running or has not finished. This says nothing about the health of the services."
+        return "No reading yet: the anomaly detector is not running or has not read enough steps. This says nothing about the health of the services."
     with open(path) as f:
-        snapshot = json.load(f)
-    graph, since = snapshot["graph"], "\n\n" + snapshot["since"]["text"] if "since" in snapshot else ""
-    if service is None or graph is None:
-        return snapshot["text"] + since
-    if service in graph["nodes"]:
-        return cards.render(cards.around(graph, service)) + since
-    row = next((r for r in snapshot["ranking"] if r["service"] == service), None)
+        latest = json.load(f)
+    graph, on = latest["graph"], [r["service"] for r in latest["ranking"] if r["in_alarm"]]
+    head = f"READING {cards.utc(latest['t'])} UTC | detector: " + (f"in alarm now: {', '.join(on)}" if on else "no service in alarm now")
+    if service is None or service in graph["nodes"]:
+        return head + "\n" + cards.render(graph if service is None else cards.around(graph, service)).split("\n", 1)[1]
+    row = next((r for r in latest["ranking"] if r["service"] == service), None)
     if row is None:
-        return f"No service '{service}'. The detector watches: {', '.join(sorted(r['service'] for r in snapshot['ranking']))}."
-    return (f"{service}: number {row['rank']} of {len(snapshot['ranking'])} by degree, {row['degree']} (in alarm above 1). It is not in the graph: no new error lines "
-            f"and no failed requests start there, and it is not next to a suspect. In the graph: {', '.join(graph['nodes'])}.{since}")
+        return f"No service '{service}'. The detector watches: {', '.join(sorted(r['service'] for r in latest['ranking']))}."
+    return (f"{head}\n{service}: number {row['rank']} of {len(latest['ranking'])} by degree, {row['degree']} (in alarm above 1). It is not in the graph: no new error lines "
+            f"and no failed requests start there, and it is not next to a suspect. In the graph: {', '.join(graph['nodes'])}.")
 
 if __name__ == "__main__":
     config_manager = ConfigManager()

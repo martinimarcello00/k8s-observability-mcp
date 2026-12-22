@@ -124,10 +124,11 @@ got = run(App(down=lambda now: True))
 assert got["graph"] is None and "refused" in got["text"], got
 
 # after the snapshot it goes on: the graph stays, and the file says who entered or left alarm since
-def after(app, change, until=10500):
+def after(app, change, until=10500, latest=None):
     def sleep(s):
         app.now += s
     d = detector.Detector("hotel", app, LOAD)
+    d.latest = latest
     found = detector.watch(d, lambda: app.now, sleep)
     change(app)
     return found, list(detector.follow(d, found, until, lambda: app.now, sleep))
@@ -178,30 +179,35 @@ got = cluster.logs(0)
 assert list(zip(got.service, got.previous, got.message)) == [("search", 1, "before"), ("search", 0, "now"), ("geo", 1, "panic: x"), ("rate", 0, "alive")], got
 log_api.LogAPI = real
 
-# the MCP tool that reads the snapshot
+# each step's reading, for the MCP tool: from the settle on, before and after the snapshot
 def ask(**args):
     answer = asyncio.run(mcp_server.mcp.call_tool("get_anomalies", args))
     return (answer[0] if isinstance(answer, tuple) else answer)[0].text
 
 
-os.environ.pop("ANOMALY_SNAPSHOT", None)
-assert ask().startswith("No snapshot")
+os.environ.pop("ANOMALY_LATEST", None)
+assert ask().startswith("No reading yet")
 with tempfile.TemporaryDirectory() as folder:
-    os.environ["ANOMALY_SNAPSHOT"] = str(Path(folder, "snapshot.json"))
-    assert ask().startswith("No snapshot")  # not written yet: not the same as no anomaly
-    found = run(App(mute=FAULT))
-    Path(folder, "snapshot.json").write_text(json.dumps(found))
-    assert ask() == found["text"] and "in alarm since 02:37:30" in found["text"], found["text"]
+    os.environ["ANOMALY_LATEST"] = str(Path(folder, "latest.json"))
+    assert ask().startswith("No reading yet")  # not written yet: not the same as no anomaly
+    readings, save = [], detector.save
+    detector.save = lambda found, path: (path.name == "latest.json" and readings.append((found["t"], [r["service"] for r in found["ranking"] if r["in_alarm"]], found["graph"]["alarm"], found["graph"]["t_normal"])), save(found, path))
+    found, later = after(App(), lambda app: setattr(app, "mute", 9700), latest=Path(folder, "latest.json"))
+    assert [t for t, *_ in readings] == list(range(9300, 10501, 30)), [t for t, *_ in readings]
+    assert all(bool(on) == alarm for _, on, alarm, _ in readings) and all(on == ([] if t < 9750 else ["search"]) for t, on, _, _ in readings), readings
+    # the normal: before the alarm the minutes before the reading, from STEP_S after the load starts; after it, the window before the alarm
+    assert all(normal == ([max(LOAD + 30, t - 360), t - 60] if t < 9750 else [9390, 9690]) for t, _, _, normal in readings), [(t, n) for t, *_, n in readings]
+    text = ask()
+    assert text.startswith("READING 02:55:00 UTC | detector: in alarm now: search\nValues below: the last 30 s"), text
     part = ask(service="search")
-    assert "\nsearch [service; Orcrist #1" in part and "frontend -> search" in part and "frontend -> user" not in part and "\n- geo" in part, part
+    assert "\nsearch [service; Orcrist #1" in part and "frontend -> search" in part and "frontend -> user" not in part, part
     far = ask(service="mongodb-user")
-    assert far.startswith("mongodb-user: number") and "not in the graph" in far, far
+    assert far.startswith("READING 02:55:00 UTC") and "\nmongodb-user: number" in far and "not in the graph" in far, far
     assert "The detector watches: frontend" in ask(service="nginx"), ask(service="nginx")
-    detector.save(later[-1], Path(folder, "snapshot.json"))
-    for args in {}, {"service": "search"}, {"service": "mongodb-user"}:
-        assert ask(**args).endswith("\n\n" + later[-1]["since"]["text"]), ask(**args)
-    assert [p.name for p in Path(folder).iterdir()] == ["snapshot.json"]
-    Path(folder, "snapshot.json").write_text(json.dumps(run(App(down=lambda now: True))))
-    assert "no data" in ask(service="search")
+    assert [p.name for p in Path(folder).iterdir()] == ["latest.json"]
+    readings.clear()
+    after(App(), lambda app: None, until=9700)  # without --latest nothing is written
+    detector.save = save
+    assert readings == []
 
 print("ok")

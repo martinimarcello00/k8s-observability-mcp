@@ -5,10 +5,16 @@ informative graph (anomaly/cards.py) the agents start from.
 
 Start it with the load. The namespace and the addresses come from the MCP server's variables (TARGET_NAMESPACE,
 PROMETHEUS_SERVER_URL, JAEGER_URL). It watches from SETTLE_S after the load starts (the warm-up of evaluate.py) and gives
-its snapshot at the first new alarm, or after WAIT_S without one: the agents then start all the same, on a graph that says so.
+its snapshot at the first new alarm, or after WAIT_S without one: then the agents that start from it stop there, without a fault.
 
 It then keeps watching for FOLLOW_S while the agents work. The snapshot stays as it was; the same file gains "since": the
 services that entered or left alarm after it. Later alarms join the open investigation, they do not start another one.
+
+With --latest it also writes, at every step after the settle, what it reads at that step: the ranking and the graph around
+its first services, as a snapshot at the end of a wait would be. The MCP tool get_anomalies gives that reading to the agents
+that ask for it, as an inference on demand at most one step old. Its values are compared with the normal window of the
+first alarm, the one of the snapshot, kept for this; before any alarm, with the minutes before the reading. The normal
+window starts STEP_S after the load starts.
 
 A process apart from the MCP server, which starts again at every tool call and runs where torch is not installed. Whoever
 reads the snapshot (the runner, the triage, the MCP tool) sees the same numbers.
@@ -124,7 +130,8 @@ class Detector:
         self.learned, self.served, self.called = {}, set(), set()  # who answers each operation, the nodes seen so far
         self.spans, self.x_trace, self.read = pd.DataFrame(columns=typed.SPAN_FIELDS), {}, None
         self.log_lines, self.logs_at, self.logs_failed = typed.log_table([]), None, None
-        self.t_alarm = None
+        self.t_alarm, self.latest = None, None  # latest: where keep() writes each step's reading
+        self.t_first, self.normal, self.normal_traces = None, None, set()  # the first alarm, also after the snapshot: see freeze
 
     def metrics(self, grid, now):
         series = {m: self.source.series(m, grid[0] - 3 * STEP_S, now) for _, m, *_ in SPECS}
@@ -196,18 +203,46 @@ class Detector:
             new = ev.starts(r.alarm[ev.VARIANTS[-1]]).any(1) & (r.t > max(self.after, t - EXACT * STEP_S))
             if new.any():
                 self.t_alarm = float(r.t[new.argmax()])
+                self.freeze(self.t_alarm)
+        self.keep(r, t)
         if self.t_alarm is None:
             return self.snapshot(r, len(r.t) - ev.RANK_STEPS, t) if t >= self.until else None
         a = max(0, int(round((self.t_alarm - r.t[0]) / STEP_S)))  # below 0: nothing read for minutes after the alarm
         return self.snapshot(r, a, self.t_alarm) if len(r.t) - a >= ev.RANK_STEPS else None
 
+    def freeze(self, t_alarm):
+        """Keeps the requests of the normal window of the first alarm, which the spans kept (KEEP_S) would lose: after the
+        alarm a reading compares with the time before the fault, not with the minutes before it (live, 22/12: a p95 of
+        603 ms read against a normal of 603 ms). An alarm EXACT steps old still has its whole window in the spans."""
+        if self.t_first is not None:
+            return
+        start = self.spans.groupby("trace").start_us.transform("min") / 1e6
+        t0 = t_alarm - cards.LOOKBACK_S
+        self.t_first, self.normal = t_alarm, self.spans[(start > t0 - cards.BASE_S) & (start <= t0)]
+        self.normal_traces = set(self.normal.trace)
+
+    def keep(self, r, t):
+        """Writes the reading of the step that ends at t, for get_anomalies: the last step against the normal of the first
+        alarm, or before any alarm against the minutes before it. A step without logs keeps the last reading."""
+        if self.latest is None or t < self.after:  # in the settle the model is still warming up
+            return
+        try:
+            found = self.snapshot(r, len(r.t) - ev.RANK_STEPS, t if self.t_first is None else self.t_first)
+        except NoData as e:
+            logger.warning("Reading %s not kept: %s", t, e)
+            return
+        found["graph"]["alarm"] = any(x["in_alarm"] for x in found["ranking"])  # now, not since the settle
+        save(found | {"t": t}, self.latest)
+
     def snapshot(self, r, a, t_alarm):
         if self.logs_failed:  # without logs the graph would say that nobody logged an error: the next step tries again
             raise NoData(self.logs_failed)
         t = float(r.t[a + ev.RANK_STEPS - 1])
-        spans = typed.add_callees(self.spans, self.graph, self.learned)
+        spans = self.spans if self.normal is None else pd.concat([self.normal, self.spans[~self.spans.trace.isin(self.normal_traces)]], ignore_index=True)
+        spans = typed.add_callees(spans, self.graph, self.learned)
         ranking = ev.ranking(r, a, self.model.features, len(self.services))
-        g = cards.graph(ranking, spans, self.log_lines, self.graph, float(t_alarm), t, self.sampling, self.load_start)
+        # normal from STEP_S after the load starts: on a healthy Social run the first step was faster (home-timeline p95 1.7 ms, then 3.3)
+        g = cards.graph(ranking, spans, self.log_lines, self.graph, float(t_alarm), t, self.sampling, self.load_start + STEP_S)
         g["alarm"] = self.t_alarm is not None  # at the end of the wait a service may still be in an old alarm
         return {"app": self.app, "ranking": ranking, "graph": g, "text": cards.render(g)}
 
@@ -239,11 +274,15 @@ def follow(detector, found, until, clock=time.time, sleep=time.sleep):
         except (requests.RequestException, NoData) as e:
             logger.warning("Step %s not read: %s", t, e)
             continue
+        detector.logs(clock())
         alarm = r.alarm[ev.VARIANTS[-1]]
         for k in np.where(r.t > max(last, t - EXACT * STEP_S))[0]:
             now = {s for s, a in zip(r.services, alarm[k]) if a}
             changes += [{"service": s, "t": float(r.t[k]), "in_alarm": s in now} for s in sorted(now ^ on)]
+            if now - on:  # an alarm after a snapshot without one: from here readings compare with the time before it
+                detector.freeze(float(r.t[k]))
             on = now
+        detector.keep(r, t)
         last = t
         degrees = {s: round(float(n), 2) for s, n, a in zip(r.services, r.norm[-1], alarm[-1]) if a}
         yield found | {"since": {"t": t, "changes": list(changes), "in_alarm": degrees, "text": cards.render_since(t, changes)}}
@@ -263,9 +302,11 @@ def main(argv=None):
     p.add_argument("--settle", type=float, default=SETTLE_S)
     p.add_argument("--wait", type=float, default=WAIT_S)
     p.add_argument("--follow", type=float, default=FOLLOW_S, help="seconds watched after the snapshot (0: end there)")
+    p.add_argument("--latest", type=Path, help="where to write each step's reading, for get_anomalies")
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     detector = Detector(a.app, Cluster(APPS[a.app][1]), a.load_start, a.settle, a.wait)
+    detector.latest = a.latest
     found = watch(detector)
     save(found, a.out)
     print(found["text"], flush=True)
